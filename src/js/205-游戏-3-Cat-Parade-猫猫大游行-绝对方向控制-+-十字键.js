@@ -28,18 +28,22 @@
         function spawnWildCat() {
             const cols = Math.floor(gameCanvas.width / GRID_SIZE);
             const rows = Math.floor(gameCanvas.height / GRID_SIZE);
-
-            let valid = false;
-            let rx, ry;
-            while (!valid) {
-                // 同胞猫咪不生成在边缘一圈，只落在内部区域 [1, cols-2] × [1, rows-2]
-                rx = 1 + Math.floor(Math.random() * (cols - 2));
-                ry = 1 + Math.floor(Math.random() * (rows - 2));
-                valid = !paradeState.cats.some(c => c.x === rx && c.y === ry);
+            const occupied = new Set(paradeState.cats.map(c => c.x + ',' + c.y));
+            const inner = [];
+            const all = [];
+            for (let x = 0; x < cols; x++) {
+                for (let y = 0; y < rows; y++) {
+                    if (occupied.has(x + ',' + y)) continue;
+                    const cell = { x, y };
+                    all.push(cell);
+                    if (x >= 1 && x <= cols - 2 && y >= 1 && y <= rows - 2) inner.push(cell);
+                }
             }
-
+            const pool = inner.length ? inner : all;
+            if (!pool.length) { paradeState.wildCat = null; return; }
+            const pick = pool[Math.floor(Math.random() * pool.length)];
             const colors = getRandomCatColors();
-            paradeState.wildCat = { x: rx, y: ry, fur: colors.fur, eye: colors.eye };
+            paradeState.wildCat = { x: pick.x, y: pick.y, fur: colors.fur, eye: colors.eye };
         }
 
         function setParadeDirection(targetDir) {
@@ -81,6 +85,9 @@
             else if (s.phase === 'TITLE' || s.phase === 'GAMEOVER') {
                 s.phase = 'TRANSITION'; s.transitionFlashTimer = 0;
             } else if (s.phase === 'PLAYING') {
+                if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                    e.preventDefault();
+                }
                 if (e.code === 'KeyW' || e.code === 'ArrowUp') setParadeDirection('up');
                 if (e.code === 'KeyS' || e.code === 'ArrowDown') setParadeDirection('down');
                 if (e.code === 'KeyA' || e.code === 'ArrowLeft') setParadeDirection('left');
@@ -135,8 +142,8 @@
                     s.moveTimer = 0;
                     s.dir = { ...s.nextDir };
 
-                    const cols = gameCanvas.width / GRID_SIZE;
-                    const rows = gameCanvas.height / GRID_SIZE;
+                    const cols = Math.floor(gameCanvas.width / GRID_SIZE);
+                    const rows = Math.floor(gameCanvas.height / GRID_SIZE);
 
                     // 计算首领新位置 (包含边界安全穿透逻辑)
                     let newX = (s.cats[0].x + s.dir.x + cols) % cols;
@@ -156,22 +163,24 @@
                         s.cats[0].y = newY;
 
                         // 碰到野生猫咪 -> 增加队伍（判定范围扩大，更容易收集到同伴）
-                        const dx = Math.abs(newX - s.wildCat.x);
-                        const dy = Math.abs(newY - s.wildCat.y);
-                        if (dx <= PARADE_CATCH_RADIUS && dy <= PARADE_CATCH_RADIUS) {
-                            // 新同伴追加到队伍尾部，保持队伍连续
-                            const tail = s.cats[s.cats.length - 1];
-                            s.cats.push({
-                                x: tail.x,
-                                y: tail.y,
-                                fur: s.wildCat.fur,
-                                eye: s.wildCat.eye
-                            });
-                            s.score += 10;
-                            if (s.score > s.highScore) s.highScore = s.score;
-                            // 随着猫咪增多稍许加快游行速度
-                            if (s.speedInterval > 8 && s.cats.length % 3 === 0) s.speedInterval--;
-                            spawnWildCat();
+                        if (s.wildCat) {
+                            const dx = Math.abs(newX - s.wildCat.x);
+                            const dy = Math.abs(newY - s.wildCat.y);
+                            if (dx <= PARADE_CATCH_RADIUS && dy <= PARADE_CATCH_RADIUS) {
+                                // 新同伴追加到队伍尾部，保持队伍连续
+                                const tail = s.cats[s.cats.length - 1];
+                                s.cats.push({
+                                    x: tail.x,
+                                    y: tail.y,
+                                    fur: s.wildCat.fur,
+                                    eye: s.wildCat.eye
+                                });
+                                s.score += 10;
+                                if (s.score > s.highScore) s.highScore = s.score;
+                                // 随着猫咪增多稍许加快游行速度
+                                if (s.speedInterval > 8 && s.cats.length % 3 === 0) s.speedInterval--;
+                                spawnWildCat();
+                            }
                         }
                     }
                 }

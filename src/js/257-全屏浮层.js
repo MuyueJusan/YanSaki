@@ -27,6 +27,7 @@
             const ov = document.getElementById('st-overlay');
             if (!ov) return;
             stEditor.open = false;
+            stEditor.personaBookAsk = null;
             ov.classList.remove('active');
             ov.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
@@ -36,7 +37,21 @@
 
         // Esc 关掉；点击浮层外的遮罩也关（浮层是满屏的，只有 shell 之外那圈才是遮罩）
         document.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
             if (e.key === 'Escape' && stIsOpen()) {
+                if (stEditor.personaBookAsk) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    stEditor.personaBookAsk = null;
+                    renderStPanes();
+                    return;
+                }
+                if (stEditor.tab === 'sb' && stEditor.sbSel) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    stSbSelect('', true);
+                    return;
+                }
                 e.stopPropagation();
                 closeStEditor();
             }

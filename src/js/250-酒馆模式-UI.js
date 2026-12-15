@@ -176,10 +176,7 @@
             const box = document.getElementById('ai-tavern-lore');
             if (!box) return;
             const book = getLoreBook();
-            if (!book || !book.entries.length) {
-                box.innerHTML = '<div class="ai-tv-empty">还没有世界书。角色卡自带的话会自动读入，也可以单独导入 JSON。</div>';
-                return;
-            }
+            const hasBook = !!(book && book.entries && book.entries.length);
             // 改位置/深度会整块重画，先把展开状态记下来，画完再恢复
             const wasOpen = new Set();
             box.querySelectorAll('.ai-tv-entry').forEach((d, i) => { if (d.open) wasOpen.add(i); });
@@ -194,11 +191,11 @@
 
             // 顺手跑一次试算，把「本轮哪些条目会插入、哪些不会」标出来。
             // dryRun：预览不能推进黏性 / 冷却状态
-            const wi = tavernEnabled() ? scanWorldInfo(chatHistory, true) : null;
+            const wi = (hasBook && tavernEnabled()) ? scanWorldInfo(chatHistory, true) : null;
             const liveIds = new Set(wi ? wi.activated.map(e => e.id) : []);
 
-            const on = book.entries.filter(e => e.enabled !== false).length;
-            const declared = wiBookDeclaredNote(book);
+            const on = hasBook ? book.entries.filter(e => e.enabled !== false).length : 0;
+            const declared = hasBook ? wiBookDeclaredNote(book) : '';
             const numInput = (label, key, min, max, title) =>
                 '<label title="' + title + '">' + label +
                 ' <input type="number" min="' + min + '" max="' + max + '" value="' +
@@ -261,7 +258,7 @@
                 '<details class="ai-tv-persona">' +
                     '<summary>用户人设描述（personaDescription） · ' +
                         (personaRaw()
-                            ? '你的昵称「' + personaRaw() + '」 · ' + PERSONA_POS_NAME[pPos]
+                            ? '你的昵称「' + escapeHtml(personaRaw()) + '」 · ' + PERSONA_POS_NAME[pPos]
                             : '还没填「你的昵称」') +
                     '</summary>' +
                     '<div class="ai-hint">' +
@@ -293,6 +290,19 @@
                         ' placeholder="还没填「你的昵称」">' +
                         escapeHtml(personaRaw()) + '</textarea>' +
                 '</details>';
+
+            if (!hasBook) {
+                // 仅导入角色卡（无世界书）时，作者注释与用户人设位置仍会生效，不能把设置面板一起藏掉
+                box.innerHTML =
+                    '<div class="ai-tv-empty">还没有世界书。角色卡自带的话会自动读入，也可以单独导入 JSON。</div>' +
+                    ((tavernEnabled() || aiConfig.tavernCard) ? (anPanel + personaPanel) : '');
+                if (wasOpenPanels.size) {
+                    box.querySelectorAll('.ai-tv-an, .ai-tv-persona').forEach(d => {
+                        if (wasOpenPanels.has(panelKey(d))) d.open = true;
+                    });
+                }
+                return;
+            }
 
             box.innerHTML =
                 '<div class="ai-tv-lore-head">📖 ' + escapeHtml(book.name) + ' · ' +

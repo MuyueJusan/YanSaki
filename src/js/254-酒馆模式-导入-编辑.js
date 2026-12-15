@@ -45,6 +45,7 @@
                 persistTavern();
                 renderTavernUI();
                 renderPromptUI();
+                syncUserMacroUI();
                 // 导入角色卡就顺手把开场白换成这张卡的（还没真正聊过的话）
                 refreshGreetingIfFresh();
                 setTavernStatus('✅ 已载入角色卡「' + parsed.card.name + '」' + loreMsg +
@@ -83,6 +84,7 @@
                 persistTavern();
                 renderTavernUI();
                 renderPromptUI();
+                syncUserMacroUI();
                 refreshGreetingIfFresh();
             } catch (e) {
                 setTavernStatus('❌ 世界书读取失败：' + e.message, 'err');
@@ -201,9 +203,13 @@
             aiConfig.tavernLore = null;
             aiConfig.tavernGreetingIndex = 0;
             aiConfig.tavernEnabled = false;
+            aiConfig.promptEnabled = true;
             wiResetTimed();
             persistTavern();
             renderTavernUI();
+            renderPromptUI();
+            syncUserMacroUI();
+            refreshGreetingIfFresh();
             setTavernStatus('已清除角色卡与世界书');
         }
 

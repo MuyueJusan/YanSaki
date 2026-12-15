@@ -43,7 +43,7 @@
                 scenario: s(data.scenario) || s(data.world_scenario),
                 firstMes: s(data.first_mes) || s(data.char_greeting),
                 mesExample: s(data.mes_example) || s(data.example_dialogue),
-                creatorNotes: s(data.creator_notes),
+                creatorNotes: s(data.creator_notes) || s(data.creatorcomment),
                 systemPrompt: s(data.system_prompt),
                 postHistoryInstructions: s(data.post_history_instructions),
                 alternateGreetings: Array.isArray(data.alternate_greetings)

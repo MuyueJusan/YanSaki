@@ -160,9 +160,11 @@
                 });
             }
             if (c.mesExample) {
+                const mctx = getMacroContext();
                 const resolved = M(c.mesExample);
-                const examples = parseExampleMessages(resolved, getMacroContext().charName,
-                    getMacroContext().address || 'user');
+                // 与 applyCardMacros() 同源：未填昵称或关闭宏时 {{user}} 被展开成「你」
+                const exUser = (mctx.enabled && mctx.address) ? mctx.address : '你';
+                const examples = parseExampleMessages(resolved, mctx.charName, exUser);
                 if (examples.length) {
                     examples.forEach((m, i) => exampleRows.push({
                         role: m.role, kind: m.role === 'user' ? 'user' : 'ai',
@@ -250,19 +252,7 @@
                 if (slot.injectionTrigger.length &&
                     slot.injectionTrigger.indexOf(PM_GENERATION_TYPE) < 0) continue;
 
-                // ① 绝对注入槽：从顺序流里摘出来，按深度注进对话
-                if (slot.injectionPosition === PM_INJECTION.absolute) {
-                    const text = slotText(slot);
-                    if (text) {
-                        injections.push({
-                            depth: slot.injectionDepth, order: slot.injectionOrder,
-                            role: slot.role, seq: 0, content: text, label: slot.name
-                        });
-                    }
-                    continue;
-                }
-
-                // ② 多消息槽：留个位子，最后再展开
+                // ① 多消息槽（示例对话 / 聊天历史）：无论预设是否误标为对话内注入，都不应丢失
                 if (slot.identifier === 'dialogueExamples') {
                     flushRows();
                     parts.push({ kind: 'examples' });
@@ -272,6 +262,18 @@
                     flushRows();
                     parts.push({ kind: 'history' });
                     sawHistory = true;
+                    continue;
+                }
+
+                // ② 绝对注入槽：从顺序流里摘出来，按深度注进对话
+                if (slot.injectionPosition === PM_INJECTION.absolute) {
+                    const text = slotText(slot);
+                    if (text) {
+                        injections.push({
+                            depth: slot.injectionDepth, order: slot.injectionOrder,
+                            role: slot.role, seq: 0, content: text, label: slot.name
+                        });
+                    }
                     continue;
                 }
 
@@ -295,7 +297,8 @@
             if (orphanAn) parts.unshift({ kind: 'rows', rows: [anRow(anLabelFull + '（提示词之前）', orphanAn)] });
 
             // ===== 展开 =====
-            const finalLayout = [];
+            // 把最前面已加入 layout 的「第一段」（firstSeg，如有）保留在酒馆提示词最前面
+            const finalLayout = layout.slice();
             for (const part of parts) {
                 if (part.kind === 'rows') finalLayout.push(...part.rows);
                 else if (part.kind === 'examples') finalLayout.push(...exampleRows);

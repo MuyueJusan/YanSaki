@@ -356,6 +356,8 @@
             });
             if (chatHistory.length > AI_CHAT_HIST_MAX) chatHistory = chatHistory.slice(-AI_CHAT_HIST_MAX);
             if (!box.querySelector('.ai-msg')) appendAiGreeting();
+            // 恢复完该会话的 chatHistory 与 tavernTimed 后，重刷酒馆世界书激活标记与提示词结构预览
+            if (tavernEnabled()) { renderTavernLore(); renderTavernPreview(); }
             scrollAiMessagesToBottom();
         }
 
@@ -377,6 +379,10 @@
 
         function aiSessDrop(id, ev) {
             if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+            if (aiBusy && aiSessStore.active === id) {
+                updateAiStatus('⚠️ 正在回复中，等这条说完再删当前会话');
+                return;
+            }
             const s = aiSessStore.list.filter(x => x.id === id)[0];
             if (!s) return;
             if (!window.confirm('删掉会话「' + aiSessDisplayTitle(s) + '」？删了就找不回来了。')) return;
@@ -494,7 +500,8 @@
             const msgs = (s.msgs || []).filter(m => m && m.role && String(m.content == null ? '' : m.content).trim());
             const cardName = (snap && snap.tavernEnabled === true && snap.tavernCard)
                 ? String(snap.tavernCard.name || '').trim() : '';
-            const who = cardName || getMacroContext().charName || 'AI';
+            const snapCharName = (snap && snap.charName) ? String(snap.charName).trim() : '';
+            const who = cardName || snapCharName || getMacroContext().charName || 'AI';
             const inHist = msgs.filter(m => m.inHist === true).length;
             const lines = [];
             lines.push('# AI 对话记录 · ' + aiSessDisplayTitle(s));

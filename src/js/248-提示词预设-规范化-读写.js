@@ -43,12 +43,15 @@
             };
         }
 
-        // 从 ST 预设的 prompt_order 里挑一份顺序。ST 是按角色 id 存的，
-        // 100000 是「没有角色」那份，没有就退到第一份
+        // 从 ST 预设的 prompt_order 里挑一份顺序。
+        // 现代 SillyTavern 将用户编辑的全局顺序存在 character_id=100001 下，
+        // 100000 仅为历史默认兜底；因此优先 100001，其次 100000，最后退回第一份
         function presetOrderFromRaw(raw) {
             const list = Array.isArray(raw && raw.prompt_order) ? raw.prompt_order : [];
             if (!list.length) return null;
-            const pick = list.find(x => String(x && x.character_id) === '100000') || list[0];
+            const pick = list.find(x => String(x && x.character_id) === '100001')
+                || list.find(x => String(x && x.character_id) === '100000')
+                || list[0];
             const order = pick && Array.isArray(pick.order) ? pick.order : null;
             if (!order) return null;
             return order

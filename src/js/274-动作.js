@@ -8,7 +8,7 @@
         }
 
         function stAiSetProto(v) {
-            stAi.proto = (v === 'openai' || v === 'anthropic') ? v : '';
+            stAi.proto = (v === 'openai' || v === 'anthropic' || v === 'gemini') ? v : '';
             stAiSave();
             stAiRepaint();
         }

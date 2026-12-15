@@ -9,49 +9,61 @@
 
         // 获取当前时区的时/分/秒
         function getClockTimeParts() {
-            if (clockTimezone === 'local') {
+            const localNow = () => {
                 const now = new Date();
                 return {
                     hours: now.getHours(),
                     minutes: String(now.getMinutes()).padStart(2, '0'),
                     seconds: String(now.getSeconds()).padStart(2, '0')
                 };
-            }
-            const parts = new Intl.DateTimeFormat('en-US', {
-                timeZone: clockTimezone,
-                hourCycle: 'h23',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            }).formatToParts(new Date());
-            const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
-            return {
-                hours: parseInt(get('hour'), 10),
-                minutes: get('minute'),
-                seconds: get('second')
             };
+            if (clockTimezone === 'local') return localNow();
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: clockTimezone,
+                    hourCycle: 'h23',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).formatToParts(new Date());
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+                return {
+                    hours: parseInt(get('hour'), 10),
+                    minutes: get('minute'),
+                    seconds: get('second')
+                };
+            } catch (e) {
+                clockTimezone = 'local';
+                return localNow();
+            }
         }
 
         // 所选时区**当天是几号**（本地时区直接走本地字段）。
         // ⚠ 跟 `getClockTimeParts()` 分开写：那个只取时/分/秒，这个要完整年月日。
         //   两者都走 `Intl.DateTimeFormat`，但**取的字段不同**，合并不了。
         function getClockDateParts() {
-            if (clockTimezone === 'local') {
+            const localDate = () => {
                 const now = new Date();
                 return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
-            }
-            const parts = new Intl.DateTimeFormat('en-US', {
-                timeZone: clockTimezone,
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(new Date());
-            const get = (t) => (parts.find(p => p.type === t) || {}).value || '0';
-            return {
-                year: parseInt(get('year'), 10),
-                month: parseInt(get('month'), 10) - 1,
-                day: parseInt(get('day'), 10)
             };
+            if (clockTimezone === 'local') return localDate();
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: clockTimezone,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(new Date());
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '0';
+                return {
+                    year: parseInt(get('year'), 10),
+                    month: parseInt(get('month'), 10) - 1,
+                    day: parseInt(get('day'), 10)
+                };
+            } catch (e) {
+                clockTimezone = 'local';
+                return localDate();
+            }
         }
 
         // 世界时间的日期偏移：所选时区比**本地**晚几天（正）/ 早几天（负）。
@@ -187,17 +199,22 @@
             card.classList.toggle('collapsed');
         }
 
+        let calendarFadeTimer = null;
+
         function updateCalendarView(actionCallback) {
             const card = document.getElementById('calendar-card');
             if (card.classList.contains('collapsed')) {
                 card.classList.remove('collapsed');
             }
 
+            // 状态立即更新，避免 200ms 内连点多次翻页时定时器叠加闪烁或丢点击
+            if (actionCallback) actionCallback();
             const body = document.getElementById('calendar-body');
             body.classList.add('fade-out');
 
-            setTimeout(() => {
-                if (actionCallback) actionCallback();
+            if (calendarFadeTimer) clearTimeout(calendarFadeTimer);
+            calendarFadeTimer = setTimeout(() => {
+                calendarFadeTimer = null;
                 renderCalendar();
                 body.classList.remove('fade-out');
             }, 200);

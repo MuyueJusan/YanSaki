@@ -83,12 +83,16 @@
         }
 
         function onPresetSlotDelete(index) {
+            const cur = getActivePreset();
+            const curO = cur && cur.order[index];
+            if (!curO) return;
+            const curSlot = presetSlotRef(cur, curO.identifier);
+            const label = curSlot ? curSlot.name : curO.identifier;
+            // 必须先确认再 fork：在内置预设下点取消不该静默建出一份副本
+            if (!window.confirm('从预设里删掉「' + label + '」？')) return;
             const preset = forkPresetIfBuiltin();
             const o = preset.order[index];
             if (!o) return;
-            const slot = presetSlotRef(preset, o.identifier);
-            const label = slot ? slot.name : o.identifier;
-            if (!window.confirm('从预设里删掉「' + label + '」？')) return;
             preset.order.splice(index, 1);
             // 定义也一起删 —— ST 的预设里 prompts 和 prompt_order 是一体的
             const pi = preset.prompts.findIndex(p => p.identifier === o.identifier);
@@ -99,7 +103,9 @@
 
         // 改槽的字段。名称 / 内容是边打边存的，所以不重画列表（会掉焦点）
         function onPresetSlotField(index, field, value) {
+            const prevId = getActivePreset().id;
             const preset = forkPresetIfBuiltin();
+            const forked = preset.id !== prevId;
             const o = preset.order[index];
             if (!o) return;
             const slot = presetSlotRef(preset, o.identifier);
@@ -123,9 +129,21 @@
                 case 'forbidOverrides': slot.forbidOverrides = value === true; break;
                 default: return;
             }
-            const soft = (field === 'name' || field === 'content');
+            const soft = !forked && (field === 'name' || field === 'content');
+            const active = forked ? document.activeElement : null;
+            const selStart = (active && typeof active.selectionStart === 'number') ? active.selectionStart : null;
+            const selEnd = (active && typeof active.selectionEnd === 'number') ? active.selectionEnd : null;
             presetRefresh({ soft: soft });
-            if (soft) {
+            if (forked && (field === 'name' || field === 'content')) {
+                const row = document.querySelectorAll('#ai-tavern-preset .ai-tv-slot')[index];
+                const el = row && row.querySelector(field === 'name' ? 'input[type="text"]' : 'textarea');
+                if (el) {
+                    el.focus();
+                    if (selStart != null && typeof el.setSelectionRange === 'function') {
+                        try { el.setSelectionRange(selStart, selEnd != null ? selEnd : selStart); } catch (e) {}
+                    }
+                }
+            } else if (soft) {
                 // 行头 / 外层 summary 上的名字也得跟着变，但不重画整个列表
                 const row = document.querySelectorAll('#ai-tavern-preset .ai-tv-slot')[index];
                 if (row && field === 'name') {

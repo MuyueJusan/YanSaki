@@ -195,7 +195,8 @@
                 stEditor.sbFree = saved.sbFree !== false;
                 // 原始 JSON 只在卡不大的时候才存下来（存两份大卡会把配额吃光）
                 stEditor.raw = (saved.raw && typeof saved.raw === 'object') ? saved.raw : null;
-                stEditor.rawBook = null;
+                stEditor.rawBook = (stEditor.raw && stEditor.raw.data && stEditor.raw.data.character_book)
+                    || (stEditor.raw && stEditor.raw.character_book) || null;
                 stEditor.rawTh = (saved.rawTh && typeof saved.rawTh === 'object' &&
                     !Array.isArray(saved.rawTh)) ? saved.rawTh : null;
             } else {
@@ -261,7 +262,10 @@
                 } else {
                     localStorage.removeItem(ST_AVATAR_KEY);
                 }
-            } catch (e) { ok = false; }
+            } catch (e) {
+                ok = false;
+                try { localStorage.removeItem(ST_AVATAR_KEY); } catch (e2) {}
+            }
             return ok;
         }
 

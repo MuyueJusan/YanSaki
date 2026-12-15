@@ -44,7 +44,8 @@
             c.characterVersion = k.characterVersion;
             c.nickname = k.nickname;
 
-            const data = (raw.spec && raw.data && typeof raw.data === 'object') ? raw.data : raw;
+            const data = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) &&
+                (raw.spec || raw.data.name || raw.data.description || raw.data.first_mes)) ? raw.data : raw;
             c.source = stStrList(data.source);
             c.groupOnlyGreetings = stStrList(data.group_only_greetings);
             c.creationDate = Math.max(0, Math.trunc(Number(data.creation_date) || 0));
@@ -63,29 +64,36 @@
             }
             c.thScripts = stThScriptsFromExtensions(ext);
             // 原始 tavern_helper 留着，导出时把 variables 之类的旁支字段并回去
+            // ⚠ 延迟到整卡解析成功后再写入 stEditor，避免中途抛错污染原草稿
             const thRaw = (ext.tavern_helper && typeof ext.tavern_helper === 'object' &&
                 !Array.isArray(ext.tavern_helper)) ? ext.tavern_helper : null;
-            stEditor.rawTh = thRaw ? Object.assign({}, thRaw) : null;
 
-            if (parsed.book) {
-                const book = parseWorldBook(parsed.book, (c.name || '角色') + ' 的世界书');
-                c.bookName = book.name;
-                c.bookDescription = book.description;
-                c.bookEntries = book.entries.map(e => {
-                    const x = Object.assign({}, e);
-                    x.id = stUuid();
-                    // 装饰器在 parseWorldBook 里已经被剥进 e.decorators 了。
-                    // 编辑器要让用户看得见、改得动，所以贴回正文里，
-                    // 导出时原样写出去（再导入酒馆模式会重新解析）
-                    const dec = Array.isArray(x.decorators) ? x.decorators : [];
-                    if (dec.length) {
-                        x.content = dec.join('\n') + '\n' + x.content;
-                        x.decorators = [];
-                    }
-                    return x;
-                });
+            if (parsed.book && typeof parsed.book === 'object' && !Array.isArray(parsed.book)) {
+                if (parsed.book.entries != null || parsed.book.character_book) {
+                    const book = parseWorldBook(parsed.book, (c.name || '角色') + ' 的世界书');
+                    c.bookName = book.name;
+                    c.bookDescription = book.description;
+                    c.bookEntries = book.entries.map(e => {
+                        const x = Object.assign({}, e);
+                        x.id = stUuid();
+                        // 装饰器在 parseWorldBook 里已经被剥进 e.decorators 了。
+                        // 编辑器要让用户看得见、改得动，所以贴回正文里，
+                        // 导出时原样写出去（再导入酒馆模式会重新解析）
+                        const dec = Array.isArray(x.decorators) ? x.decorators : [];
+                        if (dec.length) {
+                            x.content = dec.join('\n') + '\n' + x.content;
+                            x.decorators = [];
+                        }
+                        return x;
+                    });
+                } else {
+                    // ST / 第三方导出常见的空 character_book: {}，按空书收下而不中止导入
+                    if (parsed.book.name) c.bookName = stStr(parsed.book.name);
+                    if (parsed.book.description) c.bookDescription = stStr(parsed.book.description);
+                }
             }
 
+            stEditor.rawTh = thRaw ? Object.assign({}, thRaw) : null;
             stEditor.raw = raw;
             stEditor.rawBook = parsed.book || null;
             stEditor.srcName = srcName || '';

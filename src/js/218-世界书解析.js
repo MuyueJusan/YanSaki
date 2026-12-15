@@ -94,8 +94,8 @@
                 srcIndex: idx,
                 comment: String(pick(e.comment, e.name, '') || ''),
                 content: String(e.content == null ? '' : e.content),
-                keys: keys.map(k => String(k)).filter(k => k !== ''),
-                secondaryKeys: secKeys.map(k => String(k)).filter(k => k !== ''),
+                keys: keys.map(k => String(k)).filter(k => k.trim() !== ''),
+                secondaryKeys: secKeys.map(k => String(k)).filter(k => k.trim() !== ''),
                 // ST 的 selective 默认是 true（「所有条目都是 selective 的」）
                 selective: pickBool.apply(null, cand('selective')) !== false,
                 selectiveLogic: pickNum.apply(null, cand('selectiveLogic')) ?? WI_LOGIC.AND_ANY,
@@ -148,6 +148,13 @@
             const num = v => (Number.isFinite(Number(v)) ? Number(v) : null);
             const entries = src.map(normalizeLoreEntry)
                 .filter(e => e.content.trim() || e.keys.length || e.constant);
+            // 书内条目 id 唯一化：不少导出的 V2 卡里所有条目 id 都是 0，
+            // 重复 id 会让扫描阶段的 allActivated.has(id) 跳过后续条目
+            const seenIds = new Set();
+            entries.forEach((e, i) => {
+                if (seenIds.has(e.id)) e.id = e.id + '#' + i;
+                seenIds.add(e.id);
+            });
             return {
                 name: String(raw.name || fallbackName || '世界书'),
                 description: String(raw.description || ''),
