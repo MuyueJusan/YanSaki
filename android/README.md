@@ -59,7 +59,7 @@ APK **不进仓库**（是生成物），挂在这个分支对应的 **Release**
 
 | tag | commit | 附件 | 说明 |
 |---|---|---|---|
-| 本地构建 `v2.3`（待发布） | 本地工作区 | `YanSakiShed-2.3.apk` 2 805 068 字节<br />sha1 `b68c39dcf74662cc0ce6a0ffaf22787759b1e1fb` | 全新重构 M3E 角色卡编辑器（含世界书/开场白 AI 辅助创作、内网/本地模型直连放行）+ **全站网页与 M3E 界面文案书面化**，内嵌最新 `saki.html`（sha1 `b932a213…`），`versionCode=16`，真密钥签名可直接覆盖升级 |
+| [`apk-v2.3`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v2.3) | `cd328c4` | `YanSakiShed-2.3.apk` 2 805 068 字节<br />sha1 `b68c39dcf74662cc0ce6a0ffaf22787759b1e1fb` | 全新重构 M3E 角色卡编辑器（含世界书/开场白 AI 辅助创作、内网/本地模型直连放行）+ **全站网页与 M3E 界面文案书面化**，内嵌最新 `saki.html`（sha1 `b932a213…`），`versionCode=16`，真密钥签名可直接覆盖升级 |
 | [`apk-v1.13`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.13) | `26bde29` | `YanSakiShed-1.13.apk` 2 590 775 字节<br />sha1 `da3fdd4f9ac62c67959c0e36140cf84b90df778a` | 纯 WebView 壳版本，同步网页主体第四十五、四十六段全部高危与中危修复后的新版 `saki.html`（1 850 434 B，sha1 `f11e0276…`）。保留 chibi 满幅图标、字体内嵌、AiProxy 直连 Vertex AI、v1.4 禁用返回键与真密钥签名（可直接覆盖升级） |
 | [`apk-v1.5`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.5) | `cd0e56a` | `YanSakiShed-1.5.apk` 2 586 679 字节<br />sha1 `02980fcbfa4a2251ad01d92ee66085df7dea481c` | **产品侧两轮改动打进来的第一版**：人设生成器的模板库（切换 / 命名 / 另存 / 改名 / 删除）+ 内置模板扩成四份（默认 / 精简人设 / fate人设 / 另一个模板，逐字照抄）。封装层 `android/` **一行未改**，变的只有内嵌页面（sha1 `7dddd8c9…`）。versionCode 3 → 4，签名身份不变 ⇒ 装过 1.3 / 1.4 的**可直接覆盖安装** |
 | [`apk-v1.4`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.4) | `e40fa35` | `YanSakiShed-1.4.apk`<br />sha1 见该 release | **禁用返回键**（从任何一页按返回都不再退出 App）。⚠ 发布时踩过「tag 指向了 versionName=1.3 的提交」，`release.js` 因此加了一道闸门 |
