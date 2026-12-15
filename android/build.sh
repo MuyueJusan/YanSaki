@@ -118,23 +118,8 @@ echo "   shim/ai-fetch-shim.js → assets/ys-ai-shim.js  ($(stat -c%s "$ASSETS/y
 if command -v node >/dev/null 2>&1; then
     node --check "$ASSETS/ys-ai-shim.js" && echo "   node --check 通过"
 fi
-
-# ---------- 1a2. 新界面那两段注入 ----------
-say "1a2. 取新界面的注入脚本"
-# 两段各管一件事，别合并：
-#   store-shim  —— 把 localStorage 镜像给原生（新界面靠它读数据）
-#   native-entry —— 往左上菜单里塞「✨ 新界面」按钮
-for pair in "store-shim.js:ys-store-shim.js" "native-entry.js:ys-native-entry.js"; do
-    SRC_NAME="${pair%%:*}"
-    DST_NAME="${pair##*:}"
-    SRC="$HERE/shim/$SRC_NAME"
-    [ -e "$SRC" ] || { echo "❌ 找不到 $SRC"; exit 1; }
-    cp -f "$SRC" "$ASSETS/$DST_NAME"
-    echo "   shim/$SRC_NAME → assets/$DST_NAME  ($(stat -c%s "$ASSETS/$DST_NAME") 字节)"
-    if command -v node >/dev/null 2>&1; then
-        node --check "$ASSETS/$DST_NAME" && echo "   node --check 通过"
-    fi
-done
+# 清掉早期版本（v1.6~v1.12）残留的 Material 3 注入脚本产物
+rm -f "$ASSETS/ys-store-shim.js" "$ASSETS/ys-native-entry.js" 2>/dev/null || true
 
 # ---------- 1b. 字体 ----------
 say "1b. 取字体"

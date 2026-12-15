@@ -352,135 +352,15 @@ if 'classes.dex' in names:
     chk(b'onBackPressed' in strs,
         'dex 字符串表里有恰好叫 onBackPressed 的方法名（⚠ 弱一档：v1.3 也有，只证明 override 没被删）')
 
-    # ---- v1.5：新界面（Material 3 Expressive，APK 专属） ----
-    # 这一节回答三件事：
-    #   ① 原生界面**真的编进 dex 了**（不是「源码在仓库里」——那是两回事）；
-    #   ② 两段注入脚本装进去了、而且是仓库里那一份；
-    #   ③ **注入点的锚点还在产品里**（产品改名 ⇒ 按钮静默消失，没有任何一层会报）。
-    print('   --- 新界面（M3 Expressive，APK 专属）---')
+    # ---- v1.13：确认 Material 3 原生界面已彻底移除 ----
+    print('   --- v1.13：纯 WebView 壳（已移除 Material 3 界面）---')
     man = z.read('AndroidManifest.xml')
-    # ⚠ 二进制 XML 的字符串池可能是 UTF-8 也可能是 UTF-16，两种都认；
-    #   两种都不中才红 —— 这比「只认一种」稳，也不是永真（两种都不中就是没有）。
-    chk('NativeShellActivity'.encode('utf-16-le') in man
-        or b'NativeShellActivity' in man,
-        '清单里声明了 NativeShellActivity（不是只写了 Java 类）')
-    for desc in (b'Ltop/yansaki/shed/nativeui/NativeShellActivity;',
-                 b'Ltop/yansaki/shed/nativeui/M3;',
-                 b'Ltop/yansaki/shed/nativeui/Store;'):
-        chk(desc in strs, 'dex 字符串表里有类型描述符 %s' % desc.decode())
-    for nm in (b'openNativeUi', b'storeSync', b'storePut', b'storeRemove', b'storePending'):
-        chk(nm in strs, 'dex 字符串表里有恰好叫 %s 的符号（桥接方法）' % nm.decode())
-
-    # ---- v1.7：原生 AI 对话 ----
-    # ⚠ 三条协议路径都要点名：少一条就是「选了那家服务商 ⇒ 空回复」，
-    #   而那种失败**不会抛异常**（SSE 帧仍是合法 JSON，只是提取路径不匹配）。
-    print('   --- 原生 AI 对话 ---')
-    for desc in (b'Ltop/yansaki/shed/nativeui/ChatScreen;',
-                 b'Ltop/yansaki/shed/nativeui/ChatApi;'):
-        chk(desc in strs, 'dex 字符串表里有类型描述符 %s' % desc.decode())
-    for marker, what in ((b'/chat/completions', 'openai'),
-                         (b'/messages', 'anthropic'),
-                         # ⚠ gemini 这两条必须用**完整字面量**：代码里是
-                         #   ":streamGenerateContent?alt=sse&key=" 一个整体，
-                         #   拿 `streamGenerateContent` 去精确匹配会红 —— 而产品其实是对的。
-                         #   这正是「断言比产品严」的假红，别顺手把断言放宽成子串了事。
-                         (b':streamGenerateContent?alt=sse&key=', 'gemini 流式'),
-                         (b':generateContent?key=', 'gemini 非流式')):
-        chk(marker in strs, 'dex 里有 %s 的请求路径（%s 这条路真的编进去了）'
-            % (marker.decode(), what))
-    chk(b'aiChatSessions' in strs,
-        'dex 里有 aiChatSessions（会话与网页共用同一个键，不是自己另存一份）')
-
-    # ---- v1.8：接口挪进设置当二级页 ----
-    # ⚠ 判据是「二级页那套机制真的编进去了」（openDetail / closeDetail / onBackPressed）。
-    #   底部导航是几项、哪一项叫什么，在字节上看不出来 —— 那部分只能靠人看，别在这里假装验过。
-    print('   --- 二级页（接口挪进设置）---')
-    for nm in (b'openDetail', b'closeDetail'):
-        chk(nm in strs, 'dex 字符串表里有恰好叫 %s 的符号（二级页机制）' % nm.decode())
-    chk(b'Ltop/yansaki/shed/nativeui/ApiScreen;' in strs,
-        'ApiScreen 还在（挪进设置 ≠ 删掉）')
-
-    # ---- v1.9：角色卡编写器原生化 ----
-    # ⚠ 判据选的是**卡字段名**（postHistoryInstructions / groupOnlyGreetings …）：
-    #   它们只可能来自「按 ST 规格写的映射」，拼错一个字母，导出的卡就少一个字段，
-    #   而那种错在界面上完全看不出来。
-    print('   --- 角色卡编写器 ---')
-    for desc in (b'Ltop/yansaki/shed/nativeui/CardEditorScreen;',
-                 b'Ltop/yansaki/shed/nativeui/CardForm;'):
-        chk(desc in strs, 'dex 字符串表里有类型描述符 %s' % desc.decode())
-    chk(b'stCardDraft' in strs, 'dex 里有 stCardDraft（草稿与网页共用同一个键）')
-    for field in (b'postHistoryInstructions', b'groupOnlyGreetings',
-                  b'alternateGreetings', b'character_book', b'depth_prompt'):
-        chk(field in strs, 'dex 里有卡字段 %s（映射真的编进去了）' % field.decode())
-    # ⚠ 反漂移：草稿的键名是照 js/220 抄的，网页改了这里必须红
-    if html is not None:
-        chk(b"ST_DRAFT_KEY = 'stCardDraft'" in html,
-            '锚点：页面里 ST_DRAFT_KEY 仍是 stCardDraft')
-
-    # ---- v1.10：服务商改成下拉 ----
-    print('   --- 服务商下拉 ---')
-    chk(b'Landroid/widget/PopupMenu;' in strs, 'dex 里有 PopupMenu（下拉真的用了）')
-    chk(b'showProviderMenu' in strs, 'dex 里有恰好叫 showProviderMenu 的方法')
-    chk(b'pickProvider' in strs, 'dex 里有恰好叫 pickProvider 的方法（选中回调）')
-
-    # ---- v1.11：世界书 ----
-    # ⚠ 选的是**导出侧的字段名**（secondary_keys / insertion_order / before_char）：
-    #   它们只可能来自「照 ST 规格写的映射」。拼错一个，导出的卡在世界书这块就少东西，
-    #   而界面上完全看不出来。
-    print('   --- 世界书 ---')
-    chk(b'Ltop/yansaki/shed/nativeui/BookTab;' in strs,
-        'dex 里有 BookTab（世界书页真的编进去了）')
-    for field in (b'secondary_keys', b'insertion_order', b'before_char', b'after_char',
-                  b'character_filter', b'delayUntilRecursion'):
-        chk(field in strs, 'dex 里有世界书字段 %s' % field.decode())
-    # ⚠ 反漂移：草稿里的键名是照 js/241 抄的
-    if html is not None:
-        chk(b'bookEntries' in html, '锚点：页面里仍是 bookEntries（世界书数组的键名）')
-
-    # ---- v1.12：人设生成器 ----
-    # ⚠ 判据落在**存储键**上：模板库的语义全在这四个键里（内置=常量+覆盖、自定义=数组、
-    #   当前选中=id）。抄错一个键，表现是「改了模板、切回来又变回去」，而界面不报错。
-    print('   --- 人设生成器 ---')
-    for desc in (b'Ltop/yansaki/shed/nativeui/PersonaTab;',
-                 b'Ltop/yansaki/shed/nativeui/AiCfg;'):
-        chk(desc in strs, 'dex 字符串表里有类型描述符 %s' % desc.decode())
-    for k in (b'stPersonaTplDefOv', b'stPersonaTpls', b'stPersonaTplId'):
-        chk(k in strs, 'dex 里有模板库的键 %s' % k.decode())
-    # ⚠ 模板正文与系统提示词是**页面推过来**的，Java 里不该有它们的原文
-    for k in (b'__ys_persona_tpls', b'__ys_persona_sys'):
-        chk(k in strs, 'dex 里有桥接键 %s（模板正文由页面推过来）' % k.decode())
-    if html is not None:
-        chk(b'stPersonaTplDefOv' in html,
-            '锚点：页面里仍是 stPersonaTplDefOv（内置模板的覆盖键）')
-        chk(b'function stPersonaSysPrompt' in html,
-            '锚点：页面里仍有 stPersonaSysPrompt（系统提示词由它提供）')    # ⚠ 这里**故意没有**「旧的芯片实现已经不在了」这条断言。
-    #   第一版写了 `chk(b'buildChips' not in strs, ...)`，它红了 —— 而产品是对的：
-    #   `ClockScreen` 里也有一个 `buildChips()`（时区芯片），完全合法。
-    #   **dex 字符串表只存字符串，不带「属于哪个类」** ⇒ 全局搜方法名分不出同名方法。
-    #   ⇒ 想要这条只能去查源码（`grep buildChips ApiScreen.java`），那是另一层的事，
-    #     不该塞进这个只看产物的脚本里。宁可少一条，也不要一条会假红的。
-    # ⚠ 反漂移：会话结构是照 js/333b 抄的，网页哪天改了键名这里必须跟着红。
-    if html is not None:
-        chk(b"AI_SESS_KEY = 'aiChatSessions'" in html,
-            '锚点：页面里 AI_SESS_KEY 仍是 aiChatSessions')
-
-    for asset_name, src_name in (('assets/ys-store-shim.js', 'store-shim.js'),
-                                 ('assets/ys-native-entry.js', 'native-entry.js')):
-        chk(asset_name in names, 'APK 里有 %s' % asset_name)
-        sp = os.path.join(os.path.dirname(shim_path), src_name)
-        if asset_name in names and os.path.exists(sp):
-            a = z.read(asset_name)
-            b = open(sp, 'rb').read()
-            chk(a == b, '%s 与仓库源文件逐字节一致 (%d 字节)' % (src_name, len(b)))
-
-    # ⚠⚠ 反漂移（这一条最容易被人当成多余）：入口按钮靠下面三个锚点插进左上菜单。
-    #   产品哪天把 `#mobile-nav` / `.mobile-nav-box` 改名，或者把 closeMobileNav 删了，
-    #   注入脚本会走 `if (!box) return;` **静默退出** —— 表现是「APK 里没有新界面入口」，
-    #   而 build / dex / 签名 全绿，没人会想到是这里。
-    if html is not None:
-        chk(b'id="mobile-nav"' in html, '锚点：#mobile-nav 还在页面里')
-        chk(b'mobile-nav-box' in html, '锚点：.mobile-nav-box 还在页面里')
-        chk(b'function closeMobileNav' in html, '锚点：closeMobileNav() 还在页面里')
+    chk('NativeShellActivity'.encode('utf-16-le') not in man and b'NativeShellActivity' not in man,
+        '清单里已无 NativeShellActivity')
+    chk(b'Ltop/yansaki/shed/nativeui/NativeShellActivity;' not in strs,
+        'dex 字符串表里已无 nativeui/NativeShellActivity')
+    chk('assets/ys-store-shim.js' not in names and 'assets/ys-native-entry.js' not in names,
+        'APK assets 里已无 Material 3 注入脚本（ys-store-shim / ys-native-entry）')
 
 # ---- zip 结构：本地文件头里的名字必须与中央目录里的名字逐字节一致 ----
 # ⚠⚠ 这条不是吹毛求疵，是**本轮花了很久才查清的一个假警报的判据**。
