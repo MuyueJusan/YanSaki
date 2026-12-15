@@ -45,9 +45,15 @@
             return document.getElementById('ai-card').classList.contains('ai-maximized');
         }
 
-        // Esc 退出放大
+        // Esc 退出放大（忽略输入法组字；历史面板 / 上层弹窗 / 编写器浮层打开时让它们先处理）
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isAiMaximized()) toggleAiMaximize();
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key !== 'Escape' || !isAiMaximized()) return;
+            const hist = document.getElementById('ai-hist-panel');
+            if (hist && hist.classList.contains('ai-hist-on')) return;
+            if (document.querySelector('.modal-overlay.active')) return;
+            if (typeof stIsOpen === 'function' && stIsOpen()) return;
+            toggleAiMaximize();
         });
 
         // 点击遮罩（body 空白处）退出放大

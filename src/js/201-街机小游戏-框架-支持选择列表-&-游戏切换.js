@@ -14,17 +14,25 @@
             showGameMenu();
         }
 
+        function resetGameInputs() {
+            keysPressed = {};
+            touchMoveState.left = false;
+            touchMoveState.right = false;
+        }
+
         function closeCatGame() {
             const modal = document.getElementById('gameModal');
             modal.classList.remove('active');
             if (gameAnimationId) cancelAnimationFrame(gameAnimationId);
             stShooterReset();
+            resetGameInputs();
             activeGameType = null;
         }
 
         function showGameMenu() {
             if (gameAnimationId) cancelAnimationFrame(gameAnimationId);
             activeGameType = null;
+            resetGameInputs();
 
             stShooterReset();
             document.getElementById('gameMenuList').style.display = 'flex';

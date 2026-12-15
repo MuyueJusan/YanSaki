@@ -25,7 +25,13 @@
             }
         }
 
-        function handleDoodleAction(e) { handleDoodleTouchPress(); }
+        function handleDoodleAction(e) {
+            if (e && e.type === 'keydown') {
+                if (['Alt', 'Control', 'Meta', 'Shift', 'Tab', 'CapsLock', 'Escape'].includes(e.key)) return;
+                if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
+            }
+            handleDoodleTouchPress();
+        }
 
         function doodleLoop() {
             if (activeGameType !== 'doodle') return;
@@ -130,7 +136,9 @@
 
                 s.platforms = s.platforms.filter(p => p.y < gameCanvas.height);
                 while (s.platforms.length < 9) {
-                    const highestY = Math.min(...s.platforms.map(p => p.y));
+                    const highestY = s.platforms.length
+                        ? Math.min(...s.platforms.map(p => p.y))
+                        : gameCanvas.height - 40;
                     s.platforms.push({
                         x: Math.random() * (gameCanvas.width - 60),
                         y: highestY - (25 + Math.random() * 25),

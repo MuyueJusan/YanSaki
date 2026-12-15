@@ -67,8 +67,13 @@
         // ⚠ 导入结果按 client_email 缓存 —— importKey 不便宜，而每次发消息都要签一次
         let stAiSaKeys = {};
 
+        function stAiSaCacheKey(sa) {
+            return String(sa.email || '') + '\0' + String(sa.key || '');
+        }
+
         async function stAiSaKey(sa) {
-            if (stAiSaKeys[sa.email]) return stAiSaKeys[sa.email];
+            const ck = stAiSaCacheKey(sa);
+            if (stAiSaKeys[ck]) return stAiSaKeys[ck];
             if (!(typeof crypto !== 'undefined' && crypto.subtle)) {
                 throw new Error('这个环境没有 WebCrypto（或不是安全上下文），完整模式签不了 JWT。' +
                     '换「快速模式」，或用 https 打开本页。');
@@ -80,7 +85,7 @@
             } catch (e) {
                 throw new Error('私钥读不出来（private_key 不是 PKCS#8 PEM？）：' + ((e && e.message) || e));
             }
-            stAiSaKeys[sa.email] = key;
+            stAiSaKeys[ck] = key;
             return key;
         }
 
@@ -116,7 +121,8 @@
             const sa = stAiSaParse(saJson);
             if (!sa.ok) throw new Error(sa.why);
             const now = Math.floor(Date.now() / 1000);
-            const hit = stAiSaTokens[sa.email];
+            const ck = stAiSaCacheKey(sa);
+            const hit = stAiSaTokens[ck];
             if (!force && hit && hit.exp - 60 > now) return hit.token;
             const jwt = await stAiSaJwt(sa, now);
 
@@ -144,8 +150,8 @@
             const data = await resp.json();
             if (!data || !data.access_token) throw new Error('token 响应里没有 access_token');
             const exp = now + Math.max(60, Number(data.expires_in) || 3600);
-            stAiSaTokens[sa.email] = { token: String(data.access_token), exp: exp };
-            return stAiSaTokens[sa.email].token;
+            stAiSaTokens[ck] = { token: String(data.access_token), exp: exp };
+            return stAiSaTokens[ck].token;
         }
 
         // gemini 的鉴权头。**可能是异步的**（完整模式要现换 token），所以单开一条 ——
@@ -203,6 +209,7 @@
                 if (!needsToken) headers['x-goog-api-key'] = String(cfg.apiKey || '');
                 return {
                     proto: 'gemini',
+                    stream: stream,
                     url: stAiGeminiUrl(cfg, cfg.model, stream),
                     headers: headers,
                     needsToken: needsToken,
@@ -222,7 +229,7 @@
                 };
                 if (sp.system) body.system = sp.system;
                 if (stream) body.stream = true;
-                return { proto: ep.proto, url: ep.url, headers: ep.headers, body: body };
+                return { proto: ep.proto, stream: stream, url: ep.url, headers: ep.headers, body: body };
             }
             const ep = stAiEndpoint(cfg, '/chat/completions');
             const body = {
@@ -237,7 +244,7 @@
             //   ⚠ 但少数自建反代会因为「不认识这个字段」直接 400 —— 所以发送那一层
             //   有一份「400 就退回不带它再试一次」的兜底（见 stAiPostChat）
             if (stream) body.stream_options = { include_usage: true };
-            return { proto: ep.proto, url: ep.url, headers: ep.headers, body: body };
+            return { proto: ep.proto, stream: stream, url: ep.url, headers: ep.headers, body: body };
         }
 
         // 把「完整模式才要的那个 Bearer」补进 plan.headers。
@@ -260,7 +267,7 @@
             if (!cands.length) return '';
             const parts = (cands[0] && cands[0].content && Array.isArray(cands[0].content.parts))
                 ? cands[0].content.parts : [];
-            return parts.filter(p => p && typeof p.text === 'string')
+            return parts.filter(p => p && !p.thought && typeof p.text === 'string')
                 .map(p => String(p.text)).join('');
         }
 
@@ -578,7 +585,8 @@
 
             try {
                 let full;
-                if (plan.body.stream && resp.body && typeof resp.body.getReader === 'function') {
+                const wantStream = (typeof plan.stream === 'boolean') ? plan.stream : !!plan.body.stream;
+                if (wantStream && resp.body && typeof resp.body.getReader === 'function') {
                     // 用量由 stAiStream 在每个 chunk 上累进来
                     full = await stAiStream(resp, plan.proto, o.onDelta);
                 } else {
@@ -605,34 +613,46 @@
             const reader = resp.body.getReader();
             const decoder = new TextDecoder();
             let buffer = '', full = '';
-            // ⚠ 留一份**最后一条** JSON：空输出时它的 finishReason 就是唯一线索
-            //   （流式下每一行都是一个完整响应，最后那行带着结束原因）
+            // ⚠ 留一份最后一条 JSON，同时单独记住非空的「空回复原因」——
+            //   OpenAI 的 stream_options usage 尾帧与 Anthropic 的 message_stop 都不带 finish_reason，
+            //   直接覆盖 last 会把前面帧里的截断 / 拦截原因抹掉
             let last = null;
+            let lastWhy = '';
+            const handleLine = (rawLine) => {
+                const line = String(rawLine || '').trim();
+                if (!line.startsWith('data:')) return;
+                const payload = line.slice(5).trim();
+                if (!payload || payload === '[DONE]') return;
+                let json = null;
+                try { json = JSON.parse(payload); } catch (e) { return; }
+                last = json;
+                const w = stAiWhyEmpty(proto, json);
+                if (w) lastWhy = w;
+                // 用量跟着每个 chunk 累。gemini / openai 带的是**累计值**，
+                // anthropic 拆成 message_start / message_delta 两条 ⇒ 逐字段取 max
+                // （见 stAiUsageMerge，别改成「后一条覆盖前一条」）
+                stAiUsageNote(proto, json);
+                const d = stAiSseText(proto, json);
+                if (d) { full += d; if (onDelta) onDelta(full); }
+            };
             while (true) {
                 const { done, value } = await reader.read();
-                if (done) break;
+                if (done) {
+                    buffer += decoder.decode();
+                    if (buffer.trim()) handleLine(buffer);
+                    break;
+                }
                 buffer += decoder.decode(value, { stream: true });
                 let idx;
                 while ((idx = buffer.indexOf('\n')) >= 0) {
-                    const line = buffer.slice(0, idx).trim();
+                    const line = buffer.slice(0, idx);
                     buffer = buffer.slice(idx + 1);
-                    if (!line.startsWith('data:')) continue;
-                    const payload = line.slice(5).trim();
-                    if (!payload || payload === '[DONE]') continue;
-                    let json = null;
-                    try { json = JSON.parse(payload); } catch (e) { continue; }
-                    last = json;
-                    // 用量跟着每个 chunk 累。gemini / openai 带的是**累计值**，
-                    // anthropic 拆成 message_start / message_delta 两条 ⇒ 逐字段取 max
-                    // （见 stAiUsageMerge，别改成「后一条覆盖前一条」）
-                    stAiUsageNote(proto, json);
-                    const d = stAiSseText(proto, json);
-                    if (d) { full += d; if (onDelta) onDelta(full); }
+                    handleLine(line);
                 }
             }
             // 一个字都没出来的流式响应，同样要问原因（被安全策略拦时服务端就返这样一段）
-            if (!full && last) {
-                const why = stAiWhyEmpty(proto, last);
+            if (!full && (lastWhy || last)) {
+                const why = lastWhy || stAiWhyEmpty(proto, last);
                 if (why) throw new Error(why);
             }
             return full;

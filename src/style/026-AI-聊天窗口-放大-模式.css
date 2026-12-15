@@ -83,8 +83,10 @@
             }
         }
 
-        /* —— 桌面 / 宽屏：竖向居中，宽度按窗口百分比（带上限）—— */
-        @media (min-width: 601px) and (min-height: 481px) {
+        /* —— 桌面 / 宽屏：竖向居中，宽度按窗口百分比（带上限）——
+           ⚠ 用 600.01px / 480.01px 衔接上面的 max-width:600px / max-height:480px，
+             消除 Windows 125%/150% DPI 缩放下 600~601px 浮点视口落在两规则间隙的断层 */
+        @media (min-width: 600.01px) and (min-height: 480.01px) {
             body .ai-container.ai-maximized {
                 position: fixed;
                 top: 50%;

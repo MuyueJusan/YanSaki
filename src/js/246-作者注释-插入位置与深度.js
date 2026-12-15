@@ -9,8 +9,11 @@
 
         function anShouldInsert() {
             const interval = anInterval();
-            // ST 数的是用户消息条数
-            let lastMessageNumber = chatHistory.filter(m => m && m.role === 'user').length;
+            // ST 数的是用户消息条数；超过 AI_CHAT_HIST_MAX 截断后 chatHistory 长度不再增长，
+            // 用单调时钟 wiChatClock() 兜底，避免 interval 永远卡死
+            const histUsers = chatHistory.filter(m => m && m.role === 'user').length;
+            const clockUsers = Math.ceil(wiChatClock() / 2);
+            let lastMessageNumber = Math.max(histUsers, clockUsers);
             // interval 为 1 时无条件插入（ST 原样的短路）
             if (interval === 1) lastMessageNumber = 1;
             if (lastMessageNumber <= 0 || interval <= 0) return false;

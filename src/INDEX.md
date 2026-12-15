@@ -3,7 +3,7 @@
 > **自动生成，别手改。** 每次 `node build.js` 都会重写这一份。
 > 想改标题 → 改 `src/manifest.json` 里对应那条的 `title`；想加模块 → 在 manifest 里按顺序插一条。
 
-共 **161** 个模块 / **35275** 行，拼成 `saki.html`（1794.5 KB）。
+共 **161** 个模块 / **35498** 行，拼成 `saki.html`（1807.1 KB）。
 
 ## 怎么改
 
@@ -28,28 +28,28 @@
 | 8 | `style/016-酒馆模式-角色卡-世界书.css` | 593 | 酒馆模式 · 角色卡 / 世界书 | `.ai-hidden-file` `.ai-tavern-body` `.ai-tavern-body.ai-tavern-off` `.ai-tavern-actions` `.ai-tavern-status` `.ai-tavern-status.ok` `.ai-tavern-status.err` …+102 |
 | 9 | `style/017-消息行-气泡-+-旁边的操作按钮-重试.css` | 491 | 消息行：气泡 + 旁边的操作按钮（重试） | `.ai-msg` `.ai-msg.from-user` `.ai-msg > .ai-bubble` `.ai-msg-tools` `.ai-msg-tools:focus-within` `.ai-msg-btn` `.ai-msg-btn:hover` …+56 |
 | 10 | `style/018-复古模式下徽标跟着时钟走-绿字黑底那套-别让它还是白色的-白字压在.css` | 392 | 复古模式下徽标跟着时钟走（绿字黑底那套），别让它还是白色的 —— 白字压在 | `body.retro-mode .clock-day-offset` `body.retro-mode .tz-cell` `body.retro-mode .tz-toggle` `body.retro-mode .clickable-title` `body.retro-mode .clickable-title:hover` `body.retro-mode .cal-btn` `body.retro-mode .weekday-tag` …+71 |
-| 11 | `style/019-SillyTavern-角色卡编写器.css` | 466 | SillyTavern 角色卡编写器 | `.st-container` `.st-toggle-icon` `.st-container.ai-collapsed .st-toggle-icon` `.st-title-click` `.st-title-click:hover` `.st-head-sub` `.st-head-sub:empty` …+67 |
+| 11 | `style/019-SillyTavern-角色卡编写器.css` | 479 | SillyTavern 角色卡编写器 | `.st-container` `.st-toggle-icon` `.st-container.ai-collapsed .st-toggle-icon` `.st-title-click` `.st-title-click:hover` `.st-head-sub` `.st-head-sub:empty` …+69 |
 | 12 | `style/020-折叠头-整行可点的按钮-箭头-+-原来的-.st-sub-标题-+-右侧一句.css` | 479 | 折叠头 = 整行可点的按钮：箭头 + 原来的 `.st-sub` 标题 + 右侧一句提示。 | `.st-fold-head` `.st-fold-head .st-sub` `.st-fold-ico` `.st-fold:not(.st-fold-open) .st-fold-ico` `.st-fold-hint` `.st-fold-head:hover .st-fold-hint` `.st-mod` …+66 |
 | 13 | `style/021-三栏-图层-画布-属性-窄屏会竖过来-见下面的-@media.css` | 454 | 三栏：图层 / 画布 / 属性。窄屏会竖过来（见下面的 @media） | `.st-sb-split` `.st-sb-insp` `.st-sb-layers` `.st-sb-canvas` `.st-sb-slide-tag` `.st-sb-frame-wrap` `.st-sb-frame` …+62 |
 | 14 | `style/022-输入框融进标签框里-没边框-没背景-光标就贴在最后一个标签后面.css` | 474 | 输入框融进标签框里：没边框、没背景，光标就贴在最后一个标签后面。 | `.st-field .st-tags-in:focus` `.st-empty` `.st-note` `.st-note.st-warn` `.st-note.st-bad` `.st-note code` `.st-status` …+61 |
 | 15 | `style/023-编写器里的-AI-助手.css` | 348 | 编写器里的 AI 助手 | `.st-ai-box` `.st-ai-box > summary` `.st-ai-box > summary::-webkit-details-marker` `.st-ai-box > summary::before` `.st-ai-box[open] > summary::before` `.st-ai-box-body` `.st-ai-chips` …+49 |
 | 16 | `style/024-Code-Agent-页.css` | 374 | Code（Agent）页 | `#st-panes.st-code-mode` `#st-panes.st-code-mode > .st-pane` `.st-code` `.st-code-bar` `.st-code-menu` `.st-code-menu > summary` `.st-code-menu > summary::marker` …+56 |
 | 17 | `style/025-三种状态只靠颜色-+-图标区分-不换字号-换字号会让清单上下跳动.css` | 342 | 三种状态只靠颜色 + 图标区分，不换字号 —— 换字号会让清单上下跳动 | `.st-code-tasks li.st-tk-doing` `.st-code-tasks li.st-tk-done` `.st-code-foot` `.st-code-foot textarea` `.st-code-foot textarea:focus` `.st-code-skill` `.st-code-skill:last-child` …+51 |
-| 18 | `style/026-AI-聊天窗口-放大-模式.css` | 113 | AI 聊天窗口「放大」模式 | `.ai-header-actions` `.ai-max-btn.active` `body.ai-max-on` `body.ai-max-on::before` `body .ai-container.ai-maximized` `body .ai-container.ai-maximized .ai-chat` `body .ai-container.ai-maximized .ai-messages` …+1 |
+| 18 | `style/026-AI-聊天窗口-放大-模式.css` | 115 | AI 聊天窗口「放大」模式 | `.ai-header-actions` `.ai-max-btn.active` `body.ai-max-on` `body.ai-max-on::before` `body .ai-container.ai-maximized` `body .ai-container.ai-maximized .ai-chat` `body .ai-container.ai-maximized .ai-messages` …+1 |
 | 19 | `style/027-手机比例下的入口菜单.css` | 127 | 手机比例下的入口菜单 | `.mobile-nav` `.mobile-nav-btn` `.mobile-nav-btn:hover` `.mobile-nav-panel` `.mobile-nav-inner` `.mobile-nav.open .mobile-nav-panel` `.mobile-nav.open .mobile-nav-inner` …+5 |
 | 20 | `style/028-复古模式-按钮-+-下拉菜单照-Win98-Win2000-的菜单来.css` | 131 | 复古模式：按钮 + 下拉菜单照 Win98 / Win2000 的菜单来 | `body.retro-mode .mobile-nav-btn` `body.retro-mode .mobile-nav-btn:hover` `body.retro-mode .mobile-nav-btn:active` `body.retro-mode .mobile-nav-name` `body.retro-mode .mobile-nav-box` `body.retro-mode .mobile-nav-item` `body.retro-mode .mobile-nav-item:hover` …+7 |
 | 21 | `style/029-历史会话面板-+-导出按钮.css` | 219 | 历史会话面板 + 导出按钮 | `.ai-hist-panel` `.ai-hist-panel.ai-hist-on` `.ai-hist-head` `.ai-hist-title` `.ai-hist-count` `.ai-hist-x` `.ai-hist-x:hover` …+29 |
 | 22 | `100-BODY-页面骨架与静态标记-含-script-开标签.html` | 681 | BODY · 页面骨架与静态标记（含 </style> 闭标签 + script 开标签） |  |
-| 23 | `js/200-时钟-时区-日历-复古模式.js` | 390 | 时钟 / 时区 / 日历 / 复古模式 | `toggleRetroMode` `clockTimezone` `getClockTimeParts` `getClockDateParts` `getClockDayOffset` `updateClockDayOffset` `updateClock` …+18 |
-| 24 | `js/201-街机小游戏-框架-支持选择列表-&-游戏切换.js` | 78 | 街机小游戏 框架 (支持选择列表 & 游戏切换) | `activeGameType` `keysPressed` `touchMoveState` `openCatGame` `closeCatGame` `showGameMenu` `launchGame` |
-| 25 | `js/202-复古线框战机-整页游戏-用-iframe-装-挂载-卸载都要管.js` | 179 | 复古线框战机（整页游戏）—— 用 iframe 装，挂载 / 卸载都要管 | `shooterFrame` `stShooterMount` `stShooterFocus` `stShooterUnmount` `stShooterReset` `bindTouchButtonEvents` `drawPixelCat` …+3 |
+| 23 | `js/200-时钟-时区-日历-复古模式.js` | 407 | 时钟 / 时区 / 日历 / 复古模式 | `toggleRetroMode` `clockTimezone` `getClockTimeParts` `getClockDateParts` `getClockDayOffset` `updateClockDayOffset` `updateClock` …+19 |
+| 24 | `js/201-街机小游戏-框架-支持选择列表-&-游戏切换.js` | 86 | 街机小游戏 框架 (支持选择列表 & 游戏切换) | `activeGameType` `keysPressed` `touchMoveState` `openCatGame` `resetGameInputs` `closeCatGame` `showGameMenu` …+1 |
+| 25 | `js/202-复古线框战机-整页游戏-用-iframe-装-挂载-卸载都要管.js` | 183 | 复古线框战机（整页游戏）—— 用 iframe 装，挂载 / 卸载都要管 | `shooterFrame` `stShooterMount` `stShooterFocus` `stShooterUnmount` `stShooterReset` `bindTouchButtonEvents` `drawPixelCat` …+3 |
 | 26 | `js/203-游戏-1-Cat-Runner-横版奔跑.js` | 179 | 游戏 1：Cat Runner (横版奔跑) | `runnerState` `initRunnerGame` `handleRunnerAction` `runnerLoop` |
-| 27 | `js/204-游戏-2-Cat-Doodle-Jump-涂鸦跳跃.js` | 188 | 游戏 2：Cat Doodle Jump (涂鸦跳跃) | `doodleState` `initDoodleGame` `handleDoodleTouchPress` `handleDoodleAction` `doodleLoop` `resetDoodleWorld` |
-| 28 | `js/205-游戏-3-Cat-Parade-猫猫大游行-绝对方向控制-+-十字键.js` | 220 | 游戏 3：Cat Parade (猫猫大游行 - 绝对方向控制 + 十字键) | `paradeState` `GRID_SIZE` `PARADE_CATCH_RADIUS` `initParadeGame` `spawnWildCat` `setParadeDirection` `handleParadeTouchPress` …+2 |
+| 27 | `js/204-游戏-2-Cat-Doodle-Jump-涂鸦跳跃.js` | 196 | 游戏 2：Cat Doodle Jump (涂鸦跳跃) | `doodleState` `initDoodleGame` `handleDoodleTouchPress` `handleDoodleAction` `doodleLoop` `resetDoodleWorld` |
+| 28 | `js/205-游戏-3-Cat-Parade-猫猫大游行-绝对方向控制-+-十字键.js` | 229 | 游戏 3：Cat Parade (猫猫大游行 - 绝对方向控制 + 十字键) | `paradeState` `GRID_SIZE` `PARADE_CATCH_RADIUS` `initParadeGame` `spawnWildCat` `setParadeDirection` `handleParadeTouchPress` …+2 |
 | 29 | `js/206-AI-对话区域.js` | 85 | AI 对话区域 | `AI_PROVIDERS` `AI_PROVIDER_GROUPS` |
 | 30 | `js/207-系统提示词预设.js` | 238 | 系统提示词预设 | `AI_PROMPT_PRESETS` `PRESET_CUSTOM` `findPromptPreset` `detectPromptPreset` `AI_DEFAULTS` `aiConfig` `aiConfigHadPresetKey` |
-| 31 | `js/208-API-全局配置-apiGlobal.js` | 136 | API 全局配置（apiGlobal） | `API_GLOBAL_KEY` `API_GLOBAL_FIELDS` `API_GLOBAL_DEFAULTS` `apiGlobal` `apiGlobalPick` `apiGlobalNormalize` `apiGlobalLoad` …+5 |
-| 32 | `js/209-迁移与载入.js` | 236 | —— 迁移与载入 —— | `customBaseUrlDraft` `chatHistory` `aiBusy` `aiFillProviderSelect` `aiProviderOptionsHtml` `initAiArea` `setAiModelOption` …+6 |
+| 31 | `js/208-API-全局配置-apiGlobal.js` | 143 | API 全局配置（apiGlobal） | `API_GLOBAL_KEY` `API_GLOBAL_FIELDS` `API_GLOBAL_DEFAULTS` `apiGlobal` `apiGlobalPick` `apiGlobalNormalize` `apiGlobalLoad` …+5 |
+| 32 | `js/209-迁移与载入.js` | 249 | —— 迁移与载入 —— | `customBaseUrlDraft` `chatHistory` `aiBusy` `aiFillProviderSelect` `aiProviderOptionsHtml` `initAiArea` `setAiModelOption` …+6 |
 | 33 | `js/210-SillyTavern-风格-user-宏.js` | 192 | SillyTavern 风格 {{user}} 宏 | `escapeHtml` `buildUserAddress` `readUserMacroInputs` `persistUserMacro` `fillUserMacroInputs` `USER_MACRO_LOCK_IDS` `tavernLockUserMacro` …+7 |
 | 34 | `js/211-系统提示词预设-面板与切换.js` | 70 | 系统提示词预设 · 面板与切换 | `renderPromptPresets` `syncPromptPresetUI` `selectPromptPreset` `onSystemPromptInput` `persistSystemPrompt` |
 | 35 | `js/212-第一段.js` | 44 | —— 「第一段」—— | `firstSegText` `onFirstSegInput` `renderPromptUI` `onPromptToggle` |
@@ -58,7 +58,7 @@
 | 38 | `js/215-提示词预设-对齐-SillyTavern-的-Chat-Completion.js` | 81 | 提示词预设（对齐 SillyTavern 的 Chat Completion 预设） | `PM_INJECTION` `PM_INJECTION_NAME` `PM_DEFAULT_DEPTH` `PM_DEFAULT_ORDER` `PM_GENERATION_TYPE` `PM_MARKERS` `PM_APP_FILLED` …+3 |
 | 39 | `js/216-世界书-SillyTavern-的常量-照抄-名字保持一致好对照源码.js` | 89 | 世界书：SillyTavern 的常量（照抄，名字保持一致好对照源码） | `WI_LOGIC` `WI_DEFAULT_DEPTH` `WI_DEFAULT_ORDER` `WI_DEFAULT_WEIGHT` `WI_MAX_SCAN_DEPTH` `WI_MAX_INJECTION_DEPTH` `WI_KNOWN_DECORATORS` …+10 |
 | 40 | `js/217-粗略-token-估算.js` | 62 | 粗略 token 估算 | `estimateTokens` `escapeRe` `parseCharacterCard` |
-| 41 | `js/218-世界书解析.js` | 177 | 世界书解析 | `normalizeLoreEntry` `parseWorldBook` `finalizeLoreEntry` |
+| 41 | `js/218-世界书解析.js` | 184 | 世界书解析 | `normalizeLoreEntry` `parseWorldBook` `finalizeLoreEntry` |
 | 42 | `js/219-PNG-角色卡-读-tEXt-iTXt-zTXt-数据块.js` | 81 | PNG 角色卡：读 tEXt / iTXt / zTXt 数据块 | `bytesToLatin1` `isPngBuffer` `readPngTextChunks` `decodePngCardChunk` |
 | 43 | `js/220-角色卡编写器-数据模型.js` | 83 | 角色卡编写器：数据模型 | `ST_SPEC_LIST` `ST_SPEC_LABEL` `ST_SPEC_DESC` `ST_REGEX_PLACEMENT` `ST_REGEX_PLACEMENT_ORDER` `ST_DRAFT_KEY` `ST_AVATAR_KEY` …+8 |
 | 44 | `js/221-酒馆助手-JS-Slash-Runner-脚本.js` | 185 | 酒馆助手（JS-Slash-Runner）脚本 | `ST_TH_FOLDER_ICON` `ST_TH_FOLDER_COLOR` `stBlankThScript` `stBlankThFolder` `stBlankThButton` `stBool` `stThDataText` …+9 |
@@ -83,28 +83,28 @@
 | 63 | `js/240-反推-从卡里已有的-Zod-脚本解析回变量树.js` | 242 | —— 反推：从卡里已有的 Zod 脚本解析回变量树 —— | `ST_MVU_IDENT` `stMvuParseZod` `stMvuPWs` `stMvuPExpect` `stMvuPReadParen` `stMvuPReadString` `stMvuPKey` …+5 |
 | 64 | `js/241-一键添加-移除.js` | 338 | 一键添加 / 移除 | `stMvuRemoveScriptDeep` `stMvuInstall` `stMvuRemove` `stBlankCard` `stStr` `stStrList` `stNormalizeDraft` …+1 |
 | 65 | `js/242-草稿-→-ST-JSON.js` | 265 | 草稿 → ST JSON | `stEntryContentRaw` `stEntryToBookJson` `stBookToJson` `stRegexToRaw` `stRegexFromRaw` `stExtraExtensions` `stThExtras` …+1 |
-| 66 | `js/243-ST-JSON-→-草稿.js` | 94 | ST JSON → 草稿 | `ST_CARD_KEYS` `stLooksLikeCard` `stDraftFromStJson` |
+| 66 | `js/243-ST-JSON-→-草稿.js` | 102 | ST JSON → 草稿 | `ST_CARD_KEYS` `stLooksLikeCard` `stDraftFromStJson` |
 | 67 | `js/244-角色卡编写器-PNG-写入.js` | 209 | 角色卡编写器：PNG 写入 | `ST_CRC_TABLE` `stCrc32` `stPngChunk` `stB64Utf8` `stPngTextChunk` `stInjectCardChunk` `stDataUrlToBytes` …+8 |
-| 68 | `js/245-世界书扫描.js` | 615 | 世界书扫描 | `wiParseDecorators` `wiStringHash` `wiParseRegex` `wiScanDepth` `wiSpeakerName` `wiGlobalScanData` `wiChatClock` …+8 |
-| 69 | `js/246-作者注释-插入位置与深度.js` | 65 | 作者注释 · 插入位置与深度 | `anInterval` `anShouldInsert` `anDepth` `anRole` `anPosition` `anBlockText` |
+| 68 | `js/245-世界书扫描.js` | 623 | 世界书扫描 | `wiParseDecorators` `wiStringHash` `wiParseRegex` `wiScanDepth` `wiSpeakerName` `wiGlobalScanData` `wiChatClock` …+8 |
+| 69 | `js/246-作者注释-插入位置与深度.js` | 68 | 作者注释 · 插入位置与深度 | `anInterval` `anShouldInsert` `anDepth` `anRole` `anPosition` `anBlockText` |
 | 70 | `js/247-用户人设描述-personaDescription.js` | 42 | 用户人设描述（personaDescription） | `personaRaw` `personaText` `personaPosition` `personaDepth` `personaRole` `personaRidesAn` |
-| 71 | `js/248-提示词预设-规范化-读写.js` | 130 | 提示词预设：规范化 / 读写 | `normalizePromptSlot` `presetOrderFromRaw` `normalizePromptPreset` `getActivePreset` `presetList` `presetNewId` `presetDuplicate` …+3 |
-| 72 | `js/249-拼装提示词.js` | 361 | 拼装提示词 | `greetingList` `getActiveGreeting` `parseExampleMessages` `entryLabel` `applyDepthEntries` `buildRequestPlan` `presetMarkerText` |
-| 73 | `js/250-酒馆模式-UI.js` | 351 | 酒馆模式 UI | `personaMirrorCache` `refreshPersonaMirror` `renderTavernUI` `renderTavernCard` `wiEntryFacts` `loreEntryHtml` `renderTavernLore` |
+| 71 | `js/248-提示词预设-规范化-读写.js` | 133 | 提示词预设：规范化 / 读写 | `normalizePromptSlot` `presetOrderFromRaw` `normalizePromptPreset` `getActivePreset` `presetList` `presetNewId` `presetDuplicate` …+3 |
+| 72 | `js/249-拼装提示词.js` | 364 | 拼装提示词 | `greetingList` `getActiveGreeting` `parseExampleMessages` `entryLabel` `applyDepthEntries` `buildRequestPlan` `presetMarkerText` |
+| 73 | `js/250-酒馆模式-UI.js` | 361 | 酒馆模式 UI | `personaMirrorCache` `refreshPersonaMirror` `renderTavernUI` `renderTavernCard` `wiEntryFacts` `loreEntryHtml` `renderTavernLore` |
 | 74 | `js/251-提示词预设面板.js` | 165 | 提示词预设面板 | `presetSlotHtml` `renderTavernPreset` `presetRefresh` |
-| 75 | `js/252-预设-切换-增删-排序.js` | 137 | —— 预设：切换 / 增删 / 排序 —— | `onPresetSelect` `onPresetNameInput` `presetSaveCopy` `presetDelete` `presetAddSlot` `onPresetSlotToggle` `onPresetSlotMove` …+2 |
+| 75 | `js/252-预设-切换-增删-排序.js` | 155 | —— 预设：切换 / 增删 / 排序 —— | `onPresetSelect` `onPresetNameInput` `presetSaveCopy` `presetDelete` `presetAddSlot` `onPresetSlotToggle` `onPresetSlotMove` …+2 |
 | 76 | `js/253-预设-导入.js` | 96 | —— 预设：导入 —— | `onPresetFilePicked` `renderTavernPreview` |
-| 77 | `js/254-酒馆模式-导入-编辑.js` | 231 | 酒馆模式：导入 / 编辑 | `onCardFilePicked` `onLoreFilePicked` `enterTavernMode` `onTavernToggle` `refreshGreetingIfFresh` `onTavernGreetingChange` `TAVERN_BOOL_KEYS` …+9 |
-| 78 | `js/255-角色卡编写器-UI.js` | 272 | 角色卡编写器：UI | `ST_TABS` `stEditor` `stInit` `stLoadDraft` `stSaveDraft` `stSaveDraftInner` `toggleStArea` |
+| 77 | `js/254-酒馆模式-导入-编辑.js` | 237 | 酒馆模式：导入 / 编辑 | `onCardFilePicked` `onLoreFilePicked` `enterTavernMode` `onTavernToggle` `refreshGreetingIfFresh` `onTavernGreetingChange` `TAVERN_BOOL_KEYS` …+9 |
+| 78 | `js/255-角色卡编写器-UI.js` | 276 | 角色卡编写器：UI | `ST_TABS` `stEditor` `stInit` `stLoadDraft` `stSaveDraft` `stSaveDraftInner` `toggleStArea` |
 | 79 | `js/256-页面上的那张小卡片.js` | 58 | 页面上的那张小卡片 | `stRenderNavName` `renderStCard` |
-| 80 | `js/257-全屏浮层.js` | 156 | 全屏浮层 | `stIsOpen` `openStEditor` `closeStEditor` `stSyncTabsCollapsed` `stToggleTabs` `stSwitchTab` `stTabBadge` …+3 |
+| 80 | `js/257-全屏浮层.js` | 171 | 全屏浮层 | `stIsOpen` `openStEditor` `closeStEditor` `stSyncTabsCollapsed` `stToggleTabs` `stSwitchTab` `stTabBadge` …+3 |
 | 81 | `js/258-通用小控件.js` | 137 | 通用小控件 | `stInput` `stTags` `stArea` `stSelect` `stNum` `stCheck` `stCheckIn` …+2 |
 | 82 | `js/259-编写器-AI-助手.js` | 278 | 编写器 · AI 助手 | `ST_AI_CFG_KEY` `ST_AI_UI_KEY` `ST_AI_PROVIDERS` `ST_AI_PROTO_LABEL` `ST_AI_DEFAULTS` `ST_AI_REQ_PRESETS` `ST_AI_MOOD_PRESETS` …+15 |
 | 83 | `js/260-第一段-与-提示词结构预览.js` | 30 | 「第一段」与「提示词结构预览」 | `stAiFirstSegText` `stAiPlanMessages` |
 | 84 | `js/261-提示词结构预览.js` | 159 | 提示词结构预览 | `stAiMsgPreview` `stAiPlanPreview` `stAiSkeletonPreview` `stAiIsLocal` `stAiNeedsKey` `stAiReady` `stAiModeLabel` …+1 |
 | 85 | `js/262-消息整形.js` | 26 | —— 消息整形 —— | `stAiSplitSystem` `stAiMergeRoles` |
-| 86 | `js/263-Google-原生-gemini-协议.js` | 256 | Google 原生（gemini）协议 | `stAiGeminiModel` `stAiVertexProject` `stAiIsVertex` `stAiGeminiLoc` `stAiGeminiHost` `stAiGeminiPath` `stAiGeminiUrl` …+9 |
-| 87 | `js/264-Vertex-完整模式-Service-Account-⇒-access-t.js` | 765 | —— Vertex 完整模式：Service Account ⇒ access token —— | `stAiSaTokens` `stAiSaParse` `stAiB64Url` `stAiB64UrlText` `stAiPemToBuf` `stAiSaSummary` `stAiSaKeys` …+38 |
+| 86 | `js/263-Google-原生-gemini-协议.js` | 264 | Google 原生（gemini）协议 | `stAiGeminiModel` `stAiVertexProject` `stAiIsVertex` `stAiGeminiLoc` `stAiGeminiHost` `stAiGeminiPath` `stAiGeminiUrl` …+9 |
+| 87 | `js/264-Vertex-完整模式-Service-Account-⇒-access-t.js` | 785 | —— Vertex 完整模式：Service Account ⇒ access token —— | `stAiSaTokens` `stAiSaParse` `stAiB64Url` `stAiB64UrlText` `stAiPemToBuf` `stAiSaSummary` `stAiSaKeys` …+39 |
 | 88 | `js/265-面板的界面状态.js` | 131 | —— 面板的界面状态 —— | `stAiUi` `stAiUiSet` `stAiUiSetR` `stAiRepaint` `stAiReqToggle` `stAiSourcePick` `stAiMoodPick` …+5 |
 | 89 | `js/266-小控件.js` | 52 | 小控件 | `stAiChips` `stAiChipsMulti` `stAiMoodChips` `stAiReadonly` `stAiMoodText` `stAiStatusHtml` |
 | 90 | `js/267-世界书的注入顺序.js` | 48 | 世界书的注入顺序 | `stAiInjectList` `stAiInjectText` |
@@ -169,13 +169,13 @@
 | 149 | `js/325-世界书搜索与筛选.js` | 126 | 世界书搜索与筛选 | `ST_BOOK_FIND_DEF` `stBookFind` `stBookFindActive` `stBookFindMatch` `stBookFindIdx` `stBookFindSet` `stBookFindReset` …+2 |
 | 150 | `js/326-世界书多选管理.js` | 387 | 世界书多选管理 | `stBookSelIds` `stBookSelIdx` `stBookSelPut` `stBookSelClear` `stBookSelToggle` `stBookSelAll` `stBookSelInvert` …+17 |
 | 151 | `js/327-结构操作-酒馆助手脚本.js` | 152 | 结构操作：酒馆助手脚本 | `stThRevealNode` `stThAddScript` `stThAddFolder` `stThDelNode` `stThMoveNode` `stThDupNode` `stThAddButton` …+6 |
-| 152 | `js/328-新建-导入-载入当前卡.js` | 171 | 新建 / 导入 / 载入当前卡 | `stNewCard` `stImportPick` `stExtractPick` `stOnImportPicked` `stLoadFromTavern` |
+| 152 | `js/328-新建-导入-载入当前卡.js` | 181 | 新建 / 导入 / 载入当前卡 | `stResetCardTransientState` `stNewCard` `stImportPick` `stExtractPick` `stOnImportPicked` `stLoadFromTavern` |
 | 153 | `js/329-头像.js` | 45 | 头像 | `stReadDataUrl` `stPickAvatar` `stOnAvatarPicked` `stClearAvatar` |
 | 154 | `js/330-导出-消息-文本-JSON-PNG.js` | 95 | 导出 · 消息 / 文本 / JSON / PNG | `stExportMsg` `stPaintMsg` `stExportNote` `stExportJson` `stExportPng` |
-| 155 | `js/331-AI-聊天窗口放大.js` | 59 | AI 聊天窗口放大 | `aiMaxPrevState` `scrollAiMessagesToBottom` `toggleAiMaximize` `isAiMaximized` |
+| 155 | `js/331-AI-聊天窗口放大.js` | 65 | AI 聊天窗口放大 | `aiMaxPrevState` `scrollAiMessagesToBottom` `toggleAiMaximize` `isAiMaximized` |
 | 156 | `js/332-手机比例下的入口菜单.js` | 59 | 手机比例下的入口菜单 | `MOBILE_NAV_MQ` `mobileNavIsPhone` `setMobileNav` `toggleMobileNav` `closeMobileNav` `mobileOpenAi` `mobileOpenSt` |
 | 157 | `js/333-API-全局配置弹窗.js` | 458 | 🔌 API 全局配置弹窗 | `apigBaseDraft` `apigProjectDraft` `apigLocationDraft` `apigSaDraft` `openApiGlobalModal` `closeApiGlobalModal` `apigLoadToUI` …+13 |
-| 158 | `js/333b-ai-聊天-历史会话-导出与切换.js` | 593 | 【ai对话】历史会话：保存 / 切换 / 导出（333b = 插在 333 与 334 之间） | `AI_SESS_KEY` `AI_SESS_MAX` `AI_SESS_MAX_MSGS` `AI_SESS_UNTITLED` `AI_CHAT_HIST_MAX` `AI_PERSONA_FIELDS` `aiSessStore` …+31 |
-| 159 | `js/334-ai对话-的-配置来源-开关.js` | 458 | 【ai对话】的「配置来源」开关 | `setAiCfgSource` `syncAiCfgSourceUI` `refreshStAiCfgViews` `saveAiSettings` `applyAiSettings` `fetchModels` `setBubbleHistory` …+13 |
+| 158 | `js/333b-ai-聊天-历史会话-导出与切换.js` | 600 | 【ai对话】历史会话：保存 / 切换 / 导出（333b = 插在 333 与 334 之间） | `AI_SESS_KEY` `AI_SESS_MAX` `AI_SESS_MAX_MSGS` `AI_SESS_UNTITLED` `AI_CHAT_HIST_MAX` `AI_PERSONA_FIELDS` `aiSessStore` …+31 |
+| 159 | `js/334-ai对话-的-配置来源-开关.js` | 464 | 【ai对话】的「配置来源」开关 | `setAiCfgSource` `syncAiCfgSourceUI` `refreshStAiCfgViews` `saveAiSettings` `applyAiSettings` `fetchModels` `setBubbleHistory` …+13 |
 | 160 | `js/335-内嵌小游戏-ST_SHOOTER_SRC-自动生成-别手改.js` | 2361 | 内嵌小游戏 ST_SHOOTER_SRC（自动生成 · 别手改） | `ST_SHOOTER_SRC` `canvas` `ctx` `container` `SHIP_PRESETS` `selectedShipIdx` `gameState` …+63 |
 | 161 | `900-HTML-尾-script-闭标签-body-html.html` | 3 | HTML 尾 · script 闭标签 / body / html |  |

@@ -122,6 +122,10 @@
             keysPressed[e.code] = false;
         });
 
+        window.addEventListener('blur', () => {
+            resetGameInputs();
+        });
+
         // 绘制像素猫咪（支持自然基因配色：毛色 & 眼睛）
         function drawPixelCat(x, y, isFacingLeft = false, furColor = '#444444', eyeColor = '#66ccff') {
             ctx.save();

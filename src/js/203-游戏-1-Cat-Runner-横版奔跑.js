@@ -131,7 +131,7 @@
 
                     if (s.cat.x + 4 < obs.x + obs.width && s.cat.x + s.cat.width - 4 > obs.x &&
                         s.cat.y + 4 < obs.y + obs.height && s.cat.y + s.cat.height > obs.y) {
-                        if (isDemo) { s.obstacles = []; s.score = 0; }
+                        if (isDemo) { s.obstacles = []; s.score = 0; break; }
                         else { s.phase = 'GAMEOVER'; }
                     }
 

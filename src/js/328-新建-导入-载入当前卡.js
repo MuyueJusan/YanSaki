@@ -1,5 +1,25 @@
         // ===== 新建 / 导入 / 载入当前卡 =====
 
+        // 切卡 / 新建 / 导入整卡 / 载入当前卡时，统一清掉属于「上一张卡」的头像与瞬态界面状态，
+        // 避免 JSON 卡或 >4MB PNG 导入后残留旧卡头像（跨卡串图），以及世界书筛选/多选/弹窗残留
+        function stResetCardTransientState() {
+            stEditor.avatar = null;
+            stEditor.avatarName = '';
+            // 上一张卡没走完的「提取条目」不该跟到新卡上
+            stEditor.extractSrc = null;
+            stEditor.extractSel = {};
+            stEditor.extractMsg = '';
+            // 世界书的多选同理 —— 上一张卡勾中的那些条目 id 在新卡里一个都不存在
+            stBookSelClear();
+            // 搜索筛选也要清。不清的话新卡一打开就只剩「命中 0 条」，
+            // 看起来像条目没导进来 —— 而且用户完全不记得自己筛过什么
+            stEditor.bookFind = Object.assign({}, ST_BOOK_FIND_DEF);
+            // 人设生成器的「参考素材」和未答完的写入弹窗同理
+            stPersonaPickClear();
+            stEditor.personaBookRef = '';
+            stEditor.personaBookAsk = null;
+        }
+
         function stNewCard(confirmFirst) {
             if (confirmFirst) {
                 const c = stEditor.card;
@@ -12,23 +32,10 @@
             stEditor.rawBook = null;
             stEditor.rawTh = null;
             stEditor.srcName = '';
-            stEditor.avatar = null;
-            stEditor.avatarName = '';
             stEditor.lastExport = '';
             // 新建之后落在「首页」—— 刚清空的卡第一眼该是概览 +「接下来干什么」
             stEditor.tab = 'home';
-            // 上一张卡没走完的「提取条目」不该跟到新卡上
-            stEditor.extractSrc = null;
-            stEditor.extractSel = {};
-            stEditor.extractMsg = '';
-            // 世界书的多选同理 —— 上一张卡勾中的那些条目 id 在新卡里一个都不存在
-            stBookSelClear();
-            // 搜索筛选也要清。不清的话新卡一打开就只剩「命中 0 条」，
-            // 看起来像条目没导进来 —— 而且用户完全不记得自己筛过什么
-            stEditor.bookFind = Object.assign({}, ST_BOOK_FIND_DEF);
-            // 人设生成器的「参考素材」同理，而且连**导入的那本书**也一起丢掉：
-            // 它是「为这张卡准备的额外素材」，换卡之后跟新卡没关系
-            stPersonaPickClear();
+            stResetCardTransientState();
             stMvuAfterLoad();     // 新卡没有 MVU / 状态栏，顺手把接管标记清干净
             stSaveDraft();
             if (stIsOpen()) renderStEditor();
@@ -81,12 +88,14 @@
                 }
                 // 只提取条目：走另一条路，**完全不碰当前草稿**
                 if (mode === 'extract') {
+                    stExportMsg('');
                     stExtractAccept(json, file.name);
                     return;
                 }
                 const card = stDraftFromStJson(json, file.name);
                 stEditor.card = card;
                 stEditor.lastExport = '';
+                stResetCardTransientState();
                 // 卡里自带 MVU 的话顺手接管，这样切到「MVU」页就能直接改结构
                 stMvuAfterLoad();
                 // PNG 卡顺手把原图当头像 —— 改完再导出，卡面不会丢。
@@ -159,6 +168,7 @@
             try {
                 stEditor.card = stDraftFromStJson(raw, '酒馆模式当前卡');
                 stEditor.lastExport = '';
+                stResetCardTransientState();
                 stMvuAfterLoad();
                 stSaveDraft();
                 renderStEditor();

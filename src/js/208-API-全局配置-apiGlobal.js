@@ -111,6 +111,13 @@
         function aiApplyEffective() {
             const src = (aiConfig.followGlobal === false) ? (aiConfig.own || {}) : apiGlobal;
             API_GLOBAL_FIELDS.forEach(k => { if (src[k] !== undefined) aiConfig[k] = src[k]; });
+            // 【ai对话】的独立配置面板没有 Vertex 的项目 / 位置 / 认证方式 / SA JSON 控件，
+            // 按面板提示始终沿用 apiGlobal 里那份，避免永久锁死在首次播种的旧快照上
+            if (aiConfig.followGlobal === false) {
+                ['authMode', 'project', 'location', 'saJson'].forEach(k => {
+                    if (apiGlobal[k] !== undefined) aiConfig[k] = apiGlobal[k];
+                });
+            }
         }
 
         // 用户**真的在【ai对话】里改了**这几个字段 ⇒ 独立模式下同步进 own 快照。

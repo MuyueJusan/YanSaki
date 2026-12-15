@@ -52,11 +52,16 @@
             const fs = document.getElementById('ai-first-seg');
             if (fs) fs.value = src.firstSeg || '';
 
-            ['ai-provider', 'ai-base-url', 'ai-api-key', 'ai-model', 'ai-stream',
+            ['ai-provider', 'ai-api-key', 'ai-model', 'ai-stream',
                 'ai-temperature', 'ai-max-tokens', 'ai-first-seg'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.disabled = follow;
             });
+            const urlEl = document.getElementById('ai-base-url');
+            if (urlEl) {
+                const curP = AI_PROVIDERS.find(x => x.value === (psel ? psel.value : '')) || AI_PROVIDERS[0];
+                urlEl.disabled = follow || !curP.custom;
+            }
             const fb = document.getElementById('ai-fetch-btn');
             if (fb) fb.disabled = follow;
 
@@ -366,9 +371,10 @@
             await stAiPlanAuth(plan, cfg);
             const resp = await stAiPostChat(plan);
             if (!resp.ok) throw new Error('HTTP ' + resp.status + ' ' + (await safeErrorText(resp)));
-            // 服务端可能不理会 stream（返一整段 JSON）。那时没有 body 流可读，
-            // 退回按非流式解析，别在这里抛「Cannot read property getReader」
-            if (!resp.body || typeof resp.body.getReader !== 'function') {
+            // 服务端可能不理会 stream（返一整段 application/json），或环境无 ReadableStream：
+            // 退回按非流式 JSON 解析，避免进 SSE 循环静默得到空串
+            const ct = String((resp.headers && resp.headers.get && resp.headers.get('content-type')) || '').toLowerCase();
+            if (!resp.body || typeof resp.body.getReader !== 'function' || /\bapplication\/json\b/.test(ct)) {
                 const data = await resp.json();
                 stAiUsageNote(plan.proto, data);
                 const full = stAiFullText(plan.proto, data);

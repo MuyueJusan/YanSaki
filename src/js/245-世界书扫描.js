@@ -6,21 +6,22 @@
 
         // ST parseDecorators：正文开头的 @@ 行是装饰器，要从正文里剥掉
         function wiParseDecorators(content) {
-            const text = String(content == null ? '' : content);
+            const text = String(content == null ? '' : content).replace(/\r\n?/g, '\n');
             const isKnown = data => {
                 const d = data.startsWith('@@@') ? data.substring(1) : data;
                 return WI_KNOWN_DECORATORS.some(k => d.startsWith(k));
             };
             if (!text.startsWith('@@')) return { decorators: [], content: text };
-            let newContent = text;
+            let newContent = '';
             const lines = text.split('\n');
             const decorators = [];
             let fallbacked = false;
             for (let i = 0; i < lines.length; i++) {
-                if (lines[i].startsWith('@@')) {
-                    if (lines[i].startsWith('@@@') && !fallbacked) continue;
-                    if (isKnown(lines[i])) {
-                        decorators.push(lines[i].startsWith('@@@') ? lines[i].substring(1) : lines[i]);
+                const rawLine = lines[i].trimEnd();
+                if (rawLine.startsWith('@@')) {
+                    if (rawLine.startsWith('@@@') && !fallbacked) continue;
+                    if (isKnown(rawLine)) {
+                        decorators.push(rawLine.startsWith('@@@') ? rawLine.substring(1) : rawLine);
                         fallbacked = false;
                     } else {
                         fallbacked = true;
@@ -252,10 +253,11 @@
                         });
                         checkOfType('cooldown', null);
                     }
-                    // 延迟：消息条数还没到 delay 就一直压制（ST 里 dry run 也会算这条）
+                    // 延迟：消息条数还没到 delay 就一直压制（超 40 条截断后用单调时钟兜底）
+                    const msgCount = Math.max(history.length, clock);
                     for (const entry of entries) {
                         if (!entry.delay) continue;
-                        if (history.length < entry.delay) buffer.delay.push(entry);
+                        if (msgCount < entry.delay) buffer.delay.push(entry);
                     }
                 },
                 isActive(type, entry) {
@@ -291,10 +293,11 @@
 
         // ST filterByInclusionGroups：同一组的条目里只留一个赢家
         function wiFilterByInclusionGroups(newEntries, allActivated, buffer, scanState, timed, useGroupScoring) {
+            const groupsOf = (item) => (item && item.group)
+                ? String(item.group).split(/,\s*/).filter(x => x) : [];
             const grouped = {};
             for (const item of newEntries) {
-                if (!item.group) continue;
-                item.group.split(/,\s*/).filter(x => x).forEach(g => {
+                groupsOf(item).forEach(g => {
                     if (!grouped[g]) grouped[g] = [];
                     grouped[g].push(item);
                 });
@@ -304,6 +307,11 @@
             const removeEntry = entry => {
                 const i = newEntries.indexOf(entry);
                 if (i >= 0) newEntries.splice(i, 1);
+                // 同步从所有组里摘掉，防止已在前一组落败的跨组条目在后一组「胜出」并误清合法条目
+                for (const gList of Object.values(grouped)) {
+                    const gi = gList.indexOf(entry);
+                    if (gi >= 0) gList.splice(gi, 1);
+                }
             };
             const removeAllBut = (group, chosen) => {
                 for (const entry of group.slice()) {
@@ -350,8 +358,8 @@
             // ③ 每组只留一个
             for (const [key, group] of Object.entries(grouped)) {
                 if (hasSticky[key]) continue;
-                // 这个组之前已经激活过 → 剩下的全部作废
-                if ([...allActivated.values()].some(x => x.group === key)) {
+                // 这个组之前已经激活过 → 剩下的全部作废（兼容多组逗号分隔）
+                if ([...allActivated.values()].some(x => groupsOf(x).includes(key))) {
                     removeAllBut(group, null);
                     continue;
                 }
@@ -469,10 +477,10 @@
                     if (!entry.keys.length) { reasons.set(id, '没有关键词'); continue; }
 
                     const textToScan = buffer.get(entry, scanState);
-                    // 主关键词：宏先展开（ST 的 substituteParams）
+                    // 主关键词：宏先展开（ST 的 substituteParams）；纯空白关键词不参与匹配
                     const primary = entry.keys.find(k => {
-                        const sub = applyCardMacros(k);
-                        return sub && buffer.matchKeys(textToScan, sub.trim(), entry);
+                        const sub = String(applyCardMacros(k) || '').trim();
+                        return !!(sub && buffer.matchKeys(textToScan, sub, entry));
                     });
                     if (!primary) { reasons.set(id, '主关键词没命中'); continue; }
 
@@ -481,8 +489,8 @@
 
                     let anyHit = false, allHit = true;
                     for (const k of entry.secondaryKeys) {
-                        const sub = applyCardMacros(k);
-                        const hit = !!(sub && buffer.matchKeys(textToScan, sub.trim(), entry));
+                        const sub = String(applyCardMacros(k) || '').trim();
+                        const hit = !!(sub && buffer.matchKeys(textToScan, sub, entry));
                         if (hit) anyHit = true; else allHit = false;
                     }
                     const logic = entry.selectiveLogic;

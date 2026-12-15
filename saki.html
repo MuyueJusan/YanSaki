@@ -2836,6 +2836,19 @@
             border: 1px solid rgba(255, 255, 255, 0.4);
         }
 
+        body.retro-mode .st-sum,
+        body.retro-mode .st-sum b {
+            color: #000000;
+            text-shadow: none;
+        }
+
+        body.retro-mode .st-sum-tag {
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #808080;
+            border-radius: 0;
+        }
+
         /* —— 全屏浮层 —— */
         .st-overlay {
             position: fixed;
@@ -5769,8 +5782,10 @@
             }
         }
 
-        /* —— 桌面 / 宽屏：竖向居中，宽度按窗口百分比（带上限）—— */
-        @media (min-width: 601px) and (min-height: 481px) {
+        /* —— 桌面 / 宽屏：竖向居中，宽度按窗口百分比（带上限）——
+           ⚠ 用 600.01px / 480.01px 衔接上面的 max-width:600px / max-height:480px，
+             消除 Windows 125%/150% DPI 缩放下 600~601px 浮点视口落在两规则间隙的断层 */
+        @media (min-width: 600.01px) and (min-height: 480.01px) {
             body .ai-container.ai-maximized {
                 position: fixed;
                 top: 50%;
@@ -6966,49 +6981,61 @@
 
         // 获取当前时区的时/分/秒
         function getClockTimeParts() {
-            if (clockTimezone === 'local') {
+            const localNow = () => {
                 const now = new Date();
                 return {
                     hours: now.getHours(),
                     minutes: String(now.getMinutes()).padStart(2, '0'),
                     seconds: String(now.getSeconds()).padStart(2, '0')
                 };
-            }
-            const parts = new Intl.DateTimeFormat('en-US', {
-                timeZone: clockTimezone,
-                hourCycle: 'h23',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit'
-            }).formatToParts(new Date());
-            const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
-            return {
-                hours: parseInt(get('hour'), 10),
-                minutes: get('minute'),
-                seconds: get('second')
             };
+            if (clockTimezone === 'local') return localNow();
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: clockTimezone,
+                    hourCycle: 'h23',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                }).formatToParts(new Date());
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '00';
+                return {
+                    hours: parseInt(get('hour'), 10),
+                    minutes: get('minute'),
+                    seconds: get('second')
+                };
+            } catch (e) {
+                clockTimezone = 'local';
+                return localNow();
+            }
         }
 
         // 所选时区**当天是几号**（本地时区直接走本地字段）。
         // ⚠ 跟 `getClockTimeParts()` 分开写：那个只取时/分/秒，这个要完整年月日。
         //   两者都走 `Intl.DateTimeFormat`，但**取的字段不同**，合并不了。
         function getClockDateParts() {
-            if (clockTimezone === 'local') {
+            const localDate = () => {
                 const now = new Date();
                 return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
-            }
-            const parts = new Intl.DateTimeFormat('en-US', {
-                timeZone: clockTimezone,
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit'
-            }).formatToParts(new Date());
-            const get = (t) => (parts.find(p => p.type === t) || {}).value || '0';
-            return {
-                year: parseInt(get('year'), 10),
-                month: parseInt(get('month'), 10) - 1,
-                day: parseInt(get('day'), 10)
             };
+            if (clockTimezone === 'local') return localDate();
+            try {
+                const parts = new Intl.DateTimeFormat('en-US', {
+                    timeZone: clockTimezone,
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit'
+                }).formatToParts(new Date());
+                const get = (t) => (parts.find(p => p.type === t) || {}).value || '0';
+                return {
+                    year: parseInt(get('year'), 10),
+                    month: parseInt(get('month'), 10) - 1,
+                    day: parseInt(get('day'), 10)
+                };
+            } catch (e) {
+                clockTimezone = 'local';
+                return localDate();
+            }
         }
 
         // 世界时间的日期偏移：所选时区比**本地**晚几天（正）/ 早几天（负）。
@@ -7144,17 +7171,22 @@
             card.classList.toggle('collapsed');
         }
 
+        let calendarFadeTimer = null;
+
         function updateCalendarView(actionCallback) {
             const card = document.getElementById('calendar-card');
             if (card.classList.contains('collapsed')) {
                 card.classList.remove('collapsed');
             }
 
+            // 状态立即更新，避免 200ms 内连点多次翻页时定时器叠加闪烁或丢点击
+            if (actionCallback) actionCallback();
             const body = document.getElementById('calendar-body');
             body.classList.add('fade-out');
 
-            setTimeout(() => {
-                if (actionCallback) actionCallback();
+            if (calendarFadeTimer) clearTimeout(calendarFadeTimer);
+            calendarFadeTimer = setTimeout(() => {
+                calendarFadeTimer = null;
                 renderCalendar();
                 body.classList.remove('fade-out');
             }, 200);
@@ -7361,17 +7393,25 @@
             showGameMenu();
         }
 
+        function resetGameInputs() {
+            keysPressed = {};
+            touchMoveState.left = false;
+            touchMoveState.right = false;
+        }
+
         function closeCatGame() {
             const modal = document.getElementById('gameModal');
             modal.classList.remove('active');
             if (gameAnimationId) cancelAnimationFrame(gameAnimationId);
             stShooterReset();
+            resetGameInputs();
             activeGameType = null;
         }
 
         function showGameMenu() {
             if (gameAnimationId) cancelAnimationFrame(gameAnimationId);
             activeGameType = null;
+            resetGameInputs();
 
             stShooterReset();
             document.getElementById('gameMenuList').style.display = 'flex';
@@ -7545,6 +7585,10 @@
 
         window.addEventListener('keyup', (e) => {
             keysPressed[e.code] = false;
+        });
+
+        window.addEventListener('blur', () => {
+            resetGameInputs();
         });
 
         // 绘制像素猫咪（支持自然基因配色：毛色 & 眼睛）
@@ -7735,7 +7779,7 @@
 
                     if (s.cat.x + 4 < obs.x + obs.width && s.cat.x + s.cat.width - 4 > obs.x &&
                         s.cat.y + 4 < obs.y + obs.height && s.cat.y + s.cat.height > obs.y) {
-                        if (isDemo) { s.obstacles = []; s.score = 0; }
+                        if (isDemo) { s.obstacles = []; s.score = 0; break; }
                         else { s.phase = 'GAMEOVER'; }
                     }
 
@@ -7808,7 +7852,13 @@
             }
         }
 
-        function handleDoodleAction(e) { handleDoodleTouchPress(); }
+        function handleDoodleAction(e) {
+            if (e && e.type === 'keydown') {
+                if (['Alt', 'Control', 'Meta', 'Shift', 'Tab', 'CapsLock', 'Escape'].includes(e.key)) return;
+                if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
+            }
+            handleDoodleTouchPress();
+        }
 
         function doodleLoop() {
             if (activeGameType !== 'doodle') return;
@@ -7913,7 +7963,9 @@
 
                 s.platforms = s.platforms.filter(p => p.y < gameCanvas.height);
                 while (s.platforms.length < 9) {
-                    const highestY = Math.min(...s.platforms.map(p => p.y));
+                    const highestY = s.platforms.length
+                        ? Math.min(...s.platforms.map(p => p.y))
+                        : gameCanvas.height - 40;
                     s.platforms.push({
                         x: Math.random() * (gameCanvas.width - 60),
                         y: highestY - (25 + Math.random() * 25),
@@ -7999,18 +8051,22 @@
         function spawnWildCat() {
             const cols = Math.floor(gameCanvas.width / GRID_SIZE);
             const rows = Math.floor(gameCanvas.height / GRID_SIZE);
-
-            let valid = false;
-            let rx, ry;
-            while (!valid) {
-                // 同胞猫咪不生成在边缘一圈，只落在内部区域 [1, cols-2] × [1, rows-2]
-                rx = 1 + Math.floor(Math.random() * (cols - 2));
-                ry = 1 + Math.floor(Math.random() * (rows - 2));
-                valid = !paradeState.cats.some(c => c.x === rx && c.y === ry);
+            const occupied = new Set(paradeState.cats.map(c => c.x + ',' + c.y));
+            const inner = [];
+            const all = [];
+            for (let x = 0; x < cols; x++) {
+                for (let y = 0; y < rows; y++) {
+                    if (occupied.has(x + ',' + y)) continue;
+                    const cell = { x, y };
+                    all.push(cell);
+                    if (x >= 1 && x <= cols - 2 && y >= 1 && y <= rows - 2) inner.push(cell);
+                }
             }
-
+            const pool = inner.length ? inner : all;
+            if (!pool.length) { paradeState.wildCat = null; return; }
+            const pick = pool[Math.floor(Math.random() * pool.length)];
             const colors = getRandomCatColors();
-            paradeState.wildCat = { x: rx, y: ry, fur: colors.fur, eye: colors.eye };
+            paradeState.wildCat = { x: pick.x, y: pick.y, fur: colors.fur, eye: colors.eye };
         }
 
         function setParadeDirection(targetDir) {
@@ -8052,6 +8108,9 @@
             else if (s.phase === 'TITLE' || s.phase === 'GAMEOVER') {
                 s.phase = 'TRANSITION'; s.transitionFlashTimer = 0;
             } else if (s.phase === 'PLAYING') {
+                if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+                    e.preventDefault();
+                }
                 if (e.code === 'KeyW' || e.code === 'ArrowUp') setParadeDirection('up');
                 if (e.code === 'KeyS' || e.code === 'ArrowDown') setParadeDirection('down');
                 if (e.code === 'KeyA' || e.code === 'ArrowLeft') setParadeDirection('left');
@@ -8106,8 +8165,8 @@
                     s.moveTimer = 0;
                     s.dir = { ...s.nextDir };
 
-                    const cols = gameCanvas.width / GRID_SIZE;
-                    const rows = gameCanvas.height / GRID_SIZE;
+                    const cols = Math.floor(gameCanvas.width / GRID_SIZE);
+                    const rows = Math.floor(gameCanvas.height / GRID_SIZE);
 
                     // 计算首领新位置 (包含边界安全穿透逻辑)
                     let newX = (s.cats[0].x + s.dir.x + cols) % cols;
@@ -8127,22 +8186,24 @@
                         s.cats[0].y = newY;
 
                         // 碰到野生猫咪 -> 增加队伍（判定范围扩大，更容易收集到同伴）
-                        const dx = Math.abs(newX - s.wildCat.x);
-                        const dy = Math.abs(newY - s.wildCat.y);
-                        if (dx <= PARADE_CATCH_RADIUS && dy <= PARADE_CATCH_RADIUS) {
-                            // 新同伴追加到队伍尾部，保持队伍连续
-                            const tail = s.cats[s.cats.length - 1];
-                            s.cats.push({
-                                x: tail.x,
-                                y: tail.y,
-                                fur: s.wildCat.fur,
-                                eye: s.wildCat.eye
-                            });
-                            s.score += 10;
-                            if (s.score > s.highScore) s.highScore = s.score;
-                            // 随着猫咪增多稍许加快游行速度
-                            if (s.speedInterval > 8 && s.cats.length % 3 === 0) s.speedInterval--;
-                            spawnWildCat();
+                        if (s.wildCat) {
+                            const dx = Math.abs(newX - s.wildCat.x);
+                            const dy = Math.abs(newY - s.wildCat.y);
+                            if (dx <= PARADE_CATCH_RADIUS && dy <= PARADE_CATCH_RADIUS) {
+                                // 新同伴追加到队伍尾部，保持队伍连续
+                                const tail = s.cats[s.cats.length - 1];
+                                s.cats.push({
+                                    x: tail.x,
+                                    y: tail.y,
+                                    fur: s.wildCat.fur,
+                                    eye: s.wildCat.eye
+                                });
+                                s.score += 10;
+                                if (s.score > s.highScore) s.highScore = s.score;
+                                // 随着猫咪增多稍许加快游行速度
+                                if (s.speedInterval > 8 && s.cats.length % 3 === 0) s.speedInterval--;
+                                spawnWildCat();
+                            }
                         }
                     }
                 }
@@ -8625,6 +8686,13 @@
         function aiApplyEffective() {
             const src = (aiConfig.followGlobal === false) ? (aiConfig.own || {}) : apiGlobal;
             API_GLOBAL_FIELDS.forEach(k => { if (src[k] !== undefined) aiConfig[k] = src[k]; });
+            // 【ai对话】的独立配置面板没有 Vertex 的项目 / 位置 / 认证方式 / SA JSON 控件，
+            // 按面板提示始终沿用 apiGlobal 里那份，避免永久锁死在首次播种的旧快照上
+            if (aiConfig.followGlobal === false) {
+                ['authMode', 'project', 'location', 'saJson'].forEach(k => {
+                    if (apiGlobal[k] !== undefined) aiConfig[k] = apiGlobal[k];
+                });
+            }
         }
 
         // 用户**真的在【ai对话】里改了**这几个字段 ⇒ 独立模式下同步进 own 快照。
@@ -8828,7 +8896,10 @@
                 apiKey: document.getElementById('ai-api-key').value.trim(),
                 model: document.getElementById('ai-model').value.trim(),
                 stream: document.getElementById('ai-stream').checked,
-                temperature: parseFloat(document.getElementById('ai-temperature').value) || 0.7,
+                temperature: (() => {
+                    const t = parseFloat(document.getElementById('ai-temperature').value);
+                    return Number.isFinite(t) ? Math.max(0, Math.min(2, t)) : 0.7;
+                })(),
                 maxTokens: parseInt(document.getElementById('ai-max-tokens').value, 10) || 1024,
                 systemPrompt: document.getElementById('ai-system-prompt').value,
                 firstSeg: document.getElementById('ai-first-seg').value,
@@ -8865,6 +8936,16 @@
                 tavernMinActivationsDepthMax: aiConfig.tavernMinActivationsDepthMax,
                 tavernMaxRecursionSteps: aiConfig.tavernMaxRecursionSteps,
                 tavernTimed: aiConfig.tavernTimed,
+                tavernAnText: aiConfig.tavernAnText,
+                tavernAnPosition: aiConfig.tavernAnPosition,
+                tavernAnDepth: aiConfig.tavernAnDepth,
+                tavernAnRole: aiConfig.tavernAnRole,
+                tavernAnInterval: aiConfig.tavernAnInterval,
+                tavernPersonaPosition: aiConfig.tavernPersonaPosition,
+                tavernPersonaDepth: aiConfig.tavernPersonaDepth,
+                tavernPersonaRole: aiConfig.tavernPersonaRole,
+                tavernPresetId: aiConfig.tavernPresetId,
+                tavernPresets: aiConfig.tavernPresets,
                 ...readUserMacroInputs()
             };
         }
@@ -9462,7 +9543,7 @@
                 scenario: s(data.scenario) || s(data.world_scenario),
                 firstMes: s(data.first_mes) || s(data.char_greeting),
                 mesExample: s(data.mes_example) || s(data.example_dialogue),
-                creatorNotes: s(data.creator_notes),
+                creatorNotes: s(data.creator_notes) || s(data.creatorcomment),
                 systemPrompt: s(data.system_prompt),
                 postHistoryInstructions: s(data.post_history_instructions),
                 alternateGreetings: Array.isArray(data.alternate_greetings)
@@ -9575,8 +9656,8 @@
                 srcIndex: idx,
                 comment: String(pick(e.comment, e.name, '') || ''),
                 content: String(e.content == null ? '' : e.content),
-                keys: keys.map(k => String(k)).filter(k => k !== ''),
-                secondaryKeys: secKeys.map(k => String(k)).filter(k => k !== ''),
+                keys: keys.map(k => String(k)).filter(k => k.trim() !== ''),
+                secondaryKeys: secKeys.map(k => String(k)).filter(k => k.trim() !== ''),
                 // ST 的 selective 默认是 true（「所有条目都是 selective 的」）
                 selective: pickBool.apply(null, cand('selective')) !== false,
                 selectiveLogic: pickNum.apply(null, cand('selectiveLogic')) ?? WI_LOGIC.AND_ANY,
@@ -9629,6 +9710,13 @@
             const num = v => (Number.isFinite(Number(v)) ? Number(v) : null);
             const entries = src.map(normalizeLoreEntry)
                 .filter(e => e.content.trim() || e.keys.length || e.constant);
+            // 书内条目 id 唯一化：不少导出的 V2 卡里所有条目 id 都是 0，
+            // 重复 id 会让扫描阶段的 allActivated.has(id) 跳过后续条目
+            const seenIds = new Set();
+            entries.forEach((e, i) => {
+                if (seenIds.has(e.id)) e.id = e.id + '#' + i;
+                seenIds.add(e.id);
+            });
             return {
                 name: String(raw.name || fallbackName || '世界书'),
                 description: String(raw.description || ''),
@@ -14530,7 +14618,8 @@
             c.characterVersion = k.characterVersion;
             c.nickname = k.nickname;
 
-            const data = (raw.spec && raw.data && typeof raw.data === 'object') ? raw.data : raw;
+            const data = (raw.data && typeof raw.data === 'object' && !Array.isArray(raw.data) &&
+                (raw.spec || raw.data.name || raw.data.description || raw.data.first_mes)) ? raw.data : raw;
             c.source = stStrList(data.source);
             c.groupOnlyGreetings = stStrList(data.group_only_greetings);
             c.creationDate = Math.max(0, Math.trunc(Number(data.creation_date) || 0));
@@ -14549,29 +14638,36 @@
             }
             c.thScripts = stThScriptsFromExtensions(ext);
             // 原始 tavern_helper 留着，导出时把 variables 之类的旁支字段并回去
+            // ⚠ 延迟到整卡解析成功后再写入 stEditor，避免中途抛错污染原草稿
             const thRaw = (ext.tavern_helper && typeof ext.tavern_helper === 'object' &&
                 !Array.isArray(ext.tavern_helper)) ? ext.tavern_helper : null;
-            stEditor.rawTh = thRaw ? Object.assign({}, thRaw) : null;
 
-            if (parsed.book) {
-                const book = parseWorldBook(parsed.book, (c.name || '角色') + ' 的世界书');
-                c.bookName = book.name;
-                c.bookDescription = book.description;
-                c.bookEntries = book.entries.map(e => {
-                    const x = Object.assign({}, e);
-                    x.id = stUuid();
-                    // 装饰器在 parseWorldBook 里已经被剥进 e.decorators 了。
-                    // 编辑器要让用户看得见、改得动，所以贴回正文里，
-                    // 导出时原样写出去（再导入酒馆模式会重新解析）
-                    const dec = Array.isArray(x.decorators) ? x.decorators : [];
-                    if (dec.length) {
-                        x.content = dec.join('\n') + '\n' + x.content;
-                        x.decorators = [];
-                    }
-                    return x;
-                });
+            if (parsed.book && typeof parsed.book === 'object' && !Array.isArray(parsed.book)) {
+                if (parsed.book.entries != null || parsed.book.character_book) {
+                    const book = parseWorldBook(parsed.book, (c.name || '角色') + ' 的世界书');
+                    c.bookName = book.name;
+                    c.bookDescription = book.description;
+                    c.bookEntries = book.entries.map(e => {
+                        const x = Object.assign({}, e);
+                        x.id = stUuid();
+                        // 装饰器在 parseWorldBook 里已经被剥进 e.decorators 了。
+                        // 编辑器要让用户看得见、改得动，所以贴回正文里，
+                        // 导出时原样写出去（再导入酒馆模式会重新解析）
+                        const dec = Array.isArray(x.decorators) ? x.decorators : [];
+                        if (dec.length) {
+                            x.content = dec.join('\n') + '\n' + x.content;
+                            x.decorators = [];
+                        }
+                        return x;
+                    });
+                } else {
+                    // ST / 第三方导出常见的空 character_book: {}，按空书收下而不中止导入
+                    if (parsed.book.name) c.bookName = stStr(parsed.book.name);
+                    if (parsed.book.description) c.bookDescription = stStr(parsed.book.description);
+                }
             }
 
+            stEditor.rawTh = thRaw ? Object.assign({}, thRaw) : null;
             stEditor.raw = raw;
             stEditor.rawBook = parsed.book || null;
             stEditor.srcName = srcName || '';
@@ -14795,21 +14891,22 @@
 
         // ST parseDecorators：正文开头的 @@ 行是装饰器，要从正文里剥掉
         function wiParseDecorators(content) {
-            const text = String(content == null ? '' : content);
+            const text = String(content == null ? '' : content).replace(/\r\n?/g, '\n');
             const isKnown = data => {
                 const d = data.startsWith('@@@') ? data.substring(1) : data;
                 return WI_KNOWN_DECORATORS.some(k => d.startsWith(k));
             };
             if (!text.startsWith('@@')) return { decorators: [], content: text };
-            let newContent = text;
+            let newContent = '';
             const lines = text.split('\n');
             const decorators = [];
             let fallbacked = false;
             for (let i = 0; i < lines.length; i++) {
-                if (lines[i].startsWith('@@')) {
-                    if (lines[i].startsWith('@@@') && !fallbacked) continue;
-                    if (isKnown(lines[i])) {
-                        decorators.push(lines[i].startsWith('@@@') ? lines[i].substring(1) : lines[i]);
+                const rawLine = lines[i].trimEnd();
+                if (rawLine.startsWith('@@')) {
+                    if (rawLine.startsWith('@@@') && !fallbacked) continue;
+                    if (isKnown(rawLine)) {
+                        decorators.push(rawLine.startsWith('@@@') ? rawLine.substring(1) : rawLine);
                         fallbacked = false;
                     } else {
                         fallbacked = true;
@@ -15041,10 +15138,11 @@
                         });
                         checkOfType('cooldown', null);
                     }
-                    // 延迟：消息条数还没到 delay 就一直压制（ST 里 dry run 也会算这条）
+                    // 延迟：消息条数还没到 delay 就一直压制（超 40 条截断后用单调时钟兜底）
+                    const msgCount = Math.max(history.length, clock);
                     for (const entry of entries) {
                         if (!entry.delay) continue;
-                        if (history.length < entry.delay) buffer.delay.push(entry);
+                        if (msgCount < entry.delay) buffer.delay.push(entry);
                     }
                 },
                 isActive(type, entry) {
@@ -15080,10 +15178,11 @@
 
         // ST filterByInclusionGroups：同一组的条目里只留一个赢家
         function wiFilterByInclusionGroups(newEntries, allActivated, buffer, scanState, timed, useGroupScoring) {
+            const groupsOf = (item) => (item && item.group)
+                ? String(item.group).split(/,\s*/).filter(x => x) : [];
             const grouped = {};
             for (const item of newEntries) {
-                if (!item.group) continue;
-                item.group.split(/,\s*/).filter(x => x).forEach(g => {
+                groupsOf(item).forEach(g => {
                     if (!grouped[g]) grouped[g] = [];
                     grouped[g].push(item);
                 });
@@ -15093,6 +15192,11 @@
             const removeEntry = entry => {
                 const i = newEntries.indexOf(entry);
                 if (i >= 0) newEntries.splice(i, 1);
+                // 同步从所有组里摘掉，防止已在前一组落败的跨组条目在后一组「胜出」并误清合法条目
+                for (const gList of Object.values(grouped)) {
+                    const gi = gList.indexOf(entry);
+                    if (gi >= 0) gList.splice(gi, 1);
+                }
             };
             const removeAllBut = (group, chosen) => {
                 for (const entry of group.slice()) {
@@ -15139,8 +15243,8 @@
             // ③ 每组只留一个
             for (const [key, group] of Object.entries(grouped)) {
                 if (hasSticky[key]) continue;
-                // 这个组之前已经激活过 → 剩下的全部作废
-                if ([...allActivated.values()].some(x => x.group === key)) {
+                // 这个组之前已经激活过 → 剩下的全部作废（兼容多组逗号分隔）
+                if ([...allActivated.values()].some(x => groupsOf(x).includes(key))) {
                     removeAllBut(group, null);
                     continue;
                 }
@@ -15258,10 +15362,10 @@
                     if (!entry.keys.length) { reasons.set(id, '没有关键词'); continue; }
 
                     const textToScan = buffer.get(entry, scanState);
-                    // 主关键词：宏先展开（ST 的 substituteParams）
+                    // 主关键词：宏先展开（ST 的 substituteParams）；纯空白关键词不参与匹配
                     const primary = entry.keys.find(k => {
-                        const sub = applyCardMacros(k);
-                        return sub && buffer.matchKeys(textToScan, sub.trim(), entry);
+                        const sub = String(applyCardMacros(k) || '').trim();
+                        return !!(sub && buffer.matchKeys(textToScan, sub, entry));
                     });
                     if (!primary) { reasons.set(id, '主关键词没命中'); continue; }
 
@@ -15270,8 +15374,8 @@
 
                     let anyHit = false, allHit = true;
                     for (const k of entry.secondaryKeys) {
-                        const sub = applyCardMacros(k);
-                        const hit = !!(sub && buffer.matchKeys(textToScan, sub.trim(), entry));
+                        const sub = String(applyCardMacros(k) || '').trim();
+                        const hit = !!(sub && buffer.matchKeys(textToScan, sub, entry));
                         if (hit) anyHit = true; else allHit = false;
                     }
                     const logic = entry.selectiveLogic;
@@ -15413,8 +15517,11 @@
 
         function anShouldInsert() {
             const interval = anInterval();
-            // ST 数的是用户消息条数
-            let lastMessageNumber = chatHistory.filter(m => m && m.role === 'user').length;
+            // ST 数的是用户消息条数；超过 AI_CHAT_HIST_MAX 截断后 chatHistory 长度不再增长，
+            // 用单调时钟 wiChatClock() 兜底，避免 interval 永远卡死
+            const histUsers = chatHistory.filter(m => m && m.role === 'user').length;
+            const clockUsers = Math.ceil(wiChatClock() / 2);
+            let lastMessageNumber = Math.max(histUsers, clockUsers);
             // interval 为 1 时无条件插入（ST 原样的短路）
             if (interval === 1) lastMessageNumber = 1;
             if (lastMessageNumber <= 0 || interval <= 0) return false;
@@ -15554,12 +15661,15 @@
             };
         }
 
-        // 从 ST 预设的 prompt_order 里挑一份顺序。ST 是按角色 id 存的，
-        // 100000 是「没有角色」那份，没有就退到第一份
+        // 从 ST 预设的 prompt_order 里挑一份顺序。
+        // 现代 SillyTavern 将用户编辑的全局顺序存在 character_id=100001 下，
+        // 100000 仅为历史默认兜底；因此优先 100001，其次 100000，最后退回第一份
         function presetOrderFromRaw(raw) {
             const list = Array.isArray(raw && raw.prompt_order) ? raw.prompt_order : [];
             if (!list.length) return null;
-            const pick = list.find(x => String(x && x.character_id) === '100000') || list[0];
+            const pick = list.find(x => String(x && x.character_id) === '100001')
+                || list.find(x => String(x && x.character_id) === '100000')
+                || list[0];
             const order = pick && Array.isArray(pick.order) ? pick.order : null;
             if (!order) return null;
             return order
@@ -15801,9 +15911,11 @@
                 });
             }
             if (c.mesExample) {
+                const mctx = getMacroContext();
                 const resolved = M(c.mesExample);
-                const examples = parseExampleMessages(resolved, getMacroContext().charName,
-                    getMacroContext().address || 'user');
+                // 与 applyCardMacros() 同源：未填昵称或关闭宏时 {{user}} 被展开成「你」
+                const exUser = (mctx.enabled && mctx.address) ? mctx.address : '你';
+                const examples = parseExampleMessages(resolved, mctx.charName, exUser);
                 if (examples.length) {
                     examples.forEach((m, i) => exampleRows.push({
                         role: m.role, kind: m.role === 'user' ? 'user' : 'ai',
@@ -15891,19 +16003,7 @@
                 if (slot.injectionTrigger.length &&
                     slot.injectionTrigger.indexOf(PM_GENERATION_TYPE) < 0) continue;
 
-                // ① 绝对注入槽：从顺序流里摘出来，按深度注进对话
-                if (slot.injectionPosition === PM_INJECTION.absolute) {
-                    const text = slotText(slot);
-                    if (text) {
-                        injections.push({
-                            depth: slot.injectionDepth, order: slot.injectionOrder,
-                            role: slot.role, seq: 0, content: text, label: slot.name
-                        });
-                    }
-                    continue;
-                }
-
-                // ② 多消息槽：留个位子，最后再展开
+                // ① 多消息槽（示例对话 / 聊天历史）：无论预设是否误标为对话内注入，都不应丢失
                 if (slot.identifier === 'dialogueExamples') {
                     flushRows();
                     parts.push({ kind: 'examples' });
@@ -15913,6 +16013,18 @@
                     flushRows();
                     parts.push({ kind: 'history' });
                     sawHistory = true;
+                    continue;
+                }
+
+                // ② 绝对注入槽：从顺序流里摘出来，按深度注进对话
+                if (slot.injectionPosition === PM_INJECTION.absolute) {
+                    const text = slotText(slot);
+                    if (text) {
+                        injections.push({
+                            depth: slot.injectionDepth, order: slot.injectionOrder,
+                            role: slot.role, seq: 0, content: text, label: slot.name
+                        });
+                    }
                     continue;
                 }
 
@@ -15936,7 +16048,8 @@
             if (orphanAn) parts.unshift({ kind: 'rows', rows: [anRow(anLabelFull + '（提示词之前）', orphanAn)] });
 
             // ===== 展开 =====
-            const finalLayout = [];
+            // 把最前面已加入 layout 的「第一段」（firstSeg，如有）保留在酒馆提示词最前面
+            const finalLayout = layout.slice();
             for (const part of parts) {
                 if (part.kind === 'rows') finalLayout.push(...part.rows);
                 else if (part.kind === 'examples') finalLayout.push(...exampleRows);
@@ -16178,10 +16291,7 @@
             const box = document.getElementById('ai-tavern-lore');
             if (!box) return;
             const book = getLoreBook();
-            if (!book || !book.entries.length) {
-                box.innerHTML = '<div class="ai-tv-empty">还没有世界书。角色卡自带的话会自动读入，也可以单独导入 JSON。</div>';
-                return;
-            }
+            const hasBook = !!(book && book.entries && book.entries.length);
             // 改位置/深度会整块重画，先把展开状态记下来，画完再恢复
             const wasOpen = new Set();
             box.querySelectorAll('.ai-tv-entry').forEach((d, i) => { if (d.open) wasOpen.add(i); });
@@ -16196,11 +16306,11 @@
 
             // 顺手跑一次试算，把「本轮哪些条目会插入、哪些不会」标出来。
             // dryRun：预览不能推进黏性 / 冷却状态
-            const wi = tavernEnabled() ? scanWorldInfo(chatHistory, true) : null;
+            const wi = (hasBook && tavernEnabled()) ? scanWorldInfo(chatHistory, true) : null;
             const liveIds = new Set(wi ? wi.activated.map(e => e.id) : []);
 
-            const on = book.entries.filter(e => e.enabled !== false).length;
-            const declared = wiBookDeclaredNote(book);
+            const on = hasBook ? book.entries.filter(e => e.enabled !== false).length : 0;
+            const declared = hasBook ? wiBookDeclaredNote(book) : '';
             const numInput = (label, key, min, max, title) =>
                 '<label title="' + title + '">' + label +
                 ' <input type="number" min="' + min + '" max="' + max + '" value="' +
@@ -16263,7 +16373,7 @@
                 '<details class="ai-tv-persona">' +
                     '<summary>用户人设描述（personaDescription） · ' +
                         (personaRaw()
-                            ? '你的昵称「' + personaRaw() + '」 · ' + PERSONA_POS_NAME[pPos]
+                            ? '你的昵称「' + escapeHtml(personaRaw()) + '」 · ' + PERSONA_POS_NAME[pPos]
                             : '还没填「你的昵称」') +
                     '</summary>' +
                     '<div class="ai-hint">' +
@@ -16295,6 +16405,19 @@
                         ' placeholder="还没填「你的昵称」">' +
                         escapeHtml(personaRaw()) + '</textarea>' +
                 '</details>';
+
+            if (!hasBook) {
+                // 仅导入角色卡（无世界书）时，作者注释与用户人设位置仍会生效，不能把设置面板一起藏掉
+                box.innerHTML =
+                    '<div class="ai-tv-empty">还没有世界书。角色卡自带的话会自动读入，也可以单独导入 JSON。</div>' +
+                    ((tavernEnabled() || aiConfig.tavernCard) ? (anPanel + personaPanel) : '');
+                if (wasOpenPanels.size) {
+                    box.querySelectorAll('.ai-tv-an, .ai-tv-persona').forEach(d => {
+                        if (wasOpenPanels.has(panelKey(d))) d.open = true;
+                    });
+                }
+                return;
+            }
 
             box.innerHTML =
                 '<div class="ai-tv-lore-head">📖 ' + escapeHtml(book.name) + ' · ' +
@@ -16601,12 +16724,16 @@
         }
 
         function onPresetSlotDelete(index) {
+            const cur = getActivePreset();
+            const curO = cur && cur.order[index];
+            if (!curO) return;
+            const curSlot = presetSlotRef(cur, curO.identifier);
+            const label = curSlot ? curSlot.name : curO.identifier;
+            // 必须先确认再 fork：在内置预设下点取消不该静默建出一份副本
+            if (!window.confirm('从预设里删掉「' + label + '」？')) return;
             const preset = forkPresetIfBuiltin();
             const o = preset.order[index];
             if (!o) return;
-            const slot = presetSlotRef(preset, o.identifier);
-            const label = slot ? slot.name : o.identifier;
-            if (!window.confirm('从预设里删掉「' + label + '」？')) return;
             preset.order.splice(index, 1);
             // 定义也一起删 —— ST 的预设里 prompts 和 prompt_order 是一体的
             const pi = preset.prompts.findIndex(p => p.identifier === o.identifier);
@@ -16617,7 +16744,9 @@
 
         // 改槽的字段。名称 / 内容是边打边存的，所以不重画列表（会掉焦点）
         function onPresetSlotField(index, field, value) {
+            const prevId = getActivePreset().id;
             const preset = forkPresetIfBuiltin();
+            const forked = preset.id !== prevId;
             const o = preset.order[index];
             if (!o) return;
             const slot = presetSlotRef(preset, o.identifier);
@@ -16641,9 +16770,21 @@
                 case 'forbidOverrides': slot.forbidOverrides = value === true; break;
                 default: return;
             }
-            const soft = (field === 'name' || field === 'content');
+            const soft = !forked && (field === 'name' || field === 'content');
+            const active = forked ? document.activeElement : null;
+            const selStart = (active && typeof active.selectionStart === 'number') ? active.selectionStart : null;
+            const selEnd = (active && typeof active.selectionEnd === 'number') ? active.selectionEnd : null;
             presetRefresh({ soft: soft });
-            if (soft) {
+            if (forked && (field === 'name' || field === 'content')) {
+                const row = document.querySelectorAll('#ai-tavern-preset .ai-tv-slot')[index];
+                const el = row && row.querySelector(field === 'name' ? 'input[type="text"]' : 'textarea');
+                if (el) {
+                    el.focus();
+                    if (selStart != null && typeof el.setSelectionRange === 'function') {
+                        try { el.setSelectionRange(selStart, selEnd != null ? selEnd : selStart); } catch (e) {}
+                    }
+                }
+            } else if (soft) {
                 // 行头 / 外层 summary 上的名字也得跟着变，但不重画整个列表
                 const row = document.querySelectorAll('#ai-tavern-preset .ai-tv-slot')[index];
                 if (row && field === 'name') {
@@ -16796,6 +16937,7 @@
                 persistTavern();
                 renderTavernUI();
                 renderPromptUI();
+                syncUserMacroUI();
                 // 导入角色卡就顺手把开场白换成这张卡的（还没真正聊过的话）
                 refreshGreetingIfFresh();
                 setTavernStatus('✅ 已载入角色卡「' + parsed.card.name + '」' + loreMsg +
@@ -16834,6 +16976,7 @@
                 persistTavern();
                 renderTavernUI();
                 renderPromptUI();
+                syncUserMacroUI();
                 refreshGreetingIfFresh();
             } catch (e) {
                 setTavernStatus('❌ 世界书读取失败：' + e.message, 'err');
@@ -16952,9 +17095,13 @@
             aiConfig.tavernLore = null;
             aiConfig.tavernGreetingIndex = 0;
             aiConfig.tavernEnabled = false;
+            aiConfig.promptEnabled = true;
             wiResetTimed();
             persistTavern();
             renderTavernUI();
+            renderPromptUI();
+            syncUserMacroUI();
+            refreshGreetingIfFresh();
             setTavernStatus('已清除角色卡与世界书');
         }
 
@@ -17177,7 +17324,8 @@
                 stEditor.sbFree = saved.sbFree !== false;
                 // 原始 JSON 只在卡不大的时候才存下来（存两份大卡会把配额吃光）
                 stEditor.raw = (saved.raw && typeof saved.raw === 'object') ? saved.raw : null;
-                stEditor.rawBook = null;
+                stEditor.rawBook = (stEditor.raw && stEditor.raw.data && stEditor.raw.data.character_book)
+                    || (stEditor.raw && stEditor.raw.character_book) || null;
                 stEditor.rawTh = (saved.rawTh && typeof saved.rawTh === 'object' &&
                     !Array.isArray(saved.rawTh)) ? saved.rawTh : null;
             } else {
@@ -17243,7 +17391,10 @@
                 } else {
                     localStorage.removeItem(ST_AVATAR_KEY);
                 }
-            } catch (e) { ok = false; }
+            } catch (e) {
+                ok = false;
+                try { localStorage.removeItem(ST_AVATAR_KEY); } catch (e2) {}
+            }
             return ok;
         }
 
@@ -17339,6 +17490,7 @@
             const ov = document.getElementById('st-overlay');
             if (!ov) return;
             stEditor.open = false;
+            stEditor.personaBookAsk = null;
             ov.classList.remove('active');
             ov.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
@@ -17348,7 +17500,21 @@
 
         // Esc 关掉；点击浮层外的遮罩也关（浮层是满屏的，只有 shell 之外那圈才是遮罩）
         document.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
             if (e.key === 'Escape' && stIsOpen()) {
+                if (stEditor.personaBookAsk) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    stEditor.personaBookAsk = null;
+                    renderStPanes();
+                    return;
+                }
+                if (stEditor.tab === 'sb' && stEditor.sbSel) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    stSbSelect('', true);
+                    return;
+                }
                 e.stopPropagation();
                 closeStEditor();
             }
@@ -18170,6 +18336,12 @@
         }
 
         function stAiGeminiHost(cfg) {
+            if (cfg && cfg.provider === 'custom') {
+                const raw = String(cfg.baseUrl || '').trim();
+                if (raw) {
+                    try { return new URL(raw).origin; } catch (e) {}
+                }
+            }
             if (!stAiIsVertex(cfg)) return 'https://generativelanguage.googleapis.com';
             const loc = stAiGeminiLoc(cfg);
             return loc === 'global'
@@ -18181,7 +18353,9 @@
             const m = stAiGeminiModel(model);
             if (!stAiIsVertex(cfg)) return '/v1beta/models/' + m + ':' + action;
             const loc = stAiGeminiLoc(cfg);
-            const proj = stAiVertexProject(cfg);
+            // 仅完整模式（sa）拼 projects/{project}/locations/{loc}；
+            // 快速模式（Express API Key）隐藏了 project / saJson 输入框，绝不能读残留旧值导致 403/404
+            const proj = (cfg && cfg.authMode === 'sa') ? stAiVertexProject(cfg) : '';
             // 有项目就走带 `projects/` 的形状 —— 完整模式**必须**有（没项目服务端只会回 404）；
             // 快速模式填了也认（酒馆的 `vertexai_express_project_id` 就是这个意思）
             if (proj) {
@@ -18308,7 +18482,7 @@
             if (!data || typeof data !== 'object') return '';
             if (proto === 'gemini') return stAiGeminiWhy(data);
             if (proto === 'anthropic') {
-                const sr = data.stop_reason;
+                const sr = data.stop_reason || (data.delta && data.delta.stop_reason);
                 if (sr === 'refusal') return '模型拒绝了这次请求（stop_reason = refusal）';
                 if (sr === 'max_tokens') return '生成被 max_tokens 截断了（stop_reason = max_tokens）';
                 return '';
@@ -18421,8 +18595,13 @@
         // ⚠ 导入结果按 client_email 缓存 —— importKey 不便宜，而每次发消息都要签一次
         let stAiSaKeys = {};
 
+        function stAiSaCacheKey(sa) {
+            return String(sa.email || '') + '\0' + String(sa.key || '');
+        }
+
         async function stAiSaKey(sa) {
-            if (stAiSaKeys[sa.email]) return stAiSaKeys[sa.email];
+            const ck = stAiSaCacheKey(sa);
+            if (stAiSaKeys[ck]) return stAiSaKeys[ck];
             if (!(typeof crypto !== 'undefined' && crypto.subtle)) {
                 throw new Error('这个环境没有 WebCrypto（或不是安全上下文），完整模式签不了 JWT。' +
                     '换「快速模式」，或用 https 打开本页。');
@@ -18434,7 +18613,7 @@
             } catch (e) {
                 throw new Error('私钥读不出来（private_key 不是 PKCS#8 PEM？）：' + ((e && e.message) || e));
             }
-            stAiSaKeys[sa.email] = key;
+            stAiSaKeys[ck] = key;
             return key;
         }
 
@@ -18470,7 +18649,8 @@
             const sa = stAiSaParse(saJson);
             if (!sa.ok) throw new Error(sa.why);
             const now = Math.floor(Date.now() / 1000);
-            const hit = stAiSaTokens[sa.email];
+            const ck = stAiSaCacheKey(sa);
+            const hit = stAiSaTokens[ck];
             if (!force && hit && hit.exp - 60 > now) return hit.token;
             const jwt = await stAiSaJwt(sa, now);
 
@@ -18498,8 +18678,8 @@
             const data = await resp.json();
             if (!data || !data.access_token) throw new Error('token 响应里没有 access_token');
             const exp = now + Math.max(60, Number(data.expires_in) || 3600);
-            stAiSaTokens[sa.email] = { token: String(data.access_token), exp: exp };
-            return stAiSaTokens[sa.email].token;
+            stAiSaTokens[ck] = { token: String(data.access_token), exp: exp };
+            return stAiSaTokens[ck].token;
         }
 
         // gemini 的鉴权头。**可能是异步的**（完整模式要现换 token），所以单开一条 ——
@@ -18557,6 +18737,7 @@
                 if (!needsToken) headers['x-goog-api-key'] = String(cfg.apiKey || '');
                 return {
                     proto: 'gemini',
+                    stream: stream,
                     url: stAiGeminiUrl(cfg, cfg.model, stream),
                     headers: headers,
                     needsToken: needsToken,
@@ -18576,7 +18757,7 @@
                 };
                 if (sp.system) body.system = sp.system;
                 if (stream) body.stream = true;
-                return { proto: ep.proto, url: ep.url, headers: ep.headers, body: body };
+                return { proto: ep.proto, stream: stream, url: ep.url, headers: ep.headers, body: body };
             }
             const ep = stAiEndpoint(cfg, '/chat/completions');
             const body = {
@@ -18591,7 +18772,7 @@
             //   ⚠ 但少数自建反代会因为「不认识这个字段」直接 400 —— 所以发送那一层
             //   有一份「400 就退回不带它再试一次」的兜底（见 stAiPostChat）
             if (stream) body.stream_options = { include_usage: true };
-            return { proto: ep.proto, url: ep.url, headers: ep.headers, body: body };
+            return { proto: ep.proto, stream: stream, url: ep.url, headers: ep.headers, body: body };
         }
 
         // 把「完整模式才要的那个 Bearer」补进 plan.headers。
@@ -18614,7 +18795,7 @@
             if (!cands.length) return '';
             const parts = (cands[0] && cands[0].content && Array.isArray(cands[0].content.parts))
                 ? cands[0].content.parts : [];
-            return parts.filter(p => p && typeof p.text === 'string')
+            return parts.filter(p => p && !p.thought && typeof p.text === 'string')
                 .map(p => String(p.text)).join('');
         }
 
@@ -18932,7 +19113,8 @@
 
             try {
                 let full;
-                if (plan.body.stream && resp.body && typeof resp.body.getReader === 'function') {
+                const wantStream = (typeof plan.stream === 'boolean') ? plan.stream : !!plan.body.stream;
+                if (wantStream && resp.body && typeof resp.body.getReader === 'function') {
                     // 用量由 stAiStream 在每个 chunk 上累进来
                     full = await stAiStream(resp, plan.proto, o.onDelta);
                 } else {
@@ -18959,34 +19141,46 @@
             const reader = resp.body.getReader();
             const decoder = new TextDecoder();
             let buffer = '', full = '';
-            // ⚠ 留一份**最后一条** JSON：空输出时它的 finishReason 就是唯一线索
-            //   （流式下每一行都是一个完整响应，最后那行带着结束原因）
+            // ⚠ 留一份最后一条 JSON，同时单独记住非空的「空回复原因」——
+            //   OpenAI 的 stream_options usage 尾帧与 Anthropic 的 message_stop 都不带 finish_reason，
+            //   直接覆盖 last 会把前面帧里的截断 / 拦截原因抹掉
             let last = null;
+            let lastWhy = '';
+            const handleLine = (rawLine) => {
+                const line = String(rawLine || '').trim();
+                if (!line.startsWith('data:')) return;
+                const payload = line.slice(5).trim();
+                if (!payload || payload === '[DONE]') return;
+                let json = null;
+                try { json = JSON.parse(payload); } catch (e) { return; }
+                last = json;
+                const w = stAiWhyEmpty(proto, json);
+                if (w) lastWhy = w;
+                // 用量跟着每个 chunk 累。gemini / openai 带的是**累计值**，
+                // anthropic 拆成 message_start / message_delta 两条 ⇒ 逐字段取 max
+                // （见 stAiUsageMerge，别改成「后一条覆盖前一条」）
+                stAiUsageNote(proto, json);
+                const d = stAiSseText(proto, json);
+                if (d) { full += d; if (onDelta) onDelta(full); }
+            };
             while (true) {
                 const { done, value } = await reader.read();
-                if (done) break;
+                if (done) {
+                    buffer += decoder.decode();
+                    if (buffer.trim()) handleLine(buffer);
+                    break;
+                }
                 buffer += decoder.decode(value, { stream: true });
                 let idx;
                 while ((idx = buffer.indexOf('\n')) >= 0) {
-                    const line = buffer.slice(0, idx).trim();
+                    const line = buffer.slice(0, idx);
                     buffer = buffer.slice(idx + 1);
-                    if (!line.startsWith('data:')) continue;
-                    const payload = line.slice(5).trim();
-                    if (!payload || payload === '[DONE]') continue;
-                    let json = null;
-                    try { json = JSON.parse(payload); } catch (e) { continue; }
-                    last = json;
-                    // 用量跟着每个 chunk 累。gemini / openai 带的是**累计值**，
-                    // anthropic 拆成 message_start / message_delta 两条 ⇒ 逐字段取 max
-                    // （见 stAiUsageMerge，别改成「后一条覆盖前一条」）
-                    stAiUsageNote(proto, json);
-                    const d = stAiSseText(proto, json);
-                    if (d) { full += d; if (onDelta) onDelta(full); }
+                    handleLine(line);
                 }
             }
             // 一个字都没出来的流式响应，同样要问原因（被安全策略拦时服务端就返这样一段）
-            if (!full && last) {
-                const why = stAiWhyEmpty(proto, last);
+            if (!full && (lastWhy || last)) {
+                const why = lastWhy || stAiWhyEmpty(proto, last);
                 if (why) throw new Error(why);
             }
             return full;
@@ -19922,7 +20116,7 @@
         }
 
         function stAiSetProto(v) {
-            stAi.proto = (v === 'openai' || v === 'anthropic') ? v : '';
+            stAi.proto = (v === 'openai' || v === 'anthropic' || v === 'gemini') ? v : '';
             stAiSave();
             stAiRepaint();
         }
@@ -30973,6 +31167,26 @@
 
         // ===== 新建 / 导入 / 载入当前卡 =====
 
+        // 切卡 / 新建 / 导入整卡 / 载入当前卡时，统一清掉属于「上一张卡」的头像与瞬态界面状态，
+        // 避免 JSON 卡或 >4MB PNG 导入后残留旧卡头像（跨卡串图），以及世界书筛选/多选/弹窗残留
+        function stResetCardTransientState() {
+            stEditor.avatar = null;
+            stEditor.avatarName = '';
+            // 上一张卡没走完的「提取条目」不该跟到新卡上
+            stEditor.extractSrc = null;
+            stEditor.extractSel = {};
+            stEditor.extractMsg = '';
+            // 世界书的多选同理 —— 上一张卡勾中的那些条目 id 在新卡里一个都不存在
+            stBookSelClear();
+            // 搜索筛选也要清。不清的话新卡一打开就只剩「命中 0 条」，
+            // 看起来像条目没导进来 —— 而且用户完全不记得自己筛过什么
+            stEditor.bookFind = Object.assign({}, ST_BOOK_FIND_DEF);
+            // 人设生成器的「参考素材」和未答完的写入弹窗同理
+            stPersonaPickClear();
+            stEditor.personaBookRef = '';
+            stEditor.personaBookAsk = null;
+        }
+
         function stNewCard(confirmFirst) {
             if (confirmFirst) {
                 const c = stEditor.card;
@@ -30985,23 +31199,10 @@
             stEditor.rawBook = null;
             stEditor.rawTh = null;
             stEditor.srcName = '';
-            stEditor.avatar = null;
-            stEditor.avatarName = '';
             stEditor.lastExport = '';
             // 新建之后落在「首页」—— 刚清空的卡第一眼该是概览 +「接下来干什么」
             stEditor.tab = 'home';
-            // 上一张卡没走完的「提取条目」不该跟到新卡上
-            stEditor.extractSrc = null;
-            stEditor.extractSel = {};
-            stEditor.extractMsg = '';
-            // 世界书的多选同理 —— 上一张卡勾中的那些条目 id 在新卡里一个都不存在
-            stBookSelClear();
-            // 搜索筛选也要清。不清的话新卡一打开就只剩「命中 0 条」，
-            // 看起来像条目没导进来 —— 而且用户完全不记得自己筛过什么
-            stEditor.bookFind = Object.assign({}, ST_BOOK_FIND_DEF);
-            // 人设生成器的「参考素材」同理，而且连**导入的那本书**也一起丢掉：
-            // 它是「为这张卡准备的额外素材」，换卡之后跟新卡没关系
-            stPersonaPickClear();
+            stResetCardTransientState();
             stMvuAfterLoad();     // 新卡没有 MVU / 状态栏，顺手把接管标记清干净
             stSaveDraft();
             if (stIsOpen()) renderStEditor();
@@ -31054,12 +31255,14 @@
                 }
                 // 只提取条目：走另一条路，**完全不碰当前草稿**
                 if (mode === 'extract') {
+                    stExportMsg('');
                     stExtractAccept(json, file.name);
                     return;
                 }
                 const card = stDraftFromStJson(json, file.name);
                 stEditor.card = card;
                 stEditor.lastExport = '';
+                stResetCardTransientState();
                 // 卡里自带 MVU 的话顺手接管，这样切到「MVU」页就能直接改结构
                 stMvuAfterLoad();
                 // PNG 卡顺手把原图当头像 —— 改完再导出，卡面不会丢。
@@ -31132,6 +31335,7 @@
             try {
                 stEditor.card = stDraftFromStJson(raw, '酒馆模式当前卡');
                 stEditor.lastExport = '';
+                stResetCardTransientState();
                 stMvuAfterLoad();
                 stSaveDraft();
                 renderStEditor();
@@ -31329,9 +31533,15 @@
             return document.getElementById('ai-card').classList.contains('ai-maximized');
         }
 
-        // Esc 退出放大
+        // Esc 退出放大（忽略输入法组字；历史面板 / 上层弹窗 / 编写器浮层打开时让它们先处理）
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && isAiMaximized()) toggleAiMaximize();
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key !== 'Escape' || !isAiMaximized()) return;
+            const hist = document.getElementById('ai-hist-panel');
+            if (hist && hist.classList.contains('ai-hist-on')) return;
+            if (document.querySelector('.modal-overlay.active')) return;
+            if (typeof stIsOpen === 'function' && stIsOpen()) return;
+            toggleAiMaximize();
         });
 
         // 点击遮罩（body 空白处）退出放大
@@ -32216,6 +32426,8 @@
             });
             if (chatHistory.length > AI_CHAT_HIST_MAX) chatHistory = chatHistory.slice(-AI_CHAT_HIST_MAX);
             if (!box.querySelector('.ai-msg')) appendAiGreeting();
+            // 恢复完该会话的 chatHistory 与 tavernTimed 后，重刷酒馆世界书激活标记与提示词结构预览
+            if (tavernEnabled()) { renderTavernLore(); renderTavernPreview(); }
             scrollAiMessagesToBottom();
         }
 
@@ -32237,6 +32449,10 @@
 
         function aiSessDrop(id, ev) {
             if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+            if (aiBusy && aiSessStore.active === id) {
+                updateAiStatus('⚠️ 正在回复中，等这条说完再删当前会话');
+                return;
+            }
             const s = aiSessStore.list.filter(x => x.id === id)[0];
             if (!s) return;
             if (!window.confirm('删掉会话「' + aiSessDisplayTitle(s) + '」？删了就找不回来了。')) return;
@@ -32354,7 +32570,8 @@
             const msgs = (s.msgs || []).filter(m => m && m.role && String(m.content == null ? '' : m.content).trim());
             const cardName = (snap && snap.tavernEnabled === true && snap.tavernCard)
                 ? String(snap.tavernCard.name || '').trim() : '';
-            const who = cardName || getMacroContext().charName || 'AI';
+            const snapCharName = (snap && snap.charName) ? String(snap.charName).trim() : '';
+            const who = cardName || snapCharName || getMacroContext().charName || 'AI';
             const inHist = msgs.filter(m => m.inHist === true).length;
             const lines = [];
             lines.push('# AI 对话记录 · ' + aiSessDisplayTitle(s));
@@ -32505,11 +32722,16 @@
             const fs = document.getElementById('ai-first-seg');
             if (fs) fs.value = src.firstSeg || '';
 
-            ['ai-provider', 'ai-base-url', 'ai-api-key', 'ai-model', 'ai-stream',
+            ['ai-provider', 'ai-api-key', 'ai-model', 'ai-stream',
                 'ai-temperature', 'ai-max-tokens', 'ai-first-seg'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.disabled = follow;
             });
+            const urlEl = document.getElementById('ai-base-url');
+            if (urlEl) {
+                const curP = AI_PROVIDERS.find(x => x.value === (psel ? psel.value : '')) || AI_PROVIDERS[0];
+                urlEl.disabled = follow || !curP.custom;
+            }
             const fb = document.getElementById('ai-fetch-btn');
             if (fb) fb.disabled = follow;
 
@@ -32819,9 +33041,10 @@
             await stAiPlanAuth(plan, cfg);
             const resp = await stAiPostChat(plan);
             if (!resp.ok) throw new Error('HTTP ' + resp.status + ' ' + (await safeErrorText(resp)));
-            // 服务端可能不理会 stream（返一整段 JSON）。那时没有 body 流可读，
-            // 退回按非流式解析，别在这里抛「Cannot read property getReader」
-            if (!resp.body || typeof resp.body.getReader !== 'function') {
+            // 服务端可能不理会 stream（返一整段 application/json），或环境无 ReadableStream：
+            // 退回按非流式 JSON 解析，避免进 SSE 循环静默得到空串
+            const ct = String((resp.headers && resp.headers.get && resp.headers.get('content-type')) || '').toLowerCase();
+            if (!resp.body || typeof resp.body.getReader !== 'function' || /\bapplication\/json\b/.test(ct)) {
                 const data = await resp.json();
                 stAiUsageNote(plan.proto, data);
                 const full = stAiFullText(plan.proto, data);

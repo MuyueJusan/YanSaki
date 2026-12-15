@@ -72,6 +72,12 @@
         }
 
         function stAiGeminiHost(cfg) {
+            if (cfg && cfg.provider === 'custom') {
+                const raw = String(cfg.baseUrl || '').trim();
+                if (raw) {
+                    try { return new URL(raw).origin; } catch (e) {}
+                }
+            }
             if (!stAiIsVertex(cfg)) return 'https://generativelanguage.googleapis.com';
             const loc = stAiGeminiLoc(cfg);
             return loc === 'global'
@@ -83,7 +89,9 @@
             const m = stAiGeminiModel(model);
             if (!stAiIsVertex(cfg)) return '/v1beta/models/' + m + ':' + action;
             const loc = stAiGeminiLoc(cfg);
-            const proj = stAiVertexProject(cfg);
+            // 仅完整模式（sa）拼 projects/{project}/locations/{loc}；
+            // 快速模式（Express API Key）隐藏了 project / saJson 输入框，绝不能读残留旧值导致 403/404
+            const proj = (cfg && cfg.authMode === 'sa') ? stAiVertexProject(cfg) : '';
             // 有项目就走带 `projects/` 的形状 —— 完整模式**必须**有（没项目服务端只会回 404）；
             // 快速模式填了也认（酒馆的 `vertexai_express_project_id` 就是这个意思）
             if (proj) {
@@ -210,7 +218,7 @@
             if (!data || typeof data !== 'object') return '';
             if (proto === 'gemini') return stAiGeminiWhy(data);
             if (proto === 'anthropic') {
-                const sr = data.stop_reason;
+                const sr = data.stop_reason || (data.delta && data.delta.stop_reason);
                 if (sr === 'refusal') return '模型拒绝了这次请求（stop_reason = refusal）';
                 if (sr === 'max_tokens') return '生成被 max_tokens 截断了（stop_reason = max_tokens）';
                 return '';

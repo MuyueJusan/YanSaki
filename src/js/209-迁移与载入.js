@@ -178,7 +178,10 @@
                 apiKey: document.getElementById('ai-api-key').value.trim(),
                 model: document.getElementById('ai-model').value.trim(),
                 stream: document.getElementById('ai-stream').checked,
-                temperature: parseFloat(document.getElementById('ai-temperature').value) || 0.7,
+                temperature: (() => {
+                    const t = parseFloat(document.getElementById('ai-temperature').value);
+                    return Number.isFinite(t) ? Math.max(0, Math.min(2, t)) : 0.7;
+                })(),
                 maxTokens: parseInt(document.getElementById('ai-max-tokens').value, 10) || 1024,
                 systemPrompt: document.getElementById('ai-system-prompt').value,
                 firstSeg: document.getElementById('ai-first-seg').value,
@@ -215,6 +218,16 @@
                 tavernMinActivationsDepthMax: aiConfig.tavernMinActivationsDepthMax,
                 tavernMaxRecursionSteps: aiConfig.tavernMaxRecursionSteps,
                 tavernTimed: aiConfig.tavernTimed,
+                tavernAnText: aiConfig.tavernAnText,
+                tavernAnPosition: aiConfig.tavernAnPosition,
+                tavernAnDepth: aiConfig.tavernAnDepth,
+                tavernAnRole: aiConfig.tavernAnRole,
+                tavernAnInterval: aiConfig.tavernAnInterval,
+                tavernPersonaPosition: aiConfig.tavernPersonaPosition,
+                tavernPersonaDepth: aiConfig.tavernPersonaDepth,
+                tavernPersonaRole: aiConfig.tavernPersonaRole,
+                tavernPresetId: aiConfig.tavernPresetId,
+                tavernPresets: aiConfig.tavernPresets,
                 ...readUserMacroInputs()
             };
         }

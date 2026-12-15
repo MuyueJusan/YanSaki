@@ -6,6 +6,111 @@
 
 ---
 
+## 2026-12-15（第四十六段）· 网页主体全部 4 大模块中危 Bug 修复
+
+**类型**：缺陷修复（改 24 个源码模块：JS 22 / CSS 2，无新增模块）。
+**产品文件**：`saki.html` / `index.html` 1 840 780 → **1 850 434 字节 / 35 498 行**（sha1 `8d8bd775cfc8…` → `f11e0276b56b01915daba49a43edd0ee0552b4e1`）。模块数维持 **161**（CSS 20 / JS 138 / HTML 3）。
+
+### 一、分模块修复内容
+
+1. **AI 对话 / 流式协议 / 历史会话**（`js/209`、`js/263`、`js/264`、`js/274`、`js/333b`、`js/334`）
+   - 独立模式 `#ai-base-url` 仅在自定义服务商时解锁；温度滑块 `0.0` 可正确保存。
+   - Gemini 取文过滤 `thought: true` 思考分片；自定义服务商反代保留用户 `origin`；SA 私钥与 token 缓存键纳入私钥指纹；编写器 `stAiSetProto()` 支持 `'gemini'`。
+   - `stAiStream()` 支持无尾换行末帧 flush 且用 `lastWhy` 防止 OpenAI usage 尾帧 / Anthropic `message_stop` 覆盖空回复原因；`streamChat()` 遇 `application/json` 正确回退非流式解析。
+   - 流式生成中禁止删除当前会话；恢复会话后刷新酒馆世界书预览；导出非酒馆会话 Markdown 使用快照 `charName`。
+2. **酒馆模式（SillyTavern 兼容层）**（`js/218`、`js/245`、`js/246`、`js/249`、`js/250`、`js/252`、`js/254`）
+   - 导入/清除后同步 `syncUserMacroUI()`，清除时恢复 `promptEnabled` 与开场白；无世界书仅角色卡时仍显示作者注释与人设位置面板。
+   - 内置预设删槽先 `confirm` 再 fork；编辑槽名/内容触发自动 fork 时全量刷新预设 UI 并恢复焦点。
+   - `chatHistory` / `dialogueExamples` 优先按多消息槽处理，不受对话内注入误配影响；作者注释 `interval` 与世界书 `delay` 结合 `wiChatClock()` 修复超 40 条截断停摆；修复 CRLF 装饰器、纯空白关键词、包含组多组判重/跨组误删、以及同书重复 `id/uid` 去重。
+3. **角色卡编写器（读写与搬条目）**（`js/217`、`js/243`、`js/255`、`js/328`）
+   - 兼容 V1 `creatorcomment`、无 `spec` V2 结构与空 `character_book: {}`，延迟写入 `rawTh` 避免失败污染；刷新时从 `raw` 还原 `rawBook`；「搬条目」完成后清空顶栏「正在读取…」。
+4. **页面交互 / CSS 皮肤 / 时钟日历 / 街机小游戏**（`js/200`~`205`、`js/331`、`style/019`、`style/026`）
+   - AI 放大模式 `Escape` 忽略 IME 并让位历史面板/上层弹窗；`style/026` 桌面断点改为 `600.01px / 480.01px` 消除浮点断层；`style/019` 补齐复古模式 `.st-sum` 覆盖。
+   - 非法 `clockTimezone` 自动回落本地时间不抛 `RangeError`；日历切换改立即更新状态 + 可取消定时器防抖。
+   - 修复 `Cat Parade` 垂直穿边浮点错位、满盘死循环与方向键滚屏，`Cat Runner` DEMO 多障碍碰撞 `TypeError`，`Cat Doodle Jump` 空平台 `Infinity` 死局，以及关弹窗/失焦按键粘连。
+
+### 二、验证
+
+- `node build.js --check` 一致；`_verify/check.js` **6 通过 / 0 失败**。
+- 专项 Chrome CDP 验证：中危专项 **33 通过 / 0 失败**，高危专项复验 **24 通过 / 0 失败**。
+- 9 套浏览器回归测试（含 `game-verify`）：**1 659 通过 / 0 失败**。详情见 [2026-12-15.md](2026-12-15.md)。
+
+---
+
+## 2026-12-15（第四十五段）· 网页主体排查与全部 8 组高危 Bug 修复
+
+**类型**：缺陷修复（改 10 个 JS 模块，无新增模块、无 CSS 改动）。
+**产品文件**：`saki.html` / `index.html` 1 837 607 → **1 840 780 字节 / 35 329 行**（sha1 `7dddd8c9f98d…` → `8d8bd775cfc8ab141a98fc4a54fa229b1d3531cc`）。模块数维持 **161**（CSS 20 / JS 138 / HTML 3）。
+
+### 一、分模块修复内容
+
+1. **AI 对话 & 全局 API / Vertex 协议**
+   - `src/js/209-迁移与载入.js`：`getAiConfigFromInputs()` 补齐遗漏的 10 个酒馆字段（`tavernAn*` / `tavernPersona*` / `tavernPresetId` / `tavernPresets`），修复点击「保存 / 应用」永久清空预设与作者注释。
+   - `src/js/264-Vertex-完整模式-Service-Account-⇒-access-t.js`：`stAiRequest()` 对全部协议统一返回 `stream` 标志，`stAiChat()` 优先按 `plan.stream` 判定走 SSE 流式，修复 Gemini 原生与 Vertex AI 默认流式 100% JSON 解析崩溃。
+   - `src/js/208-API-全局配置-apiGlobal.js`：`aiApplyEffective()` 在独立模式下始终从 `apiGlobal` 同步 Vertex 四字段（`authMode / project / location / saJson`），与界面提示一致。
+   - `src/js/263-Google-原生-gemini-协议.js`：`stAiGeminiPath()` 仅在 `authMode === 'sa'` 时拼接 `projects/{project}/locations/{loc}`，修复快速模式（Express Key）被隐藏残留的旧 `project` / `saJson` 污染导致 403/404（同时保留 `stAiGeminiModelsUrls()` 多候选回退兼容）。
+2. **酒馆模式（SillyTavern 兼容层）**
+   - `src/js/249-拼装提示词.js`：酒馆分支改为 `finalLayout = layout.slice()` 保留最前面已加入的「第一段（`firstSeg`）」；`mes_example` 解析用户名改为与 `applyCardMacros()` 严格同源（未填昵称或关宏时用 `'你'`），修复 `{{user}}:` 匹配失败。
+   - `src/js/250-酒馆模式-UI.js`：`renderTavernLore()` 渲染 `<summary>` 时对 `personaRaw()` 补上 `escapeHtml()`，修复 DOM XSS。
+   - `src/js/248-提示词预设-规范化-读写.js`：`presetOrderFromRaw()` 改为优先选取 `character_id: '100001'`，再退回 `'100000'` 与首项，修复现代 ST 预设导入丢弃真实顺序与自定义槽。
+3. **角色卡编写器（全屏浮层 / 导入与草稿）**
+   - `src/js/328-新建-导入-载入当前卡.js` & `src/js/255-角色卡编写器-UI.js`：抽取 `stResetCardTransientState()`，在新建、导入整卡、载入酒馆当前卡时统一清空旧头像、世界书搜索/多选、搬条目及人设弹窗状态；头像存储超配额失败时清掉旧 `ST_AVATAR_KEY`，防止跨卡串图。
+   - `src/js/257-全屏浮层.js`：`Escape` 捕获监听忽略 IME 组字态（`e.isComposing || e.keyCode === 229`），按 `personaBookAsk` 确认框 → 状态栏选中块 `sbSel` → 关闭编辑器分层收口；关闭编辑器时清空 `personaBookAsk`。
+
+### 二、验证
+
+- `node build.js --check` 一致；`_verify/check.js` **6 通过 / 0 失败**。
+- 8 组高危修复专项 Chrome CDP 端到端验证：**24 通过 / 0 失败**。
+- 8 套浏览器回归测试（`smoke` / `apig-verify` / `vertex-verify` / `st-ai` / `home-verify` / `persona-verify` / `book-verify` / `sb-verify9`）：**1 572 通过 / 0 失败**。
+- 完整排查细节与剩余中/低危分模块待修清单见 [2026-12-15.md](2026-12-15.md)。
+
+---
+
+## 2026-10-29（第三十八段）· 清 README 的「幽灵文件」+ 根目录 106 MiB 大件
+
+**类型**：文档 / 仓库清理（**产品零改动** —— `saki.html` 仍是 1 837 607 B / 35 275 行 / `sha1 7dddd8c9f98d…`）。
+
+### 一、用户要的
+
+> 清理README的无效项目，记得写日志文档
+
+### 二、清掉了什么
+
+| 项 | 字节 | 为什么能删 |
+|---|---|---|
+| `saki.zip` | 1 928 087 | 09-18 的打包留档，落后十几轮 |
+| `fusion-pixel-font-12px-proportional-ttf-v2026.09.01\`（9 个文件） | 35 076 610 | 页面只引用 `fonts/` 那份；`ja.ttf` 两边是**同一个 blob** `41f9db9b…` |
+| `fusion-pixel-font-10px-monospaced-ttf-v2026.09.01\`（9 个文件） | 19 617 028 | 10px 等宽那套，从没被引用 |
+| `fusion-pixel-font-*-v2026.09.01.zip` ×2 | 35 077 884 + 19 618 304 | 上面两套的原始压缩包 |
+| `gemini-code-1789390600262.html` | 22 710 | 早年外部生成片段，没进过产品 |
+
+合计 **22 个路径 / 111 340 623 字节（≈ 106 MiB）**。⚠ 删前逐个搜过
+`build.js` / `android/build.sh` / `android/tools/*` / `_verify/*.js` —— **零命中**；
+`android/build.sh` 只用 `$ROOT/fonts` + `pick-fonts.py`。取回：`git show 49741c1:"<路径>"`。
+
+### 三、README 改了哪 7 处
+
+1. **§1 树**：删四组条目；`fonts/` 标成「唯一引用的那份 + 另外 4 个没人引用」；**补上原来漏列的 4 行**
+   （`setup-dev.sh` / `android\` / `.github\workflows\static.yml` / `CNAME`）；树下加删除清单表 + 取回命令。
+2. **头部规模**：`约 32 536 行 / 1 649 KB` → **35 275 行 / 1 837 607 字节**。
+3. **「内部结构（按行号）」**：`</head>` 6278 · `<body>` 6279 · `<script>` 6957 · `</script>` 35273 ·
+   `</body>` 35274 · `</html>` 35275；`ST_SHOOTER_SRC` → **`32918~35271`**。
+4. **模块数** 158 → **161**（CSS 20 / JS 138 / HTML 3）；`js/…` 那行 137 → **138**。
+5. **「那六份副本去哪了」** 补一条：「`saki.zip` / 两个字体 zip 一律不动」**只管到 09-30**（原句保留，日志只追加）。
+6. **`_disk2.txt` / `_disk3.txt`** 补「两份都已在第十七轮删除，内容已并进本节」。
+7. **`shots/` 行**：`57 png + 9 html`（09-21 快照）→ **`56 png + 6 html`（现量，每次重跑都会变）**。
+
+分册同步：`06-fonts-theme.md` 第二节（解压目录已删；换字形改成 `git show 49741c1:… > fonts/…`）。
+顺手删了根目录的 `_disk.txt`（89 B，一个 tmpdir 探针的残留）。
+
+### 四、怎么核的
+
+一次性脚本把 README 里 **150 个**文件名跟 7 个根逐个 `existsSync`：**41 个「不存在」全部人工核过** ——
+除上面已删那批，其余是**外部那份 `_verify`**（`…\WorkBuddy AI\2026-09-17-00-10-39\_verify`，
+逐个 `Test-Path` 确认还在）、生成物 `blk0.js`、一次性 `_tmp-banners.js`、占位符
+（`YYYY-MM-DD.md` / `/tmp/before.html`）与正则切出来的残片。
+`node build.js --check` ⇒ **exit 0**，产物字节未变。
+
 ## 2026-10-29（第三十七段）· 人设生成器的内置模板从「一份」变成「四份」（逐字照抄 + 覆盖表）
 
 **类型**：功能（**新增 1 个数据模块** `300b`，改 `255` / `301` / `302` / `303` 四个，**无新增 CSS**）。
