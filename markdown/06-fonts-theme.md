@@ -86,7 +86,9 @@ CDN 引入（`<head>` 第 7–10 行）：
 
 ## 二、fusion-pixel 的五个语言变体 ⚠️
 
-解压目录 `fusion-pixel-font-12px-proportional-ttf-v2026.09.01/` 里有 **5 个语言变体**：
+字体包里**有 5 个语言变体**。⚠ 装它们的解压目录 `fusion-pixel-font-12px-proportional-ttf-v2026.09.01/`
+**已于 2026-10-29 删除**（跟着 README §1 那一批一起清的；`fonts/` 里只留了在用的 `ja`）。
+变体本身没丢，还在仓库历史里 —— 取法见本节末尾。
 
 | 文件 | 语言 |
 |---|---|
@@ -116,9 +118,16 @@ CDN 引入（`<head>` 第 7–10 行）：
 
 ### 想换成简体字形
 
+解压目录没了，先按需从历史里取一份（`49741c1` = 删除前最后一次提交；`git checkout 49741c1 -- "<路径>"` 也行）：
+
 ```bash
-copy "fusion-pixel-font-12px-proportional-ttf-v2026.09.01\fusion-pixel-12px-proportional-zh_hans.ttf" fonts\
+cd /g/saki
+git show 49741c1:fusion-pixel-font-12px-proportional-ttf-v2026.09.01/fusion-pixel-12px-proportional-zh_hans.ttf \
+  > fonts/fusion-pixel-12px-proportional-zh_hans.ttf
 ```
+
+（`ja` 那份**不用取** —— `fonts/fusion-pixel-12px-proportional-ja.ttf` 与解压目录里的是**同一个 blob**
+`41f9db9b…`、7 012 636 字节，删的只是重复。）
 
 然后把 `@font-face` 的 `src` 改一行，并把 `font-family` 名里的 `JA` 改成 `SC`（或保持原名不改也行，只是名字对不上）：
 

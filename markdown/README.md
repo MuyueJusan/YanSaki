@@ -3,8 +3,9 @@
 > 个人主页「YanSaki的小屋」——单文件 HTML 应用，无构建步骤，直接双击打开即可运行。
 >
 > - 入口文件：`G:\saki\saki.html`
-> - 相对资源：`fonts/fusion-pixel-12px-proportional-ja.ttf`
-> - 规模：约 **32 536 行**，约 **1 649 KB**（单文件，HTML + CSS + JS 全内联）
+> - 相对资源：`fonts/fusion-pixel-12px-proportional-ja.ttf`（全页**唯一**的外部文件，7 012 636 字节）
+> - 规模：**35 275 行 / 1 837 607 字节**（≈ 1 795 KB；单文件，HTML + CSS + JS 全内联）
+>   —— 现量口径，2026-10-29 第三十七轮。**别照抄这行**：判据永远现量，`node build.js --check`。
 
 ---
 
@@ -64,9 +65,12 @@ G:\saki\
 │                                 所以「改完忘了 cp」这个老坑在正常流程里已经没有了；
 │                                 只有用 `--no-index` 构建时才需要自己补。
 │                                 ⚠ **别把它当独立文件改** —— 两边一分叉就没人知道哪份是对的。
+├── setup-dev.sh              ← 开发环境准备（把技能与记忆装回新设备，见本节「在新设备上把技能与记忆装回去」）
+├── android\                  ← APK 壳（`build.sh` / `verify.sh` / `tools\release.js`；产物与 keystore 走 gitignore）
+├── .github\workflows\static.yml ← Pages 发布（推 `main` 触发；三条工作流见本节末尾「仓库与发布」）
+├── CNAME                     ← `yansaki.top`
 ├── .gitattributes            ← `* -text`：**绝不**做行尾转换（本项目混行尾，理由见本节末尾「仓库与发布」）
 ├── .gitignore                ← 排除 `.workbuddy-ai/`（记忆 / 凭据）与 `_verify/shots/`（每次重生成的截图）
-├── saki.zip                  ← 2026-09-18 20:00 的打包留档（1 928 087 字节）
 ├── _audit-2026-09-20.md      ← 审查报告（**留着**，不是残留）
 │                               ⚠ 原来的 `_disk.txt` / `_disk2.txt` / `_disk3.txt`（09-20 03:42~03:47
 │                                 的一次性磁盘快照）**已于第十七轮删除** ——
@@ -74,25 +78,32 @@ G:\saki\
 │                                 内容已并进本文 §7，删前先并档、不是直接丢。
 ├── _verify\                  ← 验证 harness（20 套 + 探针，见 §7）
 ├── fonts\
-│   └── fusion-pixel-12px-proportional-ja.ttf
-├── markdown\                 ← 本目录
-├── fusion-pixel-font-12px-proportional-ttf-v2026.09.01\   ← 字体解压目录
-│   ├── fusion-pixel-12px-proportional-ja.ttf
-│   ├── fusion-pixel-12px-proportional-zh_hans.ttf         ← 简体变体（未使用，见 06）
-│   ├── fusion-pixel-12px-proportional-zh_hant.ttf
-│   ├── fusion-pixel-12px-proportional-ko.ttf
-│   └── fusion-pixel-12px-proportional-latin.ttf
-├── fusion-pixel-font-10px-monospaced-ttf-v2026.09.01\     ← 另一套（未使用）
-├── fusion-pixel-font-*-v2026.09.01.zip                    ← 上面两套的原始压缩包
-│                                                              （19.6 MB + 35.0 MB；
-│                                                              解压目录都在，压缩包只是留档）
-└── *.zip
+│   ├── fusion-pixel-12px-proportional-ja.ttf  ← **页面唯一引用的那份**（7 012 636 字节）
+│   └── myFont.ttf / ttf\ / web\               ← 另外 4 个文件没任何地方引用（见 06 第二节）
+└── markdown\                 ← 本目录
 ```
+
+> **2026-10-29（第三十八段）从根目录清掉了 22 个路径 / 111 340 623 字节（≈ 106 MiB）** ——
+> 它们之前是「跟踪中但在磁盘上不存在」的状态（`git status` 一片 `D`）。
+> 逐项核过**没有任何脚本读它们**（`build.js` / `android\build.sh` / `android\tools\*` /
+> `_verify\*.js` 全搜过；`@font-face` 只指向 `fonts\` 里那份），所以删的是**文档的错觉**，不是功能：
+>
+> | 删掉的 | 字节 | 说明 |
+> |---|---|---|
+> | `saki.zip` | 1 928 087 | 09-18 20:00 的打包留档，内容早已落后十几轮 |
+> | `fusion-pixel-font-12px-proportional-ttf-v2026.09.01\`（9 个文件） | 35 076 610 | 解压目录；其中 `ja.ttf` 与 `fonts\` 里那份**是同一个 blob**（`41f9db9b…`），纯重复 |
+> | `fusion-pixel-font-10px-monospaced-ttf-v2026.09.01\`（9 个文件） | 19 617 028 | 另一套（10px 等宽），从没被引用过 |
+> | `fusion-pixel-font-*-v2026.09.01.zip` ×2 | 35 077 884 + 19 618 304 | 上面两套的原始压缩包 |
+> | `gemini-code-1789390600262.html` | 22 710 | 早年的外部生成片段，从未进过产品 |
+>
+> **取回来**：它们都在 `HEAD`（`49741c1`）里，删的只是工作树 ——
+> `git show 49741c1:"<路径>" > <输出>`，或者干脆 `git checkout 49741c1 -- "<路径>"`。
+> 五个语言变体以后要换字形也走这条路，见 `06` 第二节。
 
 ### 源码在 `src/`：拆分与构建（2026-10-28 第三十二轮）
 
-原来改任何一个功能都要在 3.3 万行里 grep 定位。现在按**功能**拆成 158 个模块，
-构建时**纯拼接**回一份单文件。
+原来改任何一个功能都要在 3.3 万行里 grep 定位。现在按**功能**拆成 161 个模块
+（CSS 20 / JS 138 / HTML 3），构建时**纯拼接**回一份单文件。
 
 ```
 src/
@@ -101,7 +112,7 @@ src/
 ├── 000-HTML-头-doctype-meta-字体.html
 ├── style/010…029-*.css    ← 20 块，按 CSS 分区切
 ├── 100-BODY-页面骨架与静态标记（含 </style> + script 开标签）.html
-├── js/200…335-*.js        ← 137 块，按 `// ===== 功能 =====` 横幅切
+├── js/200…335-*.js        ← 138 块，按 `// ===== 功能 =====` 横幅切
 └── 900-HTML-尾-script-闭标签-body-html.html
 ```
 
@@ -164,6 +175,10 @@ sha1 = `1999e14ecceafade2202fcb29ac0dbc302d2ca79`、1 745 476 B，与原文件**
 
 `saki - 副本.html` / `(2)` … `(6)` 这六份**已于 2026-09-30 删除**（用户指定：只删这一族，
 `saki.zip`、字体、两个字体 zip 一律不动）。
+
+> ⚠ **「一律不动」只管到 09-30。** 2026-10-29 用户要求清 README 的无效项，
+> `saki.zip`、两套解压目录、两个字体 zip 已经在同一批里删了（明细 + 取回命令见上面 §1
+> 文件树下面那张表）。这句话留着，是因为**日志只追加、不回头改写** —— 它在 09-30 是真的。
 
 它们曾经是这份项目里最像「正确文件」的陷阱 —— 项目铁律说「**留两份就一定有一份是错的**」，
 这里留了**六份**，而且**没有一份是当前版**（sha1 互不相同）。删之前逐项核过：
@@ -286,13 +301,13 @@ bash setup-dev.sh --go --force # 连已存在的也覆盖（在别的设备上�
 `saki.html` 内部结构（按行号）：
 
 ```
-1     ~ 5863   <head> + <style>     全部 CSS（约 5 863 行，含 5863 的 </head>）
-5864  ~ 6515   <body> 标记          手机菜单 / 时钟 / 日历 / AI 对话 / 编写器 / 浮层 / 游戏弹窗（652 行）
-6516  ~ 32534  <script>              全部 JS（约 26 019 行）
-32535 ~ 32536  </body> </html>
+1     ~ 6278   <head> + <style>     全部 CSS（6 278 行，含 6278 的 </head>）
+6279  ~ 6956   <body> 标记          手机菜单 / 时钟 / 日历 / AI 对话 / 编写器 / 浮层 / 游戏弹窗（678 行）
+6957  ~ 35273  <script>              全部 JS（28 317 行）
+35274 ~ 35275  </body> </html>
 ```
 
-规模：约 **32 536 行**，约 **1 649 KB**（单文件，HTML + CSS + JS 全内联）。
+规模：**35 275 行 / 1 837 607 字节**（≈ 1 795 KB；单文件，HTML + CSS + JS 全内联）。
 
 > ⚠ **这几个数字会漂。** 要重新取就一条命令，别凭印象写：
 > ```bash
@@ -301,19 +316,19 @@ bash setup-dev.sh --go --force # 连已存在的也覆盖（在别的设备上�
 >
 > ⚠⚠ **从第二十四轮起，上面这条命令会多吐出 4 行 —— 它们在内联的游戏源码里面。**
 > 第二十四轮把整份 `retro_vector_space_shooter` 内联成了 `ST_SHOOTER_SRC` 常量
-> （一个跨 **2 354 行**的模板字面量，`30179 ~ 32532`，见 §7 的 `_mk-shooter-embed.js`），
+> （一个跨 **2 354 行**的模板字面量，`32918 ~ 35271`，见 §7 的 `_mk-shooter-embed.js`），
 > 那里面**自己也有** `</head>` / `<script>` / `</body>` / `</html>`。
 > 实测现在匹配到 **10 行**，只有 6 行是真的：
 >
 > | 真（外层文档） | 假（游戏源码里的字符串） |
 > |---|---|
-> | `5863 </head>` · `5864 <body>` · `6516 <script>` · `32534 </script>` · `32535 </body>` · `32536 </html>` | `30303 </head>` · `30507 <script>` · `32531 </body>` · `32532 </html>\`;` |
+> | `6278 </head>` · `6279 <body>` · `6957 <script>` · `35273 </script>` · `35274 </body>` · `35275 </html>` | `33042 </head>` · `33246 <script>` · `35270 </body>` · `35271 </html>\`;` |
 >
-> 判据：**真的那 6 行行尾没有反引号 / 分号**（`32532` 那行结尾是 `` </html>`; `` —— 那是常量的收尾）。
+> 判据：**真的那 6 行行尾没有反引号 / 分号**（`35271` 那行结尾是 `` </html>`; `` —— 那是常量的收尾）。
 > 挑错了会**静默**得到一组错的区间（看起来完全正常）。
 >
-> ⚠ **`wc -l` 只会报 32 535** —— 末行 `</html>` 后面**没有换行**，所以它少算一行。
-> 两个数都对（文件里确实有第 32 536 行），**别拿一个去「修」另一个**。
+> ⚠ **`wc -l` 只会报 35 274** —— 末行 `</html>` 后面**没有换行**，所以它少算一行。
+> 两个数都对（文件里确实有第 35 275 行），**别拿一个去「修」另一个**。
 > ⚠ 上面那条命令里 `</head>` / `<script>` 这些**必须带 `^ *`** —— 它们在文件里是**缩进**的，
 > 写成 `^</head>` 一条都匹配不到，而命令本身不会报错，只会**安静地少给你几行**。
 
@@ -925,7 +940,7 @@ N="C:/Users/YanSaki/.workbuddy-ai/binaries/node/versions/22.22.2-3/node.exe"
 | `sb-diag*.js` / `sb-zoom*.js` / `sb-shot-color.js` | 状态栏的一次性探针：解析中间态、放大看某个块、取某个元素的实际颜色 |
 | `_probe-mobile-nav.js` | **手机菜单的一次性探针**（`_` 前缀，跑的是**产品本身**）：切到 390×844，可选加 `retro-mode`，出 `shots/mnav-<名字>-phone.png` / `-retro.png` 两张图，并打印菜单各层（`.mobile-nav` / 按钮 / `.mobile-nav-panel` / `.mobile-nav-inner` / `.mobile-nav-box` / 两个菜单项）的 `width` / `left` / `right`，以及 `.mobile-nav-box` / 编写器那一项 / 卡名的**纵向** `top` / `bottom`（卡名挪进面板之后，「在不在编写器那一项下面」是个纵向关系）。⚠ 「两个菜单项右边缘为什么是锯齿」就是靠它量出来的 —— 光看截图只能看出「不齐」，量宽度才知道是 `display:flex` 的 `<button>` 按 fit-content 算。⚠ 收尾顺序是 `kill()` → `close()` → `sleep(400)` → 删 profile；而且 `chromeProc` / `httpSrv` 必须挂在**模块作用域** —— `.finally()` 的回调**看不见** async IIFE 里 `const` 出来的变量，越界引用被 `try/catch` 一吞就长得跟「清理成功」一样（2026-09-20 实测漏了 3 个 `cdp-mnav-*`） |
 | `run*.log` | 跑批留下的输出，随手可删 |
-| `shots/` | **探针 / 套件的产物**：截图（`.png`）与对比用的 HTML（`.html`）。⚠ 现在里面有 **57 个 png + 9 个 html**（快照，2026-09-21） —— 都**不是输入**，删掉不影响任何检查，重跑对应脚本会再生成。⚠ 别把它当「目录里只有 `.js`」——**一次性探针的产出全在这儿**，找截图先来这儿，别在 `_verify/` 根下 `ls *.png`（那里一个都没有） |
+| `shots/` | **探针 / 套件的产物**：截图（`.png`）与对比用的 HTML（`.html`）。⚠ 现在里面有 **56 个 png + 6 个 html**（现量，2026-10-29；这个数每次重跑都会变，**别当规格**） —— 都**不是输入**，删掉不影响任何检查，重跑对应脚本会再生成。⚠ 别把它当「目录里只有 `.js`」——**一次性探针的产出全在这儿**，找截图先来这儿，别在 `_verify/` 根下 `ls *.png`（那里一个都没有） |
 | `_purge-tmp.js` | **数 / 清临时 profile 残留**：`node _purge-tmp.js` 只数，`--go` 才真删（**默认不删是故意的** —— 会删东西的脚本不该把「删」设成默认动作）。⚠ 只认本仓库造过的 **12 个**前缀白名单（`cdp-` / `diag-` / `diagth-` / `font-` / `fontd-` / `fontpx-` / `fontv-` / `fontvar-` / `probe-sb-` / `pbtn-` / `pfnt-` / `dbg-`），且必须是 `os.tmpdir()` 下的目录 —— **绝不递归删 tmpdir 本身**。⚠⚠ 它还会打印**「未收录的前缀」**（tmpdir 里有、但不在白名单里的一律列出来）—— **那一道才是这份脚本真正的防线**：白名单是手写的、一定会漏，而漏掉的后果是**静默少扫一批**（见上面那段「那次全清并不全」） |
 | `_audit-counts.js` | **审计「N 个 X」这类计数断言**：挖出全仓文档里「数字 + 量词 + 名词」并按名词归组，**同一名词出现多个数字就打 ⚠**（那些是「至少有一处错」的候选）。⚠ **默认排除 `CHANGELOG.md`** —— 它是历史文本（「当时是 12 个」也是对的），拿它当当前断言会淹掉信号；要一起扫加 `--with-changelog`。⚠ 它只负责**找出候选**，判对错要回源码枚举 —— 静态检查**看不见事实** |
 | `api-push.js` | **git-over-HTTPS 被代理挡死时的兜底推送**（⚠ **默认 dry-run**，`--go` 才真推；已登记进 `NOT_A_SUITE`）。手法是**用 Git Data API 复刻一模一样的 commit 元数据**（tree / parent / author / committer / message 全从本地 `git cat-file commit` 原样取出）⇒ 远端算出来的 sha **等于本地 sha** ⇒ **零分叉**。每一步都拿本地 `git rev-parse` 的 sha 当**闸门**，任何一步对不上就退出（此时远端 ref 一个字节没动）；最后一步 `force: false`。⚠ 为什么需要它：本机 git 必须走本地代理（直连 `github.com:443` 不通），而代理会周期性返回 `CONNECT tunnel failed, response 502`（实测连续 11 次 / 4 分钟全败），同时 `api.github.com` 直连正常。⚠ 判据：先 `env -u https_proxy -u HTTPS_PROXY -u http_proxy -u HTTP_PROXY git push` —— 报 `Could not connect to github.com:443` 说明代理是**必须**的，绕不开 |
@@ -1023,7 +1038,8 @@ N="C:/Users/YanSaki/.workbuddy-ai/binaries/node/versions/22.22.2-3/node.exe"
 > 「先数 **19**（`cdp-`1 / `dbg-`1 / `fontv-`2 / `fontvar-`2 / `pbtn-`4 / `pfnt-`2 / `probe-sb-`7）
 > → 删除成功 **19 / 19** → 删完再数 **0**」，回收 **212.8 MB**。
 > 清完再跑一次前缀普查，确认本仓库的**恰好是那 12 类** ——
-> 另外两种快照（`_disk3.txt` 与逐目录清单 `_disk2.txt`）**互相印证**，两边都是这 12 类，
+> 另外两种快照（`_disk3.txt` 与逐目录清单 `_disk2.txt`；**两份都已在第十七轮删除**，
+> 内容已并进本节）**互相印证**，两边都是这 12 类，
 > 而 `_disk2.txt` 里多出的 `mozilla-` 是 Firefox 自己的，**不属于本仓库、不进白名单**。
 >
 > ⚠ **一个预期内的例外：被「杀」掉的跑会留下恰好 1 个。** 2026-09-20 第十五轮实测 ——
