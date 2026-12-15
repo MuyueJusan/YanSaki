@@ -383,9 +383,9 @@
         // 挂在哪一层，就记到哪一层，写回时照原样贴回去
         const ST_SB_CLS_ROLES = ['outer', 'label', 'value', 'inner', 'fill', 'empty', 'wrap'];
         const ST_SB_CLS_ROLE_NAME = {
-            outer: '这个块自己', label: '显示名那排', value: '数值那排',
-            inner: '内部底色层', fill: '内部高亮层', empty: '未点亮那排',
-            wrap: '分组里的那一列'
+            outer: '当前块本身', label: '标签行', value: '数值行',
+            inner: '内部背景层', fill: '内部高亮层', empty: '未点亮指示层',
+            wrap: '分组列容器'
         };
 
         function stSbClsOf(b, role) {

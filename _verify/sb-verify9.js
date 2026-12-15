@@ -324,7 +324,7 @@ window.fetch = async function (url, init) {
     await ev(`stSbAiDescSet('随便')`);
     await gen('随便');
     check('没配就不发请求', await callN(), 0);
-    check('而且当面说了为什么', await msgText(), v => /还没配|还没填|还没选/.test(v), '含「还没配/填/选」');
+    check('而且当面说了为什么', await msgText(), v => /未配置|未填写|未选择|尚未/.test(v), '含「未配置/未填写/未选择」');
     check('提示是 warn 而不是 ok', await msgKind(), 'warn');
     check('忙态没有卡住', await ev(`stEditor.sbPfAiBusy`), false);
 
@@ -412,7 +412,7 @@ window.fetch = async function (url, init) {
 
     r = await parse(JSON.stringify({ blocks: [{}] }));
     check('全是空块 → 不收（存下去就是个幽灵）', r.ok, false);
-    check('  并说清是空块', r.why, v => /空的/.test(v), '含「空的」');
+    check('  并说清是空块', r.why, v => /为空/.test(v), '含「为空」');
 
     r = await parse('这不是 JSON，我只是随便聊聊。');
     check('压根不是 JSON → 不收', r.ok, false);
@@ -511,7 +511,7 @@ window.fetch = async function (url, init) {
     check('localStorage 里键的形状是 {v:1,list:[…]}', (await rawStore()).v, 1);
     check('DOM 里也出现那一条',
       await ev(`[...document.querySelectorAll('[onclick^="stSbAddUserPrefab("]')].some(b => b.textContent.indexOf('战斗面板') >= 0)`), true);
-    check('提示说了「AI 生成了预制块」', await msgText(), v => /AI 生成了预制块/.test(v), true);
+    check('提示说了「AI 生成了预制块」', await msgText(), v => /AI 已生成预制块/.test(v), true);
     check('提示里说了几个路径对得上（卡里没变量 → 0/1）',
       await msgText(), v => /0\/1/.test(v), '含「0/1」');
 
@@ -535,7 +535,7 @@ window.fetch = async function (url, init) {
     check('  旧的那条名字没动（对照组）', mine[0].name, '战斗面板');
     check('  旧的那条内容也没动（块数仍是 2）', mine[0].n, 2);
     check('  新的那条是新内容（1 块）', mine[1].n, 1);
-    check('提示里说了名字重了', await msgText(), v => /加了编号/.test(v), true);
+    check('提示里说了名字重了', await msgText(), v => /追加编号/.test(v), true);
 
     // 存满 → 拒收
     await ev(`(function(){
@@ -552,7 +552,7 @@ window.fetch = async function (url, init) {
     await script({ reply: JSON.stringify({ name: '溢出', icon: 'x', blocks: [{ type: 'text', text: 'a' }] }) });
     await gen('再来一个');
     check('存满之后再生成 → 拒收，还是 60 条', await ev(`stSbUserPrefabs().length`), 60);
-    check('  而且当面说了「存满」', await msgText(), v => /存满/.test(v), true);
+    check('  而且当面说了「存满」', await msgText(), v => /已达上限/.test(v), true);
     await ev(`stSbPfStore([])`);
 
     // ============ I. 绑定统计 ============
@@ -583,7 +583,7 @@ window.fetch = async function (url, init) {
     await script({ reply: JSON.stringify({ name: '纯文字', icon: 'x', blocks: [{ type: 'title', text: '只有字' }] }) });
     await gen('只有字');
     check('没有 path 的预制块就不提绑定数', await msgText(), v => !/\d\/\d/.test(v), '不含「N/N」');
-    check('  但仍然说清存下来了', await msgText(), v => /AI 生成了预制块/.test(v), true);
+    check('  但仍然说清存下来了', await msgText(), v => /AI 已生成预制块/.test(v), true);
 
     // ============ J. 失败路径 ============
     console.log('\n== J. 失败路径 ==');
@@ -611,7 +611,7 @@ window.fetch = async function (url, init) {
     await script({ fail: '', reply: JSON.stringify({ name: '重来一次', icon: '✅', blocks: [{ type: 'text', text: 'ok' }] }) });
     await clearCalls();
     await gen('重来');
-    check('失败之后还能正常生成', await msgText(), v => /AI 生成了预制块/.test(v), true);
+    check('失败之后还能正常生成', await msgText(), v => /AI 已生成预制块/.test(v), true);
     check('  确实发了请求', await callN(), v => v === 1, 1);
 
     await shot('sb9-ai-prefab.png');

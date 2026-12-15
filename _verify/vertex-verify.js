@@ -633,7 +633,7 @@ class CDP {
     const v1 = await ev(`document.getElementById('apig-verify-out').textContent`);
     check('⚠ 语法错时报告 ① 并停下', v1, v => v.indexOf('①') >= 0 && v.indexOf('②') < 0,
       '只有 ①');
-    check('语法错时指出「粘漏了 { 或 }」', v1, v => v.indexOf('JSON 不合法') >= 0, '含 JSON 不合法');
+    check('语法错时指出「粘漏了 { 或 }」', v1, v => v.indexOf('JSON 格式无效') >= 0, '含 JSON 格式无效');
 
     // ② 合法 JSON 但缺字段 ⇒ 停在 ②
     await ev(`(function(){

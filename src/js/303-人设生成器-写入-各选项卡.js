@@ -3,7 +3,7 @@
         //   （启用开关、正则开关、顺序）不会跟着被抹掉。
         function stPersonaBookWrite(action) {
             const out = String(stEditor.personaOut || '').trim();
-            if (!out) { stExportMsg('⚠ 还没有生成结果。', 'warn', 'persona'); return; }
+            if (!out) { stExportMsg('⚠ 尚未生成结果。', 'warn', 'persona'); return; }
             if (!stEditor.card) return;
             if (!Array.isArray(stEditor.card.bookEntries)) stEditor.card.bookEntries = [];
             const a = stEditor.card.bookEntries;
@@ -33,13 +33,12 @@
             // ⚠ 回落这件事**必须在提示里说出来**：用的是卡名而不是生成结果里的名字，
             //   从条目本身完全看不出来（照样建好了、照样有内容）。
             const tail = r.fromOut ? ''
-                : (r.name ? ' —— 生成结果里没有「姓名:」，用的是卡名'
-                          : ' —— 生成结果里没有「姓名:」、卡里也没写名字，' +
-                            '去世界书页补一个关键词它才会触发');
+                : (r.name ? '（生成结果未包含「姓名:」，已回落使用角色卡名称）'
+                          : '（生成结果未包含「姓名:」且角色卡尚未命名，请前往世界书页补充关键词以启用触发）');
             stExportMsg('✅ 已将' + (r.name ? '「' + r.name + '」' : '结果') +
-                (prev ? '覆盖到世界书第 ' + (idx + 1) + ' 条'
+                (prev ? '覆盖至世界书第 ' + (idx + 1) + ' 条'
                       : '追加为新的世界书条目（第 ' + (idx + 1) + ' 条）') +
-                (stale ? '（上一次那条已经不在了，这次当新条目）' : '') + tail + '。',
+                (stale ? '（原条目已不存在，已按新条目追加）' : '') + tail + '。',
                 r.name ? 'ok' : 'warn', 'persona');
         }
 
@@ -51,12 +50,12 @@
             if (choice === 'new') { stPersonaBookWrite('new'); return; }
             stEditor.personaBookAsk = null;
             stRerender();
-            stExportMsg('已取消 —— 世界书没动。', 'warn', 'persona');
+            stExportMsg('已取消，世界书未作变更。', 'warn', 'persona');
         }
 
         function stPersonaCopy() {
             const out = String(stEditor.personaOut || '');
-            if (!out) { stExportMsg('⚠ 还没有生成结果。', 'warn', 'persona'); return; }
+            if (!out) { stExportMsg('⚠ 尚未生成结果。', 'warn', 'persona'); return; }
             // 名字跟另外三个按钮同源（取「姓名:」，取不到回落卡名）—— 四个按钮的反馈
             // 说的是同一个人，不然「复制」那条会看起来像在说别的东西
             const nm = stPersonaOutName(out).name;
@@ -111,16 +110,16 @@
             const pickHint = stPersonaPickHintText();
             const loreSources = stPersonaLoreSources();
             return stPaneHead('🎭 人设生成器',
-                '写一句设定或要求，AI 按下面这份<b>模板</b>逐项填好，生成一整份人设。' +
-                '还能从世界书里挑几条当<b>参考素材</b>（本卡的，或额外导入一本只喂生成、不进卡的）。' +
-                '模板可以换成你自己的，还能存成好几份、每份起个名字（存在浏览器本地，<b>不写进卡</b>）；' +
-                '生成结果先给你过目、可以直接改，点<b>写入</b>才进角色描述（也可以存成世界书条目）。') +
-                '<div class="st-sub">你想要什么</div>' +
+                '输入设定或要求，AI 将依据下方<b>模板</b>逐项补全并生成完整人设。' +
+                '支持从世界书中选取若干条目作为<b>参考素材</b>（可选用当前角色卡世界书，或临时导入外部世界书，仅用于本次生成，不会写入角色卡）。' +
+                '模板支持自定义编辑与多份命名保存（存储于浏览器本地，<b>不写入角色卡</b>）；' +
+                '生成结果支持预览与手动微调，确认点击<b>写入</b>后方可写入角色描述或追加为世界书条目。') +
+                '<div class="st-sub">设定需求</div>' +
                 '<div class="st-field st-wide">' +
                     '<label for="st-persona-req">设定 / 要求 ' +
-                        '<span class="st-hint-inline">写人设的由头，越具体越准</span></label>' +
+                        '<span class="st-hint-inline">描述人物核心特征，越具体效果越佳</span></label>' +
                     '<textarea id="st-persona-req" rows="3"' +
-                        ' placeholder="例如：冷淡的吸血鬼女仆，喜欢红茶，讨厌阳光，说话很短"' +
+                        ' placeholder="例如：冷淡的吸血鬼女仆，偏爱红茶，畏惧阳光，言辞简短"' +
                         ' oninput="stPersonaReqSet(this.value)">' +
                         escapeHtml(stEditor.personaReq || '') + '</textarea>' +
                 '</div>' +
@@ -129,13 +128,13 @@
                 // ⚠ 卡里还没写名字时**不禁用**它 —— 禁用看着像坏了；勾着也确实没东西可喂，
                 //   所以直接把这个事实写在标签里
                 '<div class="st-checks">' +
-                    '<label class="st-check" title="勾上 = 生成时把这张卡的名字一并告诉 AI，' +
-                        '让它当人物姓名；取消 = 由 AI 按你写的设定自己起名">' +
+                    '<label class="st-check" title="启用后将把当前角色卡名称作为人物姓名提交给 AI；' +
+                        '关闭则由 AI 依据设定自行拟定姓名">' +
                         '<input type="checkbox" id="st-persona-name-use"' +
                             (nameUse ? ' checked' : '') +
                             ' onchange="stPersonaNameUseSet(this.checked)">' +
-                        '<span>把角色卡名字当人物姓名' +
-                            (nm ? '（' + escapeHtml(nm) + '）' : '（这张卡还没写名字）') +
+                        '<span>使用角色卡名称作为人物姓名' +
+                            (nm ? '（' + escapeHtml(nm) + '）' : '（当前角色卡尚未命名）') +
                         '</span>' +
                     '</label>' +
                 '</div>' +
@@ -170,7 +169,7 @@
                                             const meta = [];
                                             if (ks) meta.push(ks.slice(0, 28));
                                             if (!e.enabled) meta.push('停用');
-                                            const label = stStr(e.comment) || '（没写备注）';
+                                            const label = stStr(e.comment) || '（未填备注）';
                                             return '<label class="st-check" title="' +
                                                     escapeHtml(label) + '">' +
                                                 '<input type="checkbox" data-key="' +
@@ -185,8 +184,8 @@
                                             '</label>';
                                         }).join('') +
                                     '</div>').join('')
-                                : '<div class="st-empty">这张卡还没有世界书条目。' +
-                                    '可以先导入一本世界书（只喂生成，不会进卡）。</div>') +
+                                : '<div class="st-empty">当前角色卡暂无世界书条目，' +
+                                    '可临时导入世界书 JSON（仅用于本次生成，不会写入角色卡）。</div>') +
                             '<div class="st-actions">' +
                                 '<button class="st-mini" type="button" id="st-persona-lore-import"' +
                                     ' onclick="stPersonaLorePick()">📖 导入世界书 JSON</button>' +
@@ -205,10 +204,10 @@
                                     : '') +
                             '</div>' +
                             '<div class="st-note">' +
-                                '勾中的条目会跟「要求」一起发给 AI，让它按这些设定写人设。<br>' +
-                                '⚠ <b>额外导入的世界书不会进卡</b> —— 它只喂这一次生成；' +
-                                '想让它进卡，去「世界书」页自己加。<br>' +
-                                '⚠ 停用的条目也能勾（「启用」管的是聊天时插不插，跟这里无关）。' +
+                                '已勾选条目将与「设定 / 要求」一并提交 AI 作为参考。<br>' +
+                                '⚠ <b>临时导入的世界书不会写入角色卡</b>，仅用于本次生成；' +
+                                '如需持久保存至角色卡，请前往「世界书」页添加。<br>' +
+                                '⚠ 已停用条目亦可勾选（「启用」状态仅控制对话时是否触发）。' +
                             '</div>' +
                         '</div>' +
                     '</div>' +
@@ -228,7 +227,7 @@
                         //   内置那份被改过再加一个「· 已改」
                         '<span class="st-sub">模板「' + escapeHtml(stPersonaTplName(tplId)) + '」' +
                             (tplDirty ? ' · 已改' : '') + '</span>' +
-                        '<span class="st-fold-hint">' + labels.length + ' 项 · 点这里展开改</span>' +
+                        '<span class="st-fold-hint">' + labels.length + ' 项 · 点击展开编辑</span>' +
                     '</button>' +
                     '<div class="st-fold-body" id="st-persona-tpl-body">' +
                         '<div class="st-fold-inner">' +
@@ -237,7 +236,7 @@
                             // 不设「确定」按钮：下拉本身就是那个动作
                             '<div class="st-field st-wide">' +
                                 '<label for="st-persona-tpl-pick">当前模板 ' +
-                                    '<span class="st-hint-inline">切过去，下面框里就是那一份</span></label>' +
+                                    '<span class="st-hint-inline">切换后下方将载入对应模板正文</span></label>' +
                                 '<select id="st-persona-tpl-pick"' +
                                     ' onchange="stPersonaTplPick(this.value)">' +
                                     tplList.map(t =>
@@ -251,9 +250,9 @@
                             // ⚠ 值**从状态算**（草稿空 ⇒ 当前模板的名字），否则重绘一次
                             //   用户敲了一半的名字就没了
                             '<div class="st-field st-wide">' +
-                                '<label for="st-persona-tpl-name">模板名字 ' +
+                                '<label for="st-persona-tpl-name">模板名称 ' +
                                     '<span class="st-hint-inline">最多 ' + ST_PERSONA_TPL_NAME_MAX +
-                                    ' 字 · 「另存为新模板」用的就是它</span></label>' +
+                                    ' 字 · 用于「另存为新模板」或「重命名」</span></label>' +
                                 '<input type="text" id="st-persona-tpl-name" maxlength="' +
                                     ST_PERSONA_TPL_NAME_MAX + '" value="' + escapeHtml(tplName) + '"' +
                                     ' oninput="stPersonaTplNameSet(this.value)">' +
@@ -267,15 +266,15 @@
                                     ? ''
                                     : '<button class="st-mini st-plain" type="button"' +
                                         ' id="st-persona-tpl-rename"' +
-                                        ' onclick="stPersonaTplRename()">✏ 改名</button>' +
+                                        ' onclick="stPersonaTplRename()">✏ 重命名</button>' +
                                       '<button class="st-mini st-danger" type="button"' +
                                         ' id="st-persona-tpl-drop"' +
-                                        ' onclick="stPersonaTplDrop()">🗑 删掉这份</button>') +
+                                        ' onclick="stPersonaTplDrop()">🗑 删除模板</button>') +
                             '</div>' +
                             '<div class="st-field st-wide">' +
                                 '<label for="st-persona-tpl">模板内容 ' +
                                     '<span class="st-hint-inline">' + labels.length + ' 项' +
-                                    (tplIsBuiltin ? ' · 清空 = 恢复这份内置内容' : ' · 改动自动存进这份') +
+                                    (tplIsBuiltin ? ' · 清空将恢复默认内置内容' : ' · 修改将自动保存') +
                                     '</span></label>' +
                                 '<textarea id="st-persona-tpl" rows="14"' +
                                     ' oninput="stPersonaTplSet(this.value)">' +
@@ -308,8 +307,8 @@
                     : '') + '</div>' +
                 (out
                     ? '<div class="st-field st-wide">' +
-                        '<label for="st-persona-out">可以在这里直接改，改完再写入 ' +
-                            '<span class="st-hint-inline">不会自动进卡</span></label>' +
+                        '<label for="st-persona-out">支持在此直接修改后再写入 ' +
+                            '<span class="st-hint-inline">不会自动写入角色卡</span></label>' +
                         '<textarea id="st-persona-out" rows="16"' +
                             ' oninput="stPersonaOutSet(this.value)">' +
                             escapeHtml(out) + '</textarea>' +
@@ -324,19 +323,19 @@
                         '<button class="st-big st-plain" type="button" id="st-persona-copy"' +
                             ' onclick="stPersonaCopy()">📋 复制</button>' +
                       '</div>'
-                    : '<div class="st-empty" id="st-persona-empty">还没有生成结果。' +
-                      '写好要求，点上面的「✨ 生成人设」。</div>') +
+                    : '<div class="st-empty" id="st-persona-empty">尚未生成结果。' +
+                      '请填写设定要求后点击上方「✨ 生成人设」。</div>') +
                 '<div class="st-note">' +
-                    '模板里<b>每一行都以冒号结尾</b>，AI 会在冒号后面填内容 —— ' +
-                    '所以你可以自由增删行、改字段名，它会跟着变。<br>' +
-                    '⚠ 生成结果<b>要你点一下才进卡</b>；角色描述里已经有内容时，' +
-                    '「写入」还会先问一句，「追加到角色描述」不用问（它不覆盖已有内容）。<br>' +
-                    '「📖 追加到世界书」把结果存成一条世界书条目，' +
-                    '名称和关键词都取生成结果里<b>「姓名:」后面的字符</b>；' +
-                    '生成结果里没写「姓名:」就回落卡名，两处都没有才会留空。<br>' +
-                    '⚠ <b>已经追加过一次</b>之后再点，它会先问一句：' +
-                    '「覆盖」改写原来那条、「追加为新条目」再建一条、「取消」什么都不做；' +
-                    '重新生成一份人设之后，这个记账会<b>清零</b>（第一次点直接追加）。' +
+                    '模板中<b>每行以冒号结尾</b>，AI 将在冒号后补充对应内容，' +
+                    '您可自由增删条目或调整字段名称。<br>' +
+                    '⚠ 生成结果<b>需手动点击按钮方可写入角色卡</b>；当角色描述非空时，' +
+                    '「写入角色描述」将弹出确认提示，「追加到角色描述」则直接附加于末尾。<br>' +
+                    '「📖 追加到世界书」将结果保存为世界书条目，' +
+                    '条目名称与关键词优先取自结果中的<b>「姓名:」</b>字段，' +
+                    '若缺失则回落为角色卡名称，均为空时留空。<br>' +
+                    '⚠ <b>已追加过一次</b>后再次点击将提示选择：' +
+                    '「覆盖」更新原有条目、「追加为新条目」新建独立条目、「取消」放弃操作；' +
+                    '重新生成人设后该记录自动重置。' +
                 '</div>' +
                 // 三选一弹窗。**从状态渲染**（`stEditor.personaBookAsk`）——
                 // 不是凭空 appendChild，所以 `stRerender()` 重建面板时它不会掉、也不会出现两个。
@@ -352,9 +351,9 @@
                                     : '这份人设已经添加过了，请选择') +
                             '</div>' +
                             '<div class="st-ask-note">' +
-                                '世界书里还留着上一次「追加到世界书」写出的那条。' +
-                                '<b>覆盖</b>会改写那一条（位置和它的开关都不动）；' +
-                                '<b>追加为新条目</b>会再建一条。' +
+                                '世界书中仍保留上一次「追加到世界书」创建的条目。' +
+                                '选择<b>覆盖</b>将更新该条目正文（保留原位置与开关状态）；' +
+                                '选择<b>追加为新条目</b>将新建独立条目。' +
                             '</div>' +
                             '<div class="st-actions">' +
                                 '<button class="st-big st-plain" type="button"' +
@@ -375,24 +374,24 @@
         function stPaneSys() {
             const c = stEditor.card;
             return stPaneHead('⚙ 系统提示词',
-                '卡自带的提示词。在酒馆模式下，<code>system_prompt</code> 会覆盖预设里的主提示词、' +
-                '<code>post_history_instructions</code> 会覆盖收尾槽（预设里那个槽标了' +
-                '「禁止覆盖」就除外）。') +
+                '角色卡内置的系统提示词。在酒馆模式下，<code>system_prompt</code> 将覆盖预设主提示词，' +
+                '<code>post_history_instructions</code> 将覆盖收尾槽' +
+                '（若预设对应槽位启用了「禁止覆盖」则保持原样）。') +
                 '<div class="st-grid">' +
                     stArea('卡片系统提示词 system_prompt', 'card.systemPrompt', {
                         id: 'sys', rows: 8, tall: true,
-                        ph: '留空则用预设里的主提示词'
+                        ph: '留空则沿用预设中的主提示词'
                     }) +
                     stArea('历史后指令 post_history_instructions', 'card.postHistoryInstructions', {
                         id: 'post', rows: 6,
-                        ph: '拼在聊天记录之后、收尾槽里'
+                        ph: '置于聊天记录之后的收尾指令'
                     }) +
                 '</div>' +
-                '<div class="st-sub">深度提示词 depth_prompt（V3，存在 extensions 里）</div>' +
+                '<div class="st-sub">深度提示词 depth_prompt（V3，存储于 extensions 字段）</div>' +
                 '<div class="st-grid">' +
                     stArea('深度提示词正文', 'card.depthPrompt', {
                         id: 'dprompt', rows: 4,
-                        ph: '按深度插进对话里的一段补充说明'
+                        ph: '按指定深度插入对话历史的补充指令'
                     }) +
                     stSelect('角色', 'card.depthPromptRole', [
                         { value: '0', label: '系统' }, { value: '1', label: '用户' }, { value: '2', label: 'AI' }
@@ -402,7 +401,7 @@
                     }) +
                 '</div>' +
                 (c.spec === 'v1'
-                    ? '<div class="st-note st-warn">当前是 V1，这一页的内容不会被写进卡里。</div>'
+                    ? '<div class="st-note st-warn">当前选用 V1 规格，本页内容不会写入导出文件。</div>'
                     : '');
         }
 
@@ -414,34 +413,34 @@
                 try { return new Date(n * 1000).toLocaleString(); } catch (e) { return String(n); }
             };
             return stPaneHead('ℹ 元信息',
-                '作者、版本、标签这些「关于这张卡」的信息。它们不参与提示词拼装，' +
-                '但在 SillyTavern 的角色列表里会显示出来。') +
+                '记录作者、版本、标签等卡片元数据。此类信息不参与提示词拼装，' +
+                '仅用于 SillyTavern 角色列表展示与检索。') +
                 '<div class="st-grid">' +
-                    stInput('作者 creator', 'card.creator', { id: 'creator', ph: '你的名字' }) +
+                    stInput('作者 creator', 'card.creator', { id: 'creator', ph: '作者署名' }) +
                     stInput('角色版本 character_version', 'card.characterVersion', {
                         id: 'cver', ph: '1.0'
                     }) +
                     stInput('标签 tags', 'card.tagsText', {
-                        id: 'tags', wide: true, ph: '用逗号分隔：猫娘, 日常, 治愈'
+                        id: 'tags', wide: true, ph: '以逗号分隔，例如：猫娘, 日常, 治愈'
                     }) +
                     stArea('作者备注 creator_notes', 'card.creatorNotes', {
                         id: 'notes', rows: 6,
-                        ph: '给使用者看的说明：怎么用、有什么注意事项'
+                        ph: '面向使用者的说明与注意事项'
                     }) +
                     (c.spec === 'v3'
                         ? stArea('来源 source', 'card.sourceText', {
                             id: 'source', rows: 3,
-                            ph: '一行一个：链接或 ID'
+                            ph: '每行一项：填写来源链接或标识 ID'
                           })
                         : '') +
                 '</div>' +
-                '<div class="st-sub">时间戳（V3 才有）</div>' +
+                '<div class="st-sub">时间戳（仅 V3 支持）</div>' +
                 '<div class="st-kv">' +
                     '<b>创建时间</b><span>' + escapeHtml(fmt(c.creationDate)) + '</span>' +
-                    '<b>修改时间</b><span>导出时自动写成当前时间</span>' +
+                    '<b>修改时间</b><span>导出时自动更新为当前时间</span>' +
                 '</div>' +
                 '<div class="st-actions">' +
-                    '<button class="st-mini" type="button" onclick="stTouchDate()">用当前时间重置创建时间</button>' +
+                    '<button class="st-mini" type="button" onclick="stTouchDate()">重置为当前时间</button>' +
                 '</div>';
         }
 

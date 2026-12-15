@@ -144,7 +144,7 @@
             if (Array.isArray(raw.entries)) src = raw.entries;
             else if (raw.entries && typeof raw.entries === 'object') src = Object.values(raw.entries);
             else if (raw.character_book) return parseWorldBook(raw.character_book, fallbackName);
-            if (!src) throw new Error('没找到 entries（这看起来不是世界书 JSON）');
+            if (!src) throw new Error('未找到 entries 字段（非有效世界书 JSON）');
             const num = v => (Number.isFinite(Number(v)) ? Number(v) : null);
             const entries = src.map(normalizeLoreEntry)
                 .filter(e => e.content.trim() || e.keys.length || e.constant);

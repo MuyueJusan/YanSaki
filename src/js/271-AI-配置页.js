@@ -8,16 +8,16 @@
             // 那条链对「自定义」是错的（会显示 openai，而实际按 URL 猜）
             const protoNow = cfg.proto;
             return stPaneHead('🤖 AI 助手',
-                '给编写器用的 AI：<b>世界书条目扩写</b>与<b>开场白生成</b>（那两个面板分别在世界书页和开场白页）。' +
-                '配置有两种模式 —— <b>跟随 API 全局配置</b>直接复用主页【🔌 API 全局配置】里的服务商 / Key / 模型，' +
-                '在那里改一次这边就跟着变；<b>独立配置</b>在这里另存一套，两边互不干扰。' +
-                '<br>⚠ 这套配置<b>只存在浏览器本地</b>（<code>localStorage</code>），' +
-                '<b>不会写进角色卡</b> —— 草稿和导出的 JSON 里都不会出现 API Key。') +
+                '用于角色卡编写器的 AI 辅助功能：<b>世界书条目扩写</b>与<b>开场白生成</b>（对应面板分别位于世界书页与开场白页）。' +
+                '支持两种配置模式：<b>跟随 API 全局配置</b>将复用主页【🔌 API 全局配置】中的服务商、Key 与模型并实时同步；' +
+                '<b>独立配置</b>则单独保存一套参数，与全局配置互不干扰。' +
+                '<br>⚠ 以上配置<b>仅存储于浏览器本地</b>（<code>localStorage</code>），' +
+                '<b>不会写入角色卡</b>——草稿及导出的 JSON 均不包含 API Key。') +
                 '<div class="st-sub">配置来源</div>' +
                 '<div class="st-ai-chips">' +
                     stAiChips([
-                        { id: 'follow', label: '🔗 跟随 API 全局配置', text: '复用主页【API 全局配置】里的服务商 / Key / 模型' },
-                        { id: 'own', label: '🔑 独立配置', text: '在这里另存一套，跟全局配置互不干扰' }
+                        { id: 'follow', label: '🔗 跟随 API 全局配置', text: '复用主页【API 全局配置】中的服务商 / Key / 模型' },
+                        { id: 'own', label: '🔑 独立配置', text: '单独保存一套配置，与全局配置互不干扰' }
                     ], stAi.mode, 'stAiModePick') +
                 '</div>' +
                 (stAi.mode === 'own' ? stAiOwnFields(p, isCustom, protoNow) : stAiFollowFields(cfg)) +
@@ -48,12 +48,12 @@
                         escapeHtml(String(cfg.firstSeg || '')) + '</textarea>' +
                 '</div></div>' +
                 (stAi.mode === 'follow'
-                    ? '<div class="st-note">这一格是<b>只读镜像</b> —— 跟随模式下它跟着【🔌 API 全局配置】里那段走。' +
-                      '要改就点主页那个按钮，或者把上面的配置来源切成「独立配置」。</div>'
+                    ? '<div class="st-note">此栏为<b>只读镜像</b>——跟随模式下与【🔌 API 全局配置】中的第一段同步。' +
+                      '如需修改，请点击主页【API 全局配置】按钮，或将上方配置来源切换为「独立配置」。</div>'
                     : '') +
                 '<div class="st-note">' +
-                    '它跟各功能面板自己拼的 system / user 是两回事：那两个是程序按你的参数生成的，' +
-                    '这一段原样排在最前面。<br>' +
+                    '此段独立于各功能面板自动构建的 system / user 提示词，' +
+                    '发送请求时原样置于最前端。<br>' +
                     '支持 <code>{{char}}</code>（替换成当前角色卡的名字）；' +
                     '这条消息的角色是 <b>system</b> —— 两条协议下它都在最前面（Anthropic 会把它并进顶层 system 字段）。' +
                 '</div>' +
@@ -68,7 +68,7 @@
                 '<div class="st-sub">拉取到的模型（' + (stAi.models || []).length + ' 个）</div>' +
                 ((stAi.models || []).length
                     ? '<div class="st-note">' + escapeHtml((stAi.models || []).join('、')) + '</div>'
-                    : '<div class="st-empty">还没拉取过。点上面的「获取模型列表」。</div>') +
+                    : '<div class="st-empty">尚未拉取模型列表，请点击上方「获取模型列表」。</div>') +
                 '<div class="st-sub">API 全局配置（只读）</div>' +
                 '<div class="st-grid">' +
                     // ⚠ 必须读 apiGlobal，不能读 aiConfig —— 后者是「生效值」，
@@ -78,8 +78,8 @@
                     stAiReadonly('模型', apiGlobal.model || '（未选）') +
                     stAiReadonly('API Key', apiGlobal.apiKey ? '已填写（' + apiGlobal.apiKey.length + ' 字符）' : '（空）') +
                 '</div>' +
-                '<div class="st-note">这张表只是为了让你看清「跟随」到底跟随到了什么。' +
-                    '要改就点主页的【🔌 API 全局配置】按钮。</div>';
+                '<div class="st-note">此表用于展示当前「跟随」模式生效的配置详情；' +
+                    '如需修改，请点击主页的【🔌 API 全局配置】按钮。</div>';
         }
 
         function stAiFollowFields(cfg) {
@@ -89,11 +89,11 @@
                     stAiReadonly('Base URL', cfg.baseUrl || '（空）') +
                     stAiReadonly('模型', cfg.model || '（未选）') +
                     stAiReadonly('API Key', cfg.apiKey ? '已填写（' + cfg.apiKey.length + ' 字符）' : '（空）') +
-                    stAiReadonly('协议', ST_AI_PROTO_LABEL[cfg.proto] || cfg.proto, '按 Base URL 猜的') +
+                    stAiReadonly('协议', ST_AI_PROTO_LABEL[cfg.proto] || cfg.proto, '依 Base URL 自动识别') +
                     stAiReadonly('温度 / 上限', String(cfg.temperature) + ' / ' + cfg.maxTokens) +
                     stAiReadonly('第一段', cfg.firstSeg
                         ? String(cfg.firstSeg).slice(0, 60) + (String(cfg.firstSeg).length > 60 ? '…' : '')
-                        : '（没填，不发送）', '在主页【API 全局配置】的「第一段」里改') +
+                        : '（未填写，不发送）', '请于主页【API 全局配置】的「第一段」中修改') +
                 '</div>';
         }
 
@@ -121,8 +121,8 @@
                     '</div>' +
                     '<div class="st-field st-wide">' +
                         '<label for="st-ai-base">Base URL' +
-                            (isCustom ? ' <span class="st-hint-inline">自定义服务商必须自己填</span>'
-                                      : ' <span class="st-hint-inline">跟着服务商走，不可改</span>') +
+                            (isCustom ? ' <span class="st-hint-inline">自定义服务商须手动填写</span>'
+                                      : ' <span class="st-hint-inline">随服务商预设自动确定，不可修改</span>') +
                         '</label>' +
                         '<input id="st-ai-base" type="text" value="' + escapeHtml(baseVal) + '"' +
                             (isCustom ? '' : ' disabled') +
@@ -163,9 +163,9 @@
             if (cur && ids.indexOf(cur) < 0) ids.unshift(cur);
             return '<div class="st-field st-wide">' +
                 '<label for="st-ai-model">模型 model <span class="st-hint-inline">' +
-                    '可以直接输入，也可以从拉取到的列表里挑</span></label>' +
+                    '支持直接输入或从已获取列表中选择</span></label>' +
                 '<input id="st-ai-model" list="st-ai-model-list" value="' + escapeHtml(cur) + '"' +
-                    ' placeholder="比如 gpt-4o-mini / claude-sonnet-4-20250514 / deepseek-chat"' +
+                    ' placeholder="例如 gpt-4o-mini / claude-sonnet-4-20250514 / deepseek-chat"' +
                     ' oninput="stAiSetModel(this.value)">' +
                 '<datalist id="st-ai-model-list">' +
                     ids.map(id => '<option value="' + escapeHtml(id) + '"></option>').join('') +

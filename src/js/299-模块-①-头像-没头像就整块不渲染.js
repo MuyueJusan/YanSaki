@@ -21,10 +21,10 @@
             if (stEditor.sbOwn) own.push('状态栏');
 
             return '<div class="st-kv">' +
-                '<b>名字</b><span>' + (nm ? escapeHtml(nm) : '<i>（还没起名字）</i>') + '</span>' +
+                '<b>名字</b><span>' + (nm ? escapeHtml(nm) : '<i>（尚未命名）</i>') + '</span>' +
                 '<b>规格</b><span>' + escapeHtml(ST_SPEC_LABEL[c.spec]) + '</span>' +
                 '<b>来源</b><span>' + (stEditor.srcName
-                    ? escapeHtml(stEditor.srcName) : '<i>新建的空卡</i>') + '</span>' +
+                    ? escapeHtml(stEditor.srcName) : '<i>新建空白角色卡</i>') + '</span>' +
                 '<b>正文字段</b><span>' + filled + ' / ' + ST_HOME_BODY_FIELDS.length + '</span>' +
                 '<b>开场白</b><span>' + greet + ' 条</span>' +
                 '<b>世界书</b><span>' + c.bookEntries.length + ' 条' +

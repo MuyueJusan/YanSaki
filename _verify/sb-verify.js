@@ -552,8 +552,8 @@ const DIALOGS = [];
     check('清空块后画布显示空状态', await ev(`(() => {
       stEditor.card.statusBar.blocks = [];
       stSbSync(); stRerender();
-      return document.getElementById('st-sb-canvas').innerHTML.indexOf('画布是空的') >= 0; })()`), true);
-    check('空画布时图层显示引导', await ev(`document.querySelector('.st-sb-layers').innerHTML.indexOf('画布还是空的') >= 0`), true);
+      return document.getElementById('st-sb-canvas').innerHTML.indexOf('画布当前为空') >= 0; })()`), true);
+    check('空画布时图层显示引导', await ev(`document.querySelector('.st-sb-layers').innerHTML.indexOf('画布当前为空') >= 0`), true);
     // ⚠ 判据按 **onclick 前缀**取，不按 `.st-sb-palette` 这个类 —— 2026-09-21 加了
     //   「预制块」之后，那一区**复用了同一个类**（两处都是「一排小按钮」），
     //   于是这条断言数到了 9 + 16 = 25。**不是产品坏了，是这条的选择器太松**：

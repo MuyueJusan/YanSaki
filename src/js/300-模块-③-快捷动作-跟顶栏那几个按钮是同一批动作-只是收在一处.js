@@ -23,9 +23,9 @@
 
             if (!src) {
                 return '<div class="st-note">' +
-                        '选一张<b>别的角色卡</b>（PNG / JSON）或一份<b>世界书 JSON</b>，' +
-                        '把里面的条目挑出来、并进当前这张卡的世界书。' +
-                        '来源文件<b>不会被改动</b>，当前卡的正文一个字段都不动。' +
+                        '选择其他<b>角色卡</b>（PNG / JSON）或<b>世界书 JSON</b> 文件，' +
+                        '从中选取所需条目并合并至当前角色卡的世界书中。' +
+                        '来源文件<b>不会被修改</b>，当前角色卡的正文字段亦保持不变。' +
                     '</div>' +
                     '<div class="st-actions">' +
                         '<button class="st-big" type="button" onclick="stExtractPick()">' +
@@ -45,7 +45,7 @@
                     '<input type="checkbox" id="st-ex-' + i + '"' + (on ? ' checked' : '') +
                         ' onchange="stExtractToggle(' + i + ',this.checked)">' +
                     '<span>' + chip +
-                        (e.comment ? escapeHtml(e.comment) : '<i>（没写备注）</i>') +
+                        (e.comment ? escapeHtml(e.comment) : '<i>（未填备注）</i>') +
                         (keys ? ' · ' + escapeHtml(keys.slice(0, 40)) : '') +
                     '</span></label>';
             }).join('');
@@ -136,7 +136,7 @@
             if (!src) return;
             const picked = src.entries.filter((e, i) => stEditor.extractSel[i]);
             if (!picked.length) {
-                stEditor.extractMsg = { text: '一条都没勾，没东西可导入。', kind: 'warn' };
+                stEditor.extractMsg = { text: '尚未勾选任何条目，无可导入内容。', kind: 'warn' };
                 stRerender();
                 return;
             }
@@ -168,18 +168,18 @@
         function stPaneName() {
             const c = stEditor.card;
             return stPaneHead('📛 名字',
-                '角色的显示名。V3 还多一个 <code>nickname</code>：填了的话，' +
-                '<code>{{char}}</code> 会优先用它而不是 <code>name</code>。') +
+                '角色的显示名称。V3 规格额外支持 <code>nickname</code> 字段：填写后，' +
+                '宏变量 <code>{{char}}</code> 将优先采用昵称而非 <code>name</code>。') +
                 '<div class="st-grid">' +
-                    stInput('角色名 name', 'card.name', { id: 'name', ph: '比如：猫猫 Saki' }) +
+                    stInput('角色名 name', 'card.name', { id: 'name', ph: '例如：猫猫 Saki' }) +
                     stInput('昵称 nickname（V3）', 'card.nickname', {
-                        id: 'nickname', ph: '留空就用角色名',
-                        hint: c.spec === 'v3' ? '' : '只有 V3 会写出去'
+                        id: 'nickname', ph: '留空则默认使用角色名',
+                        hint: c.spec === 'v3' ? '' : '仅 V3 规格导出此字段'
                     }) +
                 '</div>' +
                 '<div class="st-note">' +
-                    '名字会同时决定三件事：卡里写什么、导出文件名默认叫什么、' +
-                    '以及酒馆模式下 <code>{{char}}</code> 展开成什么。' +
+                    '角色名称将同时决定卡片数据中的名称字段、默认导出文件名，' +
+                    '以及酒馆模式下 <code>{{char}}</code> 的展开结果。' +
                 '</div>';
         }
 
@@ -202,13 +202,13 @@
                 if (c.creator || c.characterVersion || c.tags.length) drops.push('作者 / 版本 / 标签');
             }
             return stPaneHead('🏷 类型',
-                '卡的规格版本。它决定导出 JSON / PNG 的顶层结构 —— ' +
-                '<code>spec</code> 字段和 <code>data</code> 里能装哪些字段都由它说了算。') +
+                '角色卡的规格版本，决定导出 JSON / PNG 时的顶层数据结构，' +
+                '包括 <code>spec</code> 标识及 <code>data</code> 中支持的全部字段。') +
                 '<div class="st-checks" style="flex-direction:column;gap:6px">' + rows + '</div>' +
                 '<div class="st-note">' + ST_SPEC_DESC[c.spec] + '</div>' +
                 (drops.length
-                    ? '<div class="st-note st-warn"><b>当前选了 V1，导出会丢掉这些内容：</b>' +
-                      escapeHtml(drops.join('、')) + '。要留住它们就换成 V2 或 V3。</div>'
+                    ? '<div class="st-note st-warn"><b>当前选用 V1 规格，导出时将舍弃以下内容：</b>' +
+                      escapeHtml(drops.join('、')) + '。如需保留，请切换为 V2 或 V3 规格。</div>'
                     : '') +
                 '<div class="st-sub">导出顶层结构预览</div>' +
                 '<pre class="st-json">' + escapeHtml(stSpecShapePreview()) + '</pre>';
@@ -267,21 +267,21 @@
 
         function stPaneDesc() {
             return stPaneHead('📝 角色描述',
-                '角色的正身。这四个字段是拼提示词时分开成四条消息发出去的 ' +
-                '（对应预设里的 <code>charDescription</code> / <code>charPersonality</code> / ' +
-                '<code>scenario</code> / <code>dialogueExamples</code> 四个槽）。') +
+                '角色的核心设定。以下四个字段在拼装提示词时将作为四条独立消息发送' +
+                '（分别对应预设中的 <code>charDescription</code> / <code>charPersonality</code> / ' +
+                '<code>scenario</code> / <code>dialogueExamples</code> 槽位）。') +
                 '<div class="st-grid">' +
                     stArea('角色描述 description', 'card.description', {
                         id: 'desc', rows: 12, tall: true,
-                        ph: '外貌、性格、说话方式、背景……'
+                        ph: '外貌、性格、说话方式、背景经历……'
                     }) +
                     stArea('性格 personality', 'card.personality', {
                         id: 'personality', rows: 5,
-                        ph: '一句话概括也行'
+                        ph: '简要概括角色性格特征'
                     }) +
                     stArea('场景 scenario', 'card.scenario', {
                         id: 'scenario', rows: 5,
-                        ph: '故事发生在哪里、当前是什么局面'
+                        ph: '描述故事发生背景及当前情境'
                     }) +
                     stArea('示例对话 mes_example', 'card.mesExample', {
                         id: 'mes', rows: 8,

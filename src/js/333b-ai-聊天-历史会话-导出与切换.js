@@ -373,7 +373,7 @@
             aiSessSaveCurrent();          // 让人设快照跟上「现在生效的那份」
             aiSessRenderList();
             toggleAiHistory(false);
-            updateAiStatus('🕘 已切到「' + aiSessDisplayTitle(s) + '」· ' +
+            updateAiStatus('🕘 已切换至「' + aiSessDisplayTitle(s) + '」· ' +
                 aiSessPersonaLabel(aiSessStore.personas[s.pid]));
         }
 
@@ -385,7 +385,7 @@
             }
             const s = aiSessStore.list.filter(x => x.id === id)[0];
             if (!s) return;
-            if (!window.confirm('删掉会话「' + aiSessDisplayTitle(s) + '」？删了就找不回来了。')) return;
+            if (!window.confirm('确认删除会话「' + aiSessDisplayTitle(s) + '」？删除后将无法恢复。')) return;
             aiSessStore.list = aiSessStore.list.filter(x => x.id !== id);
             if (aiSessStore.active === id) {
                 // ⚠ 这里**不能**先 aiSessSaveCurrent() —— 那会把刚删掉的这段又写回来
@@ -419,14 +419,14 @@
             if (!sorted.length) {
                 const e = document.createElement('div');
                 e.className = 'ai-hist-empty';
-                e.textContent = '还没有历史会话。发一条消息就会自动记下来。';
+                e.textContent = '暂无历史会话，发送消息后将自动保存。';
                 list.appendChild(e);
                 return;
             }
             sorted.forEach(s => {
                 const row = document.createElement('div');
                 row.className = 'ai-hist-row' + (s.id === aiSessStore.active ? ' ai-hist-cur' : '');
-                row.title = '点一下切到这段对话（人设也会一起切回来）';
+                row.title = '点击切换至该会话（同步恢复对应人设）';
 
                 const main = document.createElement('div');
                 main.className = 'ai-hist-main';
@@ -555,7 +555,7 @@
         function aiExportAll() {
             aiSessSaveCurrent();
             const sorted = aiSessStore.list.slice().sort((a, b) => (a.at || 0) - (b.at || 0));
-            if (!sorted.length) { updateAiStatus('⚠️ 还没有历史会话'); return; }
+            if (!sorted.length) { updateAiStatus('⚠️ 暂无历史会话'); return; }
             const head = '# AI 对话记录（全部 ' + sorted.length + ' 段）\n\n导出时间：' +
                 aiSessStamp(Date.now()) + '\n\n';
             const body = sorted.map(s => aiSessTranscript(s)).join('\n\n---\n\n');

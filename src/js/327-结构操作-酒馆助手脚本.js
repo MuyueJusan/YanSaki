@@ -125,11 +125,11 @@
                 const buf = await file.arrayBuffer();
                 const json = JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf)));
                 if (!stLooksLikeThScript(json)) {
-                    throw new Error('这个 JSON 里没有酒馆助手脚本的字段（type / name / content），' +
-                        '不像是脚本 —— 草稿没有被改动');
+                    throw new Error('该 JSON 文件缺少酒馆助手脚本必需字段（type / name / content），' +
+                        '非有效脚本文件，当前草稿未作变更');
                 }
                 const node = stThNodeFromRaw(json);
-                if (!node) throw new Error('看不懂这个 JSON');
+                if (!node) throw new Error('无法解析该 JSON 文件');
                 // 换新 id，免得和已有的撞
                 node.id = stUuid();
                 if (node.kind === 'folder') node.scripts.forEach(s => { s.id = stUuid(); });

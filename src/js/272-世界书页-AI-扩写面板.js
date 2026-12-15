@@ -18,25 +18,25 @@
                 (ui.exSource === 'free'
                     ? '<div class="st-grid"><div class="st-field st-wide">' +
                         '<label for="st-ai-exfree">素材 <span class="st-hint-inline">' +
-                            '直接贴设定 / 大纲 / 片段，模型会据此扩写</span></label>' +
-                        '<textarea id="st-ai-exfree" rows="6" placeholder="比如：主角是一名在雨夜里捡到猫的侦探……"' +
+                            '请粘贴设定、大纲或文本片段，模型将据此扩写</span></label>' +
+                        '<textarea id="st-ai-exfree" rows="6" placeholder="例如：主角是一名在雨夜里偶遇黑猫的侦探……"' +
                             ' oninput="stAiUiSet(\'exFree\',this.value)">' + escapeHtml(ui.exFree) + '</textarea>' +
                       '</div></div>'
                     : '') +
                 (ui.exSource === 'book'
-                    ? '<div class="st-note">当前卡里有 ' + (stEditor.card.bookEntries || []).length +
-                        ' 条条目，会连同角色卡设定一起交给模型。</div>'
+                    ? '<div class="st-note">当前角色卡包含 ' + (stEditor.card.bookEntries || []).length +
+                        ' 条世界书条目，将连同角色卡设定一并提交模型参考。</div>'
                     : '<div class="st-checks">' +
-                        '<label class="st-check" title="把已有条目一并告诉模型，让它别写出重复的条目">' +
+                        '<label class="st-check" title="将已有条目一并提交模型参考，避免生成重复内容">' +
                             '<input type="checkbox"' + (ui.exKeepBook ? ' checked' : '') +
                             ' onchange="stAiUiSet(\'exKeepBook\',this.checked)">' +
-                            '<span>把已有世界书条目也交给模型（避免重复）</span></label>' +
+                            '<span>附带已有世界书条目以供参考（避免重复）</span></label>' +
                       '</div>') +
-                '<div class="st-sub">扩写要求 <span class="st-hint-inline">可多选，会按顺序拼成指令</span></div>' +
+                '<div class="st-sub">扩写要求 <span class="st-hint-inline">支持多选，将按顺序合并为指令</span></div>' +
                 '<div class="st-ai-chips">' + stAiChipsMulti(ST_AI_REQ_PRESETS, ui.exReq, 'stAiReqToggle') + '</div>' +
                 '<div class="st-grid"><div class="st-field st-wide">' +
                     '<label for="st-ai-exreq">额外要求 <span class="st-hint-inline">' +
-                        '自由写，比如「每条都要有触发条件」</span></label>' +
+                        '自由填写，例如「每条均需包含触发条件」</span></label>' +
                     '<input id="st-ai-exreq" type="text" value="' + escapeHtml(ui.exReqFree) + '"' +
                         ' oninput="stAiUiSet(\'exReqFree\',this.value)">' +
                 '</div></div>' +
@@ -46,7 +46,7 @@
                     ? '<div class="st-grid"><div class="st-field st-wide">' +
                         '<label for="st-ai-exmood">氛围描述</label>' +
                         '<input id="st-ai-exmood" type="text" value="' + escapeHtml(ui.exMoodFree) + '"' +
-                            ' placeholder="比如：梅雨季的湿冷，闷得人喘不过气"' +
+                            ' placeholder="例如：梅雨季的潮湿沉闷氛围"' +
                             ' oninput="stAiUiSet(\'exMoodFree\',this.value)">' +
                       '</div></div>'
                     : '') +
@@ -85,7 +85,7 @@
                 (ui.exErr ? '<div class="st-ai-status st-bad">❌ ' + escapeHtml(ui.exErr) + '</div>' : '') +
                 (ui.exMsg ? '<div class="st-ai-status st-ok">✅ ' + escapeHtml(ui.exMsg) + '</div>' : '') +
                 (prev && prev.length
-                    ? '<div class="st-sub">生成结果（' + prev.length + ' 条，还没加入世界书）</div>' +
+                    ? '<div class="st-sub">生成结果（' + prev.length + ' 条，尚未加入世界书）</div>' +
                       stAiEntryPreviewHtml(prev)
                     : '');
 

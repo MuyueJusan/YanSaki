@@ -32,13 +32,13 @@
         // ⚠ 顺序就是显示顺序。`body` 返回空串 = 这个模块**整个不渲染**（比如没头像时）。
         // ⚠ `body` 直接引用函数声明（会提升），所以这张表可以写在它们前面。
         const ST_HOME_MODULES = [
-            { id: 'avatar',   ico: '🖼', title: '头像',         hint: '导出时写进卡里',
+            { id: 'avatar',   ico: '🖼', title: '头像',         hint: '导出时嵌入角色卡封面',
               body: stHomeBodyAvatar },
-            { id: 'overview', ico: '📋', title: '概览',         hint: '这张卡现在长什么样',
+            { id: 'overview', ico: '📋', title: '概览',         hint: '当前角色卡完整摘要',
               body: stHomeBodyOverview },
-            { id: 'actions',  ico: '⚡', title: '快捷动作',     hint: '跟顶栏那几个按钮是同一批',
+            { id: 'actions',  ico: '⚡', title: '快捷操作',     hint: '与顶栏常用操作同步',
               body: stHomeBodyActions },
-            { id: 'extract',  ico: '📚', title: '从别处搬条目', hint: '别的角色卡 / 世界书 → 这张卡',
+            { id: 'extract',  ico: '📚', title: '提取世界书条目', hint: '从其他角色卡或世界书导入条目',
               body: stHomeBodyExtract }
         ];
 
@@ -74,7 +74,7 @@
 
         function stPaneHome() {
             return stPaneHead('🏠 首页',
-                '当前草稿长什么样，以及从哪儿开始。这里的新建 / 导入跟顶栏那几个按钮是同一批动作。') +
+                '当前草稿概览与快速入口。此处的新建与导入操作与顶部操作栏功能一致。') +
                 ST_HOME_MODULES.map(stHomeModule).join('');
         }
 

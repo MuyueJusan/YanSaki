@@ -12,10 +12,10 @@
 
             // 三个小徽章：内容从哪来 / 插在哪 / 用什么角色发出去
             const srcBadge = slot.marker
-                ? '<span class="ai-tv-pos marker" title="内容由应用填，预设里改不了">应用填</span>'
+                ? '<span class="ai-tv-pos marker" title="内容由应用自动填充，不可在预设中修改">应用填充</span>'
                 : (isCardField
-                    ? '<span class="ai-tv-pos marker" title="角色卡自带字段会覆盖这里写的内容">卡覆盖</span>'
-                    : '<span class="ai-tv-pos" title="内容写在预设里">预设</span>');
+                    ? '<span class="ai-tv-pos marker" title="若角色卡定义了对应字段，将覆盖此处内容">卡片覆盖</span>'
+                    : '<span class="ai-tv-pos" title="内容定义于预设内">预设</span>');
             const posBadge = isAbs
                 ? '<span class="ai-tv-pos abs" title="' + PM_INJECTION_NAME[1] + '">深度 ' + slot.injectionDepth + '</span>'
                 : '<span class="ai-tv-pos" title="' + PM_INJECTION_NAME[0] + '">顺序</span>';
@@ -30,25 +30,25 @@
 
             // 内容由应用填的槽不给编辑框 —— 给了也没用，改完还是被覆盖
             const contentEditor = slot.marker
-                ? '<div class="ai-tv-slot-tip">内容由应用填' +
+                ? '<div class="ai-tv-slot-tip">内容由应用自动填充' +
                     (PM_MARKERS[slot.identifier] ? '（' + escapeHtml(PM_MARKERS[slot.identifier]) + '）' : '') +
-                    '，预设里改不了。把它关掉或挪个位置就好。</div>'
+                    '，预设面板中不可直接编辑，可在此启停或调整插入位置。</div>'
                 : '<textarea class="ai-tv-slot-content" rows="3"' +
-                    ' placeholder="这个槽的内容（支持 {{char}} / {{user}} 等宏）"' +
+                    ' placeholder="槽位正文内容（支持 {{char}} / {{user}} 等宏变量）"' +
                     ' oninput="onPresetSlotField(' + index + ',\'content\',this.value)">' +
                     escapeHtml(slot.content) + '</textarea>';
 
             // injection_trigger 非空时只在列出的生成类型下生效。本应用只有 normal
             const trigNote = (slot.injectionTrigger.length &&
                 slot.injectionTrigger.indexOf(PM_GENERATION_TYPE) < 0)
-                ? '<div class="ai-tv-slot-tip">⚠️ 这个槽的 injection_trigger 是 ' +
+                ? '<div class="ai-tv-slot-tip">⚠️ 该槽位的 injection_trigger 为 ' +
                   escapeHtml(slot.injectionTrigger.join(' / ')) +
-                  '，不含 normal —— 本应用只做普通生成，所以它永远不会插入。</div>'
+                  '，不包含 normal——本应用仅执行常规生成，此槽位不会插入。</div>'
                 : '';
 
             return '<details class="ai-tv-slot' + (enabled ? '' : ' off') + '">' +
                 '<summary>' +
-                    '<label class="ai-tv-slot-chkwrap" title="启用 / 停用这个槽"' +
+                    '<label class="ai-tv-slot-chkwrap" title="启用 / 停用此槽位"' +
                         ' onclick="event.stopPropagation()">' +
                         '<input class="ai-tv-slot-chk" type="checkbox"' + (enabled ? ' checked' : '') +
                             ' onchange="onPresetSlotToggle(' + index + ',this.checked)">' +
@@ -139,11 +139,11 @@
                         ' accept=".json,application/json" onchange="onPresetFilePicked(event)">' +
                     '<div class="ai-tv-preset-note">' +
                         (preset.builtin
-                            ? '内置预设<b>只读</b>：一改就自动生成一份你自己的副本，内置那份保持原样。'
-                            : '这是你自己的预设，改动会立刻保存。') +
-                        ' 行序就是 ST 的 <code>prompt_order</code>：勾选框 = 启用，⇧ / ⇩ 调顺序。<br>' +
-                        '「应用填」的槽内容由应用提供（世界书 / 角色卡字段 / 聊天记录）；' +
-                        '「卡覆盖」的槽可以在预设里写内容，但角色卡自带字段会盖掉它（ST 的 <code>forbid_overrides</code> 可以禁止覆盖）。<br>' +
+                            ? '内置预设<b>为只读状态</b>：修改时将自动创建个人副本，原内置预设保持不变。'
+                            : '当前为自定义预设，所有修改将实时自动保存。') +
+                        ' 列表顺序即 ST 的 <code>prompt_order</code>：复选框控制启用状态，⇧ / ⇩ 调整排序。<br>' +
+                        '「应用填充」槽位由系统自动提供内容（世界书 / 角色卡字段 / 对话历史）；' +
+                        '「卡片覆盖」槽位支持预设内容，但角色卡同名字段优先级更高（可通过 ST 的 <code>forbid_overrides</code> 禁用覆盖）。<br>' +
                         '标记为<b>对话内注入</b>的槽会从顺序流里摘出来，按 <code>injection_depth</code> 插进聊天记录里。' +
                     '</div>' +
                     '<div class="ai-tv-preset-list">' +

@@ -33,7 +33,7 @@
             if (!box) return;
             const c = aiConfig.tavernCard;
             if (!c) {
-                box.innerHTML = '<div class="ai-tv-empty">还没有角色卡。点「📇 导入角色卡」选一个 PNG 或 JSON 卡。</div>';
+                box.innerHTML = '<div class="ai-tv-empty">尚未导入角色卡，请点击「📇 导入角色卡」选择 PNG 或 JSON 文件。</div>';
                 return;
             }
             const fields = [
@@ -226,8 +226,8 @@
                         '它们会拼进注释的内容里（↑AT 在前、↓AT 在后），再整体按注释的位置 / 深度 / 角色注入。' +
                         '所以这里的设置会直接决定 ↑AT / ↓AT 落在哪。' +
                         (anWillInsert
-                            ? ' 本轮<b>会</b>插入注释。'
-                            : ' 本轮<b>不</b>插入注释（间隔未到），↑AT / ↓AT 跟着一起不插。') +
+                            ? ' 本轮<b>将</b>插入作者注释。'
+                            : ' 本轮<b>暂不</b>插入作者注释（未达间隔轮次），↑AT / ↓AT 同步跳过。') +
                     '</div>' +
                     '<div class="ai-tv-grid">' +
                         '<label>位置 <select onchange="onTavernSetting(\'tavernAnPosition\',this.value)">' +
@@ -259,18 +259,18 @@
                     '<summary>用户人设描述（personaDescription） · ' +
                         (personaRaw()
                             ? '你的昵称「' + escapeHtml(personaRaw()) + '」 · ' + PERSONA_POS_NAME[pPos]
-                            : '还没填「你的昵称」') +
+                            : '尚未填写「用户昵称」') +
                     '</summary>' +
                     '<div class="ai-hint">' +
                         '对应 SillyTavern 的 <b>Persona Description</b>。' +
-                        '酒馆模式下<b>正文取「🎭 用户人设」里的「你的昵称」</b> —— 那里现在只剩这一个输入项，' +
-                        '所以下面只读，要改去上面改。五种去处 —— ' +
-                        '<b>提示词内</b>走预设里 <b>Persona Description</b> 那个槽，按预设顺序排；' +
-                        '<b>作者注释上方 / 下方</b>拼进注释正文，跟着注释的位置 / 深度 / 角色一起走；' +
-                        '<b>对话内</b>按下面的深度和角色单独注入一条。' +
+                        '酒馆模式下<b>正文取自「🎭 用户人设」中的「您的昵称」</b>（当前为唯一输入项），' +
+                        '下方仅供只读预览，如需修改请在上方编辑。支持五种注入位置：' +
+                        '<b>提示词内</b>对应预设中的 <b>Persona Description</b> 槽位，按预设顺序排列；' +
+                        '<b>作者注释上方 / 下方</b>拼接至注释正文，随注释的位置、深度与角色生效；' +
+                        '<b>对话内</b>按下方设定的深度与角色单独注入。' +
                         (personaOnAn
                             ? (anShouldInsert()
-                                ? ' 本轮<b>会</b>插入注释，人设跟着一起插。'
+                                ? ' 本轮<b>将</b>插入注释，用户人设同步注入。'
                                 : ' 本轮<b>不</b>插入注释，人设也跟着不插 —— 这是 SillyTavern 的原样行为。')
                             : '') +
                     '</div>' +
@@ -287,14 +287,14 @@
                     // 只读：正文来自「你的昵称」，这里只是让你看清到底会发什么
                     '<textarea class="ai-tv-an-text ai-tv-persona-text" rows="2" readonly' +
                         ' title="酒馆模式下这一项取「🎭 用户人设」里的你的昵称"' +
-                        ' placeholder="还没填「你的昵称」">' +
+                        ' placeholder="尚未填写「用户昵称」">' +
                         escapeHtml(personaRaw()) + '</textarea>' +
                 '</details>';
 
             if (!hasBook) {
                 // 仅导入角色卡（无世界书）时，作者注释与用户人设位置仍会生效，不能把设置面板一起藏掉
                 box.innerHTML =
-                    '<div class="ai-tv-empty">还没有世界书。角色卡自带的话会自动读入，也可以单独导入 JSON。</div>' +
+                    '<div class="ai-tv-empty">尚未导入世界书。角色卡内附世界书将自动载入，亦可单独导入 JSON 文件。</div>' +
                     ((tavernEnabled() || aiConfig.tavernCard) ? (anPanel + personaPanel) : '');
                 if (wasOpenPanels.size) {
                     box.querySelectorAll('.ai-tv-an, .ai-tv-persona').forEach(d => {
@@ -334,8 +334,8 @@
                         numInput('最大递归步数', 'tavernMaxRecursionSteps', 0, 9999, '对应 Max Recursion Steps，0 = 不限') +
                     '</div>' +
                     '<div class="ai-hint">' +
-                        '这里<b>没有 Token 预算</b>：SillyTavern 的预算是「上下文长度的百分之多少」，' +
-                        '本应用没有上下文长度这个概念，所以干脆不截断 —— 命中的条目全部插入。' +
+                        '本应用<b>不设 Token 预算上限</b>：SillyTavern 的预算按上下文长度百分比计算，' +
+                        '而本应用未限制上下文总长，故不进行截断，所有命中条目均全量插入。' +
                     '</div>' +
                 '</details>' +
                 anPanel +

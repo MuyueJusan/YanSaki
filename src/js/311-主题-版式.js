@@ -13,8 +13,8 @@
             if (!t) return;
             const c = stEditor.card;
             const n = stSbCount(c.statusBar.blocks);
-            if (n && !window.confirm('画布上现在有 ' + n + ' 个块。\n\n' +
-                '套用版式「' + t.name + '」会把它们整套换掉，确定吗？')) return;
+            if (n && !window.confirm('当前画布包含 ' + n + ' 个块。\n\n' +
+                '应用版式模板「' + t.name + '」将替换全部现有内容，确定继续吗？')) return;
             c.statusBar.blocks = stSbTplBlocks(t.id);
             c.statusBar.theme = t.theme;
             stEditor.sbSel = '';

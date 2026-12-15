@@ -15,8 +15,8 @@
             aiPersist();
             syncAiCfgSourceUI();
             updateAiStatus(aiConfig.followGlobal
-                ? '🔗 已改为跟随 API 全局配置'
-                : '🔑 已改为独立配置（自己一套，跟全局互不干扰）');
+                ? '🔗 已切换为跟随 API 全局配置'
+                : '🔑 已切换为独立配置（与全局配置互不干扰）');
         }
 
         function syncAiCfgSourceUI() {
@@ -85,7 +85,7 @@
         function applyAiSettings() {
             const cfg = getAiConfigFromInputs();
             // 跟随模式下这几格是只读镜像，缺了也只能去全局配置里补 —— 别让用户在这儿干瞪眼
-            const where = (cfg.followGlobal !== false) ? '【API 全局配置】' : '这里';
+            const where = (cfg.followGlobal !== false) ? '【API 全局配置】' : '当前面板';
             // ⚠⚠ 不能无条件要求 apiKey。Vertex 完整模式用的是 SA JSON，Key 那一格
             //   在面板里是**藏起来**的（syncAiVertexHint）—— 原来这里直接
             //   `if (!cfg.apiKey)` ⇒ 完整模式点「应用」永远被拦，而用户连那格都看不见，
@@ -175,8 +175,8 @@
             el.textContent = stAiUsageText(u, false);
             // 估算值必须能解释清楚，不然那个 ≈ 就是个谜（六之二十七）
             el.title = u.estimated
-                ? '服务商这次没返回用量，数字是按字数估算的（前面的 ≈ 就是这个意思）'
-                : '这次请求的 token 用量：发送（提示词）/ 应答（回复）';
+                ? '本次请求服务商未返回用量数据，数值按字符数估算（前缀 ≈ 表示估算值）'
+                : '本次请求的 Token 用量：输入（提示词）/ 输出（回复）';
             // ⚠ 存结构化的一份，切会话时靠它还原。
             //   只存 textContent 的话，以后改了格式，旧会话里显示的还是旧格式
             wrap.dataset.usage = JSON.stringify(stAiUsageSnapshot(u));
@@ -281,7 +281,7 @@
             appendAiGreeting();
             aiSessSaveCurrent(); // 把开场白也记进去，不然切回来是一段空白
             aiSessRenderList();
-            updateAiStatus('🆕 已开始新对话（上一段留在历史会话里）');
+            updateAiStatus('🆕 已开启新对话（原对话已保存至历史会话）');
             const input = document.getElementById('ai-input');
             if (input) input.focus();
             scrollAiMessagesToBottom();

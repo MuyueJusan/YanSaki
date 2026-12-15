@@ -23,7 +23,7 @@
             const rows = list.map((m, i) => {
                 const text = String(m.content || '');
                 const shown = text.length > MAX
-                    ? text.slice(0, MAX) + '\n\n…（这里截断了，实际发送的是完整 ' + text.length + ' 字）'
+                    ? text.slice(0, MAX) + '\n\n…（预览已截断，实际发送完整 ' + text.length + ' 字符）'
                     : text;
                 const empty = !text.trim() || m.placeholder;
                 return '<div class="st-ai-pmsg' +
@@ -35,7 +35,7 @@
                         '<span class="st-ai-plen">' + text.length + ' 字</span>' +
                     '</div>' +
                     '<pre class="st-ai-pbody' + (empty ? ' st-empty' : '') + '">' +
-                        escapeHtml(shown || '（这一条是空的，不会真的发出去）') + '</pre>' +
+                        escapeHtml(shown || '（此项内容为空，发送时将自动省略）') + '</pre>' +
                     '</div>';
             }).join('');
             return '<details class="st-ai-pv">' +
@@ -96,10 +96,10 @@
         // 那一步本来就是为了挑模型，要求先有模型就成了死循环
         function stAiReady(cfg, opts) {
             const needModel = !(opts && opts.needModel === false);
-            const where = cfg.mode === 'own' ? '去「AI 助手」页' : '点主页的【🔌 API 全局配置】按钮';
+            const where = cfg.mode === 'own' ? '请前往「AI 助手」页' : '请点击主页【🔌 API 全局配置】按钮';
             if (!cfg.baseUrl) {
-                return { ok: false, why: '还没配 Base URL。' + where + '选一个服务商' +
-                    (cfg.mode === 'own' ? '' : '，或者在本页切到「独立配置」自己填一套') + '。' };
+                return { ok: false, why: '尚未配置 Base URL。' + where + '选择服务商' +
+                    (cfg.mode === 'own' ? '' : '，或在本页切换为「独立配置」后自行填写') + '。' };
             }
             // ⚠⚠ Vertex 单独判：它的预设 baseUrl 是**写死的**（`https://aiplatform.googleapis.com`），
             //   而完整模式下 `apiKey` **本来就是空的** ⇒ 走下面那条通用检查会永远报
@@ -107,8 +107,8 @@
             if (stAiIsVertex(cfg)) {
                 if (cfg.authMode === 'sa') {
                     if (!cfg.saJson) {
-                        return { ok: false, why: '完整模式还没粘 Service Account JSON。' + where +
-                            '切到「完整模式（Service Account）」那一档，把密钥 JSON 粘进去。' };
+                        return { ok: false, why: '完整模式尚未填写 Service Account JSON。' + where +
+                            '切换至「完整模式（Service Account）」并粘贴密钥 JSON。' };
                     }
                     const sa = stAiSaParse(cfg.saJson);
                     if (!sa.ok) return { ok: false, why: sa.why };
@@ -116,25 +116,25 @@
                     // 两处都没有就**明说拒绝** —— 否则拼出 `/v1/projects//locations/...` 拿一个
                     // 404 回来，报错里看不出是「少了项目」（RULES 六之二十七：别把失败伪装成别的失败）
                     if (!stAiVertexProject(cfg)) {
-                        return { ok: false, why: '这份 Service Account JSON 里没有 project_id，' +
-                            '也没在「项目 ID」那一格填 —— 完整模式的 URL 必须有项目，' +
-                            '补一个（密钥文件里的 project_id）。' };
+                        return { ok: false, why: '该 Service Account JSON 中未包含 project_id，' +
+                            '且「项目 ID」栏位为空；完整模式请求路径需指定项目 ID，' +
+                            '请补充填写（可取自密钥文件中的 project_id）。' };
                     }
                 } else if (!cfg.apiKey) {
-                    return { ok: false, why: 'Vertex 快速模式还没填 API Key。' + where + '填一个。' };
+                    return { ok: false, why: 'Vertex 快速模式尚未填写 API Key。' + where + '补充填写。' };
                 }
                 if (needModel && !cfg.model) {
-                    return { ok: false, why: '还没填模型名。' + where +
-                        '直接输入一个（例如 gemini-2.5-flash），或点「获取模型列表」再挑。' };
+                    return { ok: false, why: '尚未填写模型名称。' + where +
+                        '直接输入模型名称（例如 gemini-2.5-flash），或点击「获取模型列表」后选择。' };
                 }
                 return { ok: true, why: '' };
             }
             if (!cfg.apiKey && !stAiIsLocal(cfg.baseUrl)) {
-                return { ok: false, why: '还没填 API Key。' + where + '填一个' +
-                    (cfg.mode === 'own' ? '。' : '，或者在本页切到「独立配置」自己填一套。') };
+                return { ok: false, why: '尚未填写 API Key。' + where + '补充填写' +
+                    (cfg.mode === 'own' ? '。' : '，或在本页切换为「独立配置」后自行填写。') };
             }
             if (needModel && !cfg.model) {
-                return { ok: false, why: '还没选模型。' + where + '点一下「获取模型」再选一个。' };
+                return { ok: false, why: '尚未选择模型。' + where + '点击「获取模型」后选择模型。' };
             }
             return { ok: true, why: '' };
         }

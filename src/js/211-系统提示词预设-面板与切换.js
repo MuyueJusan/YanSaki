@@ -26,7 +26,7 @@
             const desc = document.getElementById('ai-preset-desc');
             if (!desc) return;
             const p = findPromptPreset(id);
-            desc.textContent = p ? p.desc : '用你自己写的设定。想回到预设，点上面任意一个就行。';
+            desc.textContent = p ? p.desc : '当前使用自定义系统提示词。点击上方任意预设即可切换。';
         }
 
         function selectPromptPreset(id) {

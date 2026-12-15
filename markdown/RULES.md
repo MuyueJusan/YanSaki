@@ -3726,32 +3726,15 @@ if (remoteVer !== localVer) die('先 git push origin apk 再发布');
 
 ---
 
-## 九、APK 侧（原生界面 / 构建链）
+## 九、APK 侧（构建链与原生约定）
 
-### 9.1 「只在 APK 出现」这件事靠**位置**保证，不靠开关
+### 9.1 「只在 APK 出现」靠**位置**保证，不靠开关
 
-新界面（Material 3 Expressive）整套住在 `android/` 里，`saki.html` 一个字节都没动。
+APK 专属原生界面整套住在 `android/` 里，`saki.html` 一个字节都不动。
 ⇒ 网页版天然没有它，不存在「同步 / 不同步」的判断，也不会因为忘了关开关而漏到线上。
 **要加「只给 APK」的功能，就把它放进 `android/`**，别在页面里加 `if (isApk)`。
 
-### 9.2 M3 是**手写**的：这个工程没有 Gradle
-
-构建链是 `aapt2 → javac → d8`。引 `com.google.android.material` 就得手工解
-`material.aar` + `appcompat.aar` + 一堆 transitive 依赖再拼 classpath —— 那正是当初
-决定不用 Gradle 时想避开的东西。所以四件事各落一处：
-
-| 层 | 位置 | 管什么 |
-|---|---|---|
-| 颜色 / 尺寸 / 字阶 / 形状 | `res/values/*_m3.xml`（`values-night/` 是深色） | M3 的 role 名（primary / surfaceContainer…）、15 档字阶、4/8/12/16/28/pill |
-| 组件的底 | `res/drawable/bg_m3_*.xml` | 卡片 28dp、药丸按钮、芯片、输入框（focus 换色用 selector） |
-| 代码 | `nativeui/M3.java` | dp/sp、按字阶造 TextView、卡片、弹簧入场（`OvershootInterpolator`） |
-| 壳 | `nativeui/NativeShellActivity.java` | 大标题顶栏 + 内容区 + 底部导航（药丸指示器） |
-
-⚠ 底部导航是手搓的（框架没有 `BottomNavigationView`）。选中态**三件事一起变**：
-指示器出现、图标换 `onSecondaryContainer`、文字换 `onSurface`。
-⚠ 颜色照 M3 的 role 名命名，别自创 —— 否则半年后没人知道 `#00696E` 是干嘛的。
-
-### 9.3 ⚠⚠ **lambda 不能用**（这条会让整个包编不出来）
+### 9.2 ⚠⚠ **lambda 不能用**（这条会让整个包编不出来）
 
 `javac -target 8` 把 lambda 编成 `invokedynamic`，需要
 `java.lang.invoke.LambdaMetafactory`，而**它不在 `android.jar` 里**：
@@ -3764,15 +3747,13 @@ if (remoteVer !== localVer) die('先 git push origin apk 再发布');
 ⇒ 全部用匿名内部类。同理别用方法引用、别用 `Stream`（`java.util.stream` 在 API 24+ 有，
 但 d8 的 desugar 配置不在这里，别赌）。
 
-### 9.4 ⚠⚠ javac 的假绿有两种，同时出现时**连 sha1 都一样**
+### 9.3 ⚠⚠ javac 的假绿有两种，同时出现时**连 sha1 都一样**
 
-2026-11-08 实测：新增的包有一处 lambda ⇒ javac 报 1 条错、**整个包没编出来**，但
+新增的包若出现编译错误（例如误写 lambda），而：
 
 1. `javac ... 2>&1 | grep -v "^注:"` —— 中文报错里有让 grep 判定为「二进制」的字节，
    于是只打一行 `Binary file (standard input) matches`，**整段报错被吞掉**；
-2. 闸门是 `[ "$NCLASS" -ge 3 ]`，而别的源码照样产出了 15 个 class ⇒ **15 ≥ 3 放行**。
-
-结果：d8 拿旧代码打包，**APK 的 sha1 跟上一版一模一样**，build / verify 全绿。
+2. 闸门若写成常数（如 `[ "$NCLASS" -ge 3 ]`），旧/其它源码产出的 class 数照样放行。
 
 现在的判据：
 
@@ -3786,15 +3767,15 @@ grep -av "^注:" "$JLOG" | head -60 || true     # ⚠ -a
 ⚠ 同族：六之五十二（推导出来的数字永远不会红）、`SKILL-android-apk.md` §5
 （「javac 退出 0 却什么都没编」）。
 
-### 9.5 本环境的批量删除闸门：**单次递归 > 50 就拒**
+### 9.4 本环境的批量删除闸门：**单次递归 > 50 就拒**
 
-`rm -rf build/`（97 个文件）会得到：
+`rm -rf build/`（文件数超过阈值）会得到：
 
 ```
 [safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] {"count":97,"threshold":50,...}
 ```
 
-报的是一行 JSON，**看着像工具坏了**，而 `dangerouslyDisableSandbox` 也挡不住（不是沙箱）。
+报的是一行 JSON，**看着像工具坏了**，而沙箱参数也挡不住。
 ⇒ 构建脚本里按 40 个一批删：
 
 ```bash
@@ -3804,135 +3785,19 @@ find "$OUT" -depth -type d -print0 | xargs -0 -r -n 40 rmdir
 
 ⚠ 它还会**跨命令累计**（`"scope":"turn"`）：一轮里删得多了，后面连 `rm -f` 一个文件都拒。
 
-### 9.6 原生 ↔ `localStorage`：镜像 + 写穿 + 回灌
+### 9.5 没设备 ⇒ 只能说「静态验过」
 
-`localStorage` 是 **WebView 的存储**（按 origin 存在 WebView 自己目录里），原生碰不到。
-两边靠一份镜像对齐（`shim/store-shim.js` + `nativeui/Store.java`）：
+本机没有 adb / 模拟器 / 系统镜像。`verify.sh` 的静态检查能证明清单、dex 符号、注入脚本与产品锚点一致，
+但证明不了真机运行与视觉渲染效果 ⇒ 交付时**必须明确说明边界**。
 
-| 方向 | 怎么走 |
-|---|---|
-| 页面 → 原生 | `onPageFinished` 整份推一次（`storeSync`）；之后每次 `setItem/removeItem/clear` 写穿 |
-| 原生 → 页面 | 网页活着 ⇒ 直接 `localStorage.setItem`；不在 ⇒ 记 `ys_pending`，下次加载灌回去并 **reload 一次** |
+### 9.6 dex 断言分不出「同名方法属于哪个类」
 
-⚠ 写穿改 `Storage.prototype`，不改实例：产品有 76 处调用，逐处包必然漏。
-⚠ `ys_pending` 必须是**另一个** SharedPreferences —— 镜像那边 `syncAll` 是「整份 clear 再写」，
-混在一起的话页面一加载就把待回灌的改动清掉，表现是「改的配置回到网页就没了」。
-⚠ 回灌要配防死循环闸门（`sessionStorage` 里的 flag），否则 pending 没清干净就无限重载。
+dex 的 `string_ids` 只存字符串，不带 owner。做负向检查时不要把源码层判据塞进只看产物字符串表的脚本里；
+优先用带完整类型描述符（`Ltop/yansaki/shed/...;`）或专有字段/方法名的正向断言。
 
-### 9.7 视图只建一次
+### 9.7 重构版 Material 3 Expressive 角色卡编辑器（`cardm3`，v2.0 起）
 
-`Screen.build()` 只在第一次进这一屏时调，之后只 `refresh()`。每次切页都重建的话，
-用户在「接口」页填了一半、切去「设置」看一眼再回来，**填的东西就没了**，而且不报错。
-
-### 9.8 没设备 ⇒ 只能说「静态验过」
-
-本机没有 adb / 模拟器 / 系统镜像。`verify.sh` 能证明：清单里声明了 Activity、
-dex 里真有 `nativeui` 的类和桥接方法名、注入脚本与仓库源逐字节一致、
-**注入锚点还在产品里**（`#mobile-nav` / `.mobile-nav-box` / `closeMobileNav`）。
-它证明不了「能装、能跑、长得对」。
-
-⇒ 交付时**必须这么说**，别让一串绿勾暗示「真机验过了」。
-⇒ 另配 `android/preview/nativeui.html`（同一套令牌画的三屏），给人看设计，
-  并在文件头写明「不是运行截图」。
-
-### 9.9 原生聊天：共用会话 + 三条 SSE + 「空回复 = 失败」
-
-- **会话与网页共用 `aiChatSessions`**（结构照 `js/333b`：
-  `{v,active,personas,list:[{id,title,at,pid,msgs,timed}]}`）⇒ 两边能接着聊。
-  ⚠ 写回时 `personas` / `timed` / `pid` 必须原样带着走，抹掉 = 删了酒馆模式的人设快照，
-  而且不报错。
-- **原生直连，不走 `AiProxy`**：网页被 CORS 挡才需要垫片；`HttpURLConnection` 没有 CORS。
-- **协议 id 从页面推过来**（`__ys_providers` 第 4 项 = `proto`），Java 里不抄服务商表。
-- 三条 SSE 帧格式完全不同（openai `delta.content` / anthropic `content_block_delta.delta.text` /
-  gemini `candidates[0].content.parts[].text`）。⚠ anthropic 的 system 要放**顶层** `system`；
-  ⚠ `Accept-Encoding: identity`，否则 gzip 把整条 SSE 缓冲成一整块、流式静默消失。
-
-⚠⚠ **两个静默失败**（都在这一轮撞过 / 堵过）：
-
-1. **`sessStore()` 每次 parse 出一个新对象** ⇒「改 `current()` 拿到的 A、`persist(sessStore())`
-   写回 B」= 改动静默丢失（界面上刚发的消息还在，切页就没了）。
-   ⇒ 一份 `st` 贯穿到底（`activeIn(st)` / `ensureIn(st)`），`current()` 只给只读渲染用。
-   同族：六之三十三（「猜」和「决议」是两步）。
-2. **协议猜错时「零输出」不抛异常**：SSE 帧**仍是合法 JSON**，只是提取路径不匹配 ⇒
-   循环跑完、结果空串 ⇒ 空气泡看着像卡住。
-   ⇒ 「非错误但内容为空」必须改判成错误并说出来；⚠ 报错内容**不要进会话**
-     （存进去就成了上下文里一句莫名其妙的用户消息）。
-
-⚠ 反向教训：`verify.sh` 里断言「dex 里有 `streamGenerateContent`」红了，而产品是对的 ——
-代码里那串是更长字面量的一部分。**「断言比产品严」也是假红**，别顺手放宽成子串，
-改成按**完整字面量**逐字比。
-
-### 9.10 二级页（`openDetail`）：加新状态时回头查旧捷径
-
-- 二级页 = 从某一屏里点进去的（「设置 → 接口配置」）。进去**藏底部导航**、顶栏出返回箭头。
-  ⚠ 留着导航条会让人以为那是并列的一项，而且选中态没有哪一项是对的。
-- ⚠ **必须覆盖 `onBackPressed()`**：不覆盖的话在二级页里按返回会直接关掉整个新界面，
-  表现是「填了一半，一按返回人没了」。
-- ⚠ 不用 `startActivity`：二级页要复用同一套 scaffold 与动效，另起 Activity 会闪一下、返回丢状态。
-- ⚠ 每次进二级页重新 `build()`：上次没保存的输入不该带到下一次。
-
-⚠⚠ **加新状态后，回头查「旧捷径的前提还在不在」**：`select()` 里原本有
-`if (idx == current) return` —— 从二级页回来时点的往往还是原来那一项，于是直接 return，
-**内容区还停在二级页上**。⇒ 加 `leavingDetail` 判断，离开二级页时强制重渲染。
-同族：六之四十四（`hidden` 被同权重的 `display:flex` 盖掉）、六之七十五（「标了标记」≠「真的兑现」）。
-
-### 9.11 编写器：草稿是同一份，但只有 8 页原生
-
-草稿键 `stCardDraft`，结构照 `js/255` 的 `stSaveDraftInner`：
-`{v, tab, tabsCollapsed, homeClosed, srcName, mvuOwn, sbOwn, sbFree, card, raw?, rawTh?}`
-
-- ⚠⚠ **只改 `card` 里的字段，其余键原样带回去**。抹掉 `raw` = 把「导入时留的原始 JSON」
-  删了，导出再也不无损。
-- ⚠ **不写 `tab`**：那是网页界面的落点；原生自己的 tab 只记在内存里。
-- ⚠ **空卡不立刻落盘**：打开看一眼就走，不该把「还没有草稿」变成「有一张空草稿」。
-- ⚠ 保存**防抖 500ms + `onLeave` 立刻 flush**：每敲一个字就序列化 + 过桥会卡；
-  但离开时不 flush，最后几个字就丢了。
-- ⚠ 导出起点是 `raw`，再覆盖本编辑器管的字段 —— `extensions` 里不认识的键、
-  `character_book` 才能原样带回去。白手起家拼「干净」对象会让导入→导出丢东西。
-
-⚠⚠ **没搬的页要照样列出来**（文字调暗），点进去给「在旧界面打开」。
-藏起来会让人以为功能没了 —— 列出来 + 说清楚为什么，才是诚实的降级。
-
-⚠ 断言选**字段名**而不是类名：`postHistoryInstructions` / `groupOnlyGreetings` 这类
-只可能来自「按 ST 规格写的映射」，拼错一个字母导出的卡就少一个字段，**界面上完全看不出来**。
-
-### 9.12 dex 断言分不出「同名方法属于哪个类」
-
-想断言「旧实现已经被换掉」时，别写成 `chk(b'buildChips' not in strs, ...)`：
-
-- **dex 的 string_ids 只存字符串，不带 owner** ⇒ `ClockScreen.buildChips()` 和
-  `ApiScreen.buildChips()` 在表里是**同一个串**。
-- 实测（2026-11-08）：这条负向断言红了，而产品是对的（时区芯片那一处合法存在）。
-- ⇒ 要么改成**正向**断言新符号（`showProviderMenu` / `pickProvider` / `PopupMenu` 类型描述符），
-  要么去源码层 grep。**别把源码层的判据塞进只看产物的脚本里**。
-- 同族：六之三十三（「猜」和「决议」是两步）、六之四十三（「形状对」≠「那个方法存在」）。
-
-### 9.13 世界书：45 个字段，只改得动 11 个也不能「重建」条目
-
-- 条目模型照 `normalizeLoreEntry()`（js/218），一条 **45 个字段**。原生只做「改得到的那些」，
-  其余**原样留在条目对象里** ⇒ 每个字段都必须是「读出来 → 改 → put 回去」，
-  **不能**新建一个只含本页字段的对象再替换整个条目 —— 那样 `sticky / cooldown /
-  scanDepth / characterFilter / triggers` 会被静默清空，而导出时看不出来。
-- 空条目照 `normalizeLoreEntry({},0)` 的输出**写全**：少写的网页会补默认值，
-  但默认值可能跟想的不一样（`selective` 默认 true）。
-- 位置只给 0/1/4 三档（`WI_POS`）：其余几档没有对应说明文字，选了不知道为什么没效果；
-  **值仍然原样保留**。
-- 导出：按 `bookEntries` 重新拼 `character_book`，书级字段（`scan_depth` / `token_budget` /
-  `recursive_scanning`）和 `extensions` 从 raw 那份带过来。⚠ 条目字段要**同时写
-  camelCase 和 snake_case 两份**（照 `stEntryToBookJson`），某些前端只认其中一种。
-
-⚠ 两级（列表 ⇄ 条目编辑）在**页内部**切，别借用外壳的 `openDetail`：
-卡片页本身已经是底部导航的一项，再套一层二级页会让「返回」变成三层。
-
-### 9.14 人设生成器：提示词不抄进 Java，模板「清空 = 回落」
-
-- ⚠⚠ **模板正文（近 260 行）+ 系统提示词由页面推过来**（`__ys_persona_tpls` /
-  `__ys_persona_sys`，见 `shim/store-shim.js`）。抄进 Java 就是第二份真相源。
-- 模板库：`stPersonaTplDefOv`（内置的改动 `{id:body}`）/ `stPersonaTpls`（自定义，**数组**）/
-  `stPersonaTplId`（选中）。
-- ⚠⚠ **内置那份清空 = 删掉覆盖键 ⇒ 回落出厂正文**（不是「用空模板」）。写成空串会让面板上
-  三种说法互相矛盾（标签说没改过 / 框是空的 / 点生成报模板是空的）。自定义那份清空就是空。
-- 生成是**非流式**、`maxTokens = max(2048, cfg.maxTokens)`；结果只做一种清洗（去 ``` 围栏）。
-
-⚠ **「用哪份 API 配置」只能有一处解析**（`AiCfg.resolve`）。对话页和人设生成器各写一份的话，
-改了 `followGlobal` 判断忘了另一边，表现是「对话能通、人设生成报没密钥」——看不出是配置问题。
+- **入口位置**：通过 `android/shim/cardm3-bridge.js` 用 `MutationObserver` 盯住 `#st-tabs`，每次 `renderStTabs()` 重绘后自动把 `#st-tab-m3e-entry` 挂到列表末尾（紧跟 `#st-tab-export`）；不改 `saki.html`，不影响网页版与 16 选项卡测试。
+- **双 SharedPreferences 同步**：`ys_cardm3_mirror`（网页全量镜像）与 `ys_cardm3_pending`（原生待回灌队列）必须分库存放，防止页面加载 `syncAll` 误删原生改动；头像额外存 `filesDir` 突破 900KB 限制。
+- **无损契约**：编辑 `stCardDraft` 必须保留顶层未知键（`tab` / `raw` / `rawTh` / `mvuOwn` / `sbOwn`）；世界书（45 字段）与正则（13 字段）必须原地改 `JSONObject`，严禁新建精简对象替换；导出 `character_book` 同时写 camelCase 与 snake_case。
+- **单一真相源**：内置人设模板（`__ys_persona_tpls`）、系统提示词（`__ys_persona_sys`）、服务商表（`__ys_providers`）以及世界书/开场白 AI 预设（`__ys_ai_presets`）均由页面经桥推送，绝不在 Java 里抄第二份；内置模板清空 = 删除 `stPersonaTplDefOv` 覆盖键回落出厂正文。

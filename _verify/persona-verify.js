@@ -428,7 +428,7 @@ window.fetch = async function (url, init) {
     //   （六之六十三：下标 / 首个匹配都是假设，先加结构锚点）
     check('空态说了「还没有生成结果」',
       await ev(`(function(){ const e = document.getElementById('st-persona-empty');
-        return e ? e.textContent : ''; })()`), v => /还没有生成结果/.test(v), '含「还没有生成结果」');
+        return e ? e.textContent : ''; })()`), v => /尚未生成结果/.test(v), '含「尚未生成结果」');
     await shot('persona-01-pane.png');
 
     // ============ C2. 「模板」折叠 + 配置行的位置（第十二轮）============
@@ -788,7 +788,7 @@ window.fetch = async function (url, init) {
     await typeIn('st-persona-tpl-name', '极简版');
     await ev(`document.getElementById('st-persona-tpl-save').click()`);
     await sleep(200);
-    check('重名 ⇒ 说了「已经有一份叫…」', await msgText(), v => /已经有一份叫/.test(v), '含「已经有一份叫」');
+    check('重名 ⇒ 说了「已经有一份叫…」', await msgText(), v => /已存在名为/.test(v), '含「已存在名为」');
     check('重名 ⇒ 是 warn 不是 ok', await msgKind(), 'warn');
     check('重名 ⇒ 库里还是五份（没造出同名的那份）', await ev(`stPersonaTplList().length`), 5);
     check('重名 ⇒ 当前选中的没变', await ev(`stPersonaTplName()`), '极简版');
@@ -810,12 +810,12 @@ window.fetch = async function (url, init) {
       await ev(`!!document.getElementById('st-persona-tpl-rename')`), false);
     await ev(`stPersonaTplDrop()`);
     await sleep(120);
-    check('直接调删除函数：说了删不掉', await msgText(), v => /删不掉/.test(v), '含「删不掉」');
+    check('直接调删除函数：说了删不掉', await msgText(), v => /不可删除/.test(v), '含「不可删除」');
     check('直接调删除函数：库里还是五份', await ev(`stPersonaTplList().length`), 5);
     await ev(`stPersonaTplNameSet('想改个名')`);
     await ev(`stPersonaTplRename()`);
     await sleep(120);
-    check('直接调改名函数：说了名字固定', await msgText(), v => /名字固定/.test(v), '含「名字固定」');
+    check('直接调改名函数：说了名字固定', await msgText(), v => /名称固定/.test(v), '含「名称固定」');
     check('直接调改名函数：名字没变', await ev(`stPersonaTplName()`), '默认模板');
 
     // —— 删除：先答「不要」再答「要」（反向对照）——
@@ -836,7 +836,7 @@ window.fetch = async function (url, init) {
     check('答「要」⇒ 库里只剩四份内置', await ev(`stPersonaTplList().length`), 4);
     check('答「要」⇒ 回到内置', await ev(`stPersonaTplName()`), '默认模板');
     check('答「要」⇒ 正文换回内置那份', await ev(`stPersonaTpl()`), TPL_A);
-    check('当面说了删掉了哪份', await msgText(), v => /已删掉模板/.test(v), '含「已删掉模板」');
+    check('当面说了删掉了哪份', await msgText(), v => /已删除模板/.test(v), '含「已删除模板」');
     check('（收尾）库里的 JSON 现在是空数组（没有残留条目）',
       await libRaw(), v => Array.isArray(v) && v.length === 0, []);
 
@@ -978,7 +978,7 @@ window.fetch = async function (url, init) {
     await ev(`document.getElementById('st-persona-tpl-save').click()`);
     await sleep(200);
     check('用内置的名字另存 ⇒ 被拒，而且说明白了为什么',
-      await msgText(), v => /别用内置模板的名字/.test(v), '含「别用内置模板的名字」');
+      await msgText(), v => /勿与内置模板重名/.test(v), '含「勿与内置模板重名」');
     check('用内置的名字另存 ⇒ 是 warn 不是 ok', await msgKind(), 'warn');
     check('用内置的名字另存 ⇒ 库里还是四份', await ev(`stPersonaTplList().length`), 4);
     check('切到不存在的 id ⇒ 回落第一份内置', await ev(`stPersonaTplIdSet('builtin:9')`), 'builtin');
@@ -1054,7 +1054,7 @@ window.fetch = async function (url, init) {
     await clearCalls();
     await gen();
     check('没配就不发请求', await callN(), 0);
-    check('而且当面说了为什么', await msgText(), v => /还没配|还没填|还没选/.test(v), '含「还没配/填/选」');
+    check('而且当面说了为什么', await msgText(), v => /未配置|未填写|未选择|尚未/.test(v), '含「未配置/未填写/未选择」');
     check('提示是 warn 而不是 ok', await msgKind(), 'warn');
     check('忙态没有卡住', await busy(), false);
     check('状态行也标了 warn',
@@ -1074,7 +1074,7 @@ window.fetch = async function (url, init) {
     await typeIn('st-persona-req', '   ');
     await gen();
     check('需求空着 ⇒ 不发请求', await callN(), 0);
-    check('而且提示先去写一句', await msgText(), v => /先写一句/.test(v), '含「先写一句」');
+    check('而且提示先去写一句', await msgText(), v => /请先输入角色设定要求/.test(v), '含「请先输入角色设定要求」');
     await typeIn('st-persona-req', REQ);
 
     // ============ H. 生成成功 ============
@@ -1105,7 +1105,7 @@ window.fetch = async function (url, init) {
     // ② 漏一项 → warn，并且说出漏了几项（对照组：证明①那条不是恒真）
     await script({ reply: '姓名: 夜乃\n年龄: 19' });
     await gen();
-    check('漏了 1 项 ⇒ 提示说「1 项没出现」', await msgText(), v => /1 项没出现/.test(v), '含「1 项没出现」');
+    check('漏了 1 项 ⇒ 提示说「1 项没出现」', await msgText(), v => /1 项未匹配/.test(v), '含「1 项未匹配」');
     check('漏项时提示是 warn', await msgKind(), 'warn');
     check('但结果照样进了状态（不是整份丢掉）', await out(), '姓名: 夜乃\n年龄: 19');
 
@@ -1128,7 +1128,7 @@ window.fetch = async function (url, init) {
     // ④ 空回复 → 报错，而且**不许把上一次的结果清掉**
     await script({ reply: '' });
     await gen();
-    check('空回复 ⇒ 报「模型返回了空内容」', await msgText(), v => /空内容/.test(v), '含「空内容」');
+    check('空回复 ⇒ 报「模型返回了空内容」', await msgText(), v => /返回内容为空/.test(v), '含「返回内容为空」');
     check('空回复时上一次的结果**没被清掉**（对照）', await out(), OK_REPLY);
     check('空回复时提示是 bad', await msgKind(), 'bad');
     check('空回复之后忙态归位', await busy(), false);
@@ -1194,7 +1194,7 @@ window.fetch = async function (url, init) {
     await dlgClear();
     await ev(`document.getElementById('st-persona-write').click()`);
     await sleep(150);
-    check('没有结果时点写入 ⇒ 提示「还没有生成结果」', await msgText(), v => /还没有生成结果/.test(v), '含「还没有生成结果」');
+    check('没有结果时点写入 ⇒ 提示「还没有生成结果」', await msgText(), v => /尚未生成结果/.test(v), '含「尚未生成结果」');
     check('没有结果时点写入 ⇒ 卡没动', await desc(), '不该被动');
     check('没有结果时点写入 ⇒ 不弹 confirm', (await dlg()).length, 0);
     await ev(`stPersonaApply('append')`);
@@ -1322,7 +1322,7 @@ window.fetch = async function (url, init) {
     check('没有结果时点「追加到世界书」⇒ 条目数不变',
       await ev(`stEditor.card.bookEntries.length`), b1);
     check('没有结果时点「追加到世界书」⇒ 提示「还没有生成结果」',
-      await msgText(), v => /还没有生成结果/.test(v), '含「还没有生成结果」');
+      await msgText(), v => /尚未生成结果/.test(v), '含「尚未生成结果」');
 
     // 生成结果里没有「姓名:」⇒ **回落卡名**，而且提示要说清用的是卡名（不静默）
     await ev(`stSet('card.name', '夜乃')`);
@@ -1563,7 +1563,7 @@ window.fetch = async function (url, init) {
     check('记账里那条已经不在 ⇒ 照样写了一条新的',
       await ev(`stEditor.card.bookEntries.length`), n5);
     check('记账里那条已经不在 ⇒ 提示说清了这件事',
-      await msgText(), v => /已经不在了/.test(v), '含「已经不在了」');
+      await msgText(), v => /已不存在/.test(v), '含「已不存在」');
 
     // —— ⑧ 四个按钮的反馈都带名字 ——
     // ⚠ 需求是「四个按钮按下后都要有反馈」。名字统一取「姓名:」后面的字符，
@@ -1667,7 +1667,7 @@ window.fetch = async function (url, init) {
     await gen();
     check('模型回寒暄也不崩，原样收下（不做「智能」清洗）', await out(), '好的，这是人设。');
     check('提示照样是 warn（模板一项都没对上）', await msgKind(), 'warn');
-    check('而且说出了几项没出现', await msgText(), v => /没出现/.test(v), '含「没出现」');
+    check('而且说出了几项没出现', await msgText(), v => /未匹配/.test(v), '含「未匹配」');
 
     // ============ L. 参考素材（世界书）============
     // 需求：「能够选择当前世界书某一条目(某些条目)来进行角色生成，或者额外导入世界书来生成角色」

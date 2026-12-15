@@ -344,7 +344,7 @@
             stEditor.personaTpl = stPersonaTplBody(real);
             stEditor.personaTplName = '';
             stRerender();
-            stExportMsg('✅ 已切到模板「' + stPersonaTplName(real) + '」（' +
+            stExportMsg('✅ 已切换至模板「' + stPersonaTplName(real) + '」（' +
                 stPersonaLabels(stPersonaTpl()).length + ' 项）。', 'ok', 'persona');
         }
 
@@ -352,14 +352,14 @@
         function stPersonaTplSaveAs() {
             const body = String(stPersonaTpl() || '');
             if (!body.trim()) {
-                stExportMsg('⚠ 模板是空的 —— 写点东西再存。', 'warn', 'persona');
+                stExportMsg('⚠ 模板内容为空，请填写内容后再保存。', 'warn', 'persona');
                 return;
             }
             const name = stPersonaTplNameDraft();
             // ⚠ 内置的**四份**名字都不能占用（第三十七轮起内置不止一份）——
             //   不然下拉里会出现两个「精简人设」，一个是内置的、一个是自己的
             if (!name || stPersonaTplBuiltinNameTaken(name)) {
-                stExportMsg('⚠ 先给这份模板起个名字（「模板名字」那一格），别用内置模板的名字。',
+                stExportMsg('⚠ 请先在「模板名称」栏填写名称，且勿与内置模板重名。',
                     'warn', 'persona');
                 const el = document.getElementById('st-persona-tpl-name');
                 if (el) { try { el.focus(); el.select(); } catch (e) {} }
@@ -367,13 +367,12 @@
             }
             const lib = stPersonaTplLib();
             if (lib.length >= ST_PERSONA_TPL_LIB_MAX) {
-                stExportMsg('⚠ 模板最多存 ' + ST_PERSONA_TPL_LIB_MAX +
-                    ' 份（现在满了）—— 先删掉一份再存。', 'warn', 'persona');
+                stExportMsg('⚠ 模板库已达上限 ' + ST_PERSONA_TPL_LIB_MAX +
+                    ' 份，请先删除部分模板后再保存。', 'warn', 'persona');
                 return;
             }
             if (lib.some(t => t.name === name)) {
-                stExportMsg('⚠ 已经有一份叫「' + name + '」的模板了 —— 换个名字，' +
-                    '或者先删掉那份。', 'warn', 'persona');
+                stExportMsg('⚠ 已存在名为「' + name + '」的模板，请更换名称或先删除原有模板。', 'warn', 'persona');
                 return;
             }
             const id = stPersonaTplNewId(lib);
@@ -390,13 +389,13 @@
         function stPersonaTplRename() {
             const id = stPersonaTplId();
             if (stPersonaTplBuiltin(id)) {
-                stExportMsg('⚠ 内置模板的名字固定是「' + stPersonaTplName(id) +
-                    '」—— 想改名，先「另存为新模板」。', 'warn', 'persona');
+                stExportMsg('⚠ 内置模板名称固定为「' + stPersonaTplName(id) +
+                    '」，如需自定义名称请点击「另存为新模板」。', 'warn', 'persona');
                 return;
             }
             const name = stPersonaTplNameDraft();
             if (!name || stPersonaTplBuiltinNameTaken(name)) {
-                stExportMsg('⚠ 名字不能是空的，也不能用内置模板的名字。', 'warn', 'persona');
+                stExportMsg('⚠ 模板名称不能为空，且不可与内置模板重名。', 'warn', 'persona');
                 const el = document.getElementById('st-persona-tpl-name');
                 if (el) { try { el.focus(); el.select(); } catch (e) {} }
                 return;
@@ -410,7 +409,7 @@
             const entry = lib.filter(x => x.id === id)[0];
             if (!entry) return;
             if (lib.some(x => x.id !== id && x.name === name)) {
-                stExportMsg('⚠ 已经有一份叫「' + name + '」的模板了 —— 换个名字。', 'warn', 'persona');
+                stExportMsg('⚠ 已存在名为「' + name + '」的模板，请更换名称。', 'warn', 'persona');
                 return;
             }
             entry.name = name;
@@ -424,21 +423,21 @@
         function stPersonaTplDrop() {
             const id = stPersonaTplId();
             if (stPersonaTplBuiltin(id)) {
-                stExportMsg('⚠ 内置模板删不掉 —— 想清掉改动点「恢复默认模板」。', 'warn', 'persona');
+                stExportMsg('⚠ 内置模板不可删除；如需清除修改，请点击「恢复默认模板」。', 'warn', 'persona');
                 return;
             }
             const t = stPersonaTplFind(id);
             if (!t) return;
             // 删模板是**不可逆**的（内容跟着没了），跟「覆盖角色描述」同一档，必须问一句
-            if (!window.confirm('删掉模板「' + t.name + '」？\n\n' +
-                '这份内容会一起没，删了找不回来。')) return;
+            if (!window.confirm('确认删除模板「' + t.name + '」？\n\n' +
+                '该模板内容将一并清除且无法恢复。')) return;
             const lib = stPersonaTplLib().filter(x => x.id !== id);
             stPersonaTplLibSave(lib);
             stPersonaTplIdSet(ST_PERSONA_TPL_BUILTIN);
             stEditor.personaTpl = stPersonaTplBody(ST_PERSONA_TPL_BUILTIN);
             stEditor.personaTplName = '';
             stRerender();
-            stExportMsg('✅ 已删掉模板「' + t.name + '」，回到「' +
+            stExportMsg('✅ 已删除模板「' + t.name + '」，并切换回「' +
                 ST_PERSONA_TPL_BUILTIN_NAME + '」。', 'ok', 'persona');
         }
 

@@ -76,8 +76,8 @@
                 stAi.models = ids.slice(0, 500);
                 if (!stAi.model && ids.length) stAi.model = ids[0];
                 stAiSave();
-                stAiSetStatus('✅ 拿到 ' + ids.length + ' 个模型' +
-                    (cfg.mode === 'own' ? '，模型输入框旁边可以挑' : '。跟随模式下请点主页的【🔌 API 全局配置】按钮选模型。'), 'st-ok');
+                stAiSetStatus('✅ 已获取 ' + ids.length + ' 个模型' +
+                    (cfg.mode === 'own' ? '，可在模型输入框下拉选择' : '。跟随模式下请点击主页【🔌 API 全局配置】按钮选择模型。'), 'st-ok');
                 stAiRepaint();
             } catch (e) {
                 stAiSetStatus('❌ 获取模型失败：' + stAiErrText(e), 'st-bad');
@@ -131,15 +131,15 @@
                     { cfg: cfg, temperature: cfg.temperature, maxTokens: Math.max(1024, cfg.maxTokens) });
                 stAiUi.exRaw = text;
                 const j = stAiJsonOf(text);
-                if (!j.ok) throw new Error('模型没返回合法 JSON（' + j.error + '）。可以点「复制原始回复」看看它到底说了什么。');
+                if (!j.ok) throw new Error('模型未返回有效 JSON（' + j.error + '），可点击「复制原始回复」查看详细响应。');
                 const arr = stAiPickArray(j.value, ['entries', 'items', 'list', 'data']);
-                if (!arr || !arr.length) throw new Error('回复里的 JSON 没有条目数组（没有 entries）。');
+                if (!arr || !arr.length) throw new Error('模型返回的 JSON 缺少有效的条目数组（entries）。');
                 const list = arr.map(stAiEntryFromAi).filter(Boolean);
-                if (!list.length) throw new Error('解析出来的条目全是空的（没正文也没关键词）。');
+                if (!list.length) throw new Error('解析得到的条目均为空（既无正文也无关键词）。');
                 stAiUi.exPreview = list;
                 // 用量挂在状态行上。条数对不上时跟那句话拼成一句，别两行
                 stAiUi.exMsg = stAiUsageWith(list.length !== plan.count
-                    ? '要了 ' + plan.count + ' 条，模型给了 ' + list.length + ' 条。'
+                    ? '请求生成 ' + plan.count + ' 条，模型实际返回 ' + list.length + ' 条。'
                     : '');
             } catch (e) {
                 stAiUi.exErr = stAiErrText(e);

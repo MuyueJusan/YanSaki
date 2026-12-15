@@ -10,7 +10,7 @@
         function stSbFrameHtml() {
             stSbRuntimeCache = '';      // 节点是新造的，缓存跟着作废
             return '<div class="st-mvu-col-head" style="margin-top:10px">真机预览' +
-                    ' <span class="st-hint-inline">跟写进卡里的是同一套包装；宏换成示例值</span>' +
+                    ' <span class="st-hint-inline">采用与写入角色卡一致的文档包装，宏变量以示例值渲染</span>' +
                 '</div>' +
                 '<div class="st-sb-frame-wrap">' +
                     '<iframe class="st-sb-frame" id="st-sb-frame" title="状态栏真机预览"' +
@@ -63,14 +63,14 @@
             // 「字面量 id 有没有重复」那项静态检查会当成真重复报出来（它只看源码文本）
             let msg;
             if (!rt.live.length) {
-                msg = '🚫 <b>玩家那边看不到这个状态栏。</b>运行时要同时满足' +
-                    '「' + escapeHtml(ST_SB_RUNTIME_RULE.fence) + '」和「' +
-                    escapeHtml(ST_SB_RUNTIME_RULE.body) + '」，现在这段不满足。';
+                msg = '🚫 <b>前端运行时无法显示此状态栏。</b>运行时需同时满足' +
+                    '「' + escapeHtml(ST_SB_RUNTIME_RULE.fence) + '」与「' +
+                    escapeHtml(ST_SB_RUNTIME_RULE.body) + '」条件，当前内容尚未满足。';
             } else if (rt.live.length > 1) {
-                msg = '✅ 运行时会把它渲染成界面。但这段里还有 ' + (rt.live.length - 1) +
-                    ' 个代码块也满足那两个条件 —— 玩家那边可能一起冒出来，建议只留一个。';
+                msg = '✅ 运行时将正常渲染该界面。但当前内容中另有 ' + (rt.live.length - 1) +
+                    ' 个代码块同样满足渲染条件，前端可能会同时显示，建议仅保留一个。';
             } else {
-                msg = '✅ 运行时会把它渲染成界面（围栏 + <code>&lt;body&gt;</code> 都齐了）。';
+                msg = '✅ 运行时将正常渲染该界面（已满足围栏与 <code>&lt;body&gt;</code> 条件）。';
             }
             return '<div class="st-note st-sb-report" id="st-sb-runtime">' + msg + '</div>';
         }

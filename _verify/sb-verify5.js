@@ -430,7 +430,7 @@ const HEAD_STYLE_RAW =
         rtOk: rep && rep.runtimeOk, why: rep && rep.runtimeWhy,
         live: stSbRuntimeInfo(html).live.length,
         // 报告栏上必须有那句「玩家那边看不到」
-        warned: stSbParseReportHtml().indexOf('运行时的渲染条件') >= 0,
+        warned: stSbParseReportHtml().indexOf('不满足运行时渲染条件') >= 0,
         warnText: stSbParseReportHtml().slice(0, 400)
       };
     })()`);
@@ -555,7 +555,7 @@ const HEAD_STYLE_RAW =
       return note ? note.textContent : '';
     })()`);
     check('  → 体检栏仍然说「会渲染」（只是提醒别留两个）',
-      e5, v => String(v).indexOf('还有 1 个代码块') >= 0, '含「还有 1 个代码块」');
+      e5, v => String(v).indexOf('另有 1 个代码块') >= 0, '含「另有 1 个代码块」');
 
     // 反过来：围栏外的原文把围栏搞没了 → 必须明确说「玩家那边看不到」
     const e6 = await ev(`(() => {
@@ -569,7 +569,7 @@ const HEAD_STYLE_RAW =
     })()`);
     check('围栏外的原文吃掉了围栏 → 产物里一个合格块都没有', e6, 0);
     check('  → 体检栏明确说「玩家那边看不到」',
-      e7, v => String(v).indexOf('看不到这个状态栏') >= 0, '含「看不到这个状态栏」');
+      e7, v => String(v).indexOf('无法显示此状态栏') >= 0, '含「无法显示此状态栏」');
     await shot('sb5-runtime-blocked.png', '.st-sb-report');
 
     await ev(`(() => {

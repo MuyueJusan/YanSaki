@@ -3,15 +3,14 @@
         function stPaneRegex() {
             const c = stEditor.card;
             return stPaneHead('🔧 正则',
-                '对应卡里 <code>data.extensions.regex_scripts</code> —— SillyTavern 的' +
-                '「正则」扩展脚本。本应用只负责<b>写进卡里 / 从卡里读出来</b>，' +
-                '酒馆模式不会执行它们（要用得在 SillyTavern 里跑）。') +
+                '对应角色卡中的 <code>data.extensions.regex_scripts</code>（SillyTavern「正则」扩展脚本）。' +
+                '本应用仅负责<b>读写与导出</b>，酒馆模式暂不执行正则脚本（需在 SillyTavern 中运行）。') +
                 (c.spec === 'v1'
-                    ? '<div class="st-note st-warn">当前是 V1，正则不会被写进卡里。</div>'
+                    ? '<div class="st-note st-warn">当前为 V1 规格，正则脚本将不会写入角色卡。</div>'
                     : '') +
                 (c.regex.length
                     ? c.regex.map((r, i) => stRegexHtml(r, i)).join('')
-                    : '<div class="st-empty">还没有正则脚本。</div>') +
+                    : '<div class="st-empty">暂无正则脚本。</div>') +
                 '<div class="st-actions">' +
                     '<button class="st-big" type="button" onclick="stAddRegex()">✚ 添加正则脚本</button>' +
                 '</div>';
@@ -24,9 +23,9 @@
                 '<summary>' +
                     '<span class="st-chip' + (r.disabled ? '' : ' st-on') + '">' +
                         (r.disabled ? '停用' : '启用') + '</span>' +
-                    '<span class="st-chip">' + escapeHtml(places || '没选范围') + '</span>' +
+                    '<span class="st-chip">' + escapeHtml(places || '未选范围') + '</span>' +
                     '<span class="st-entry-sum">' +
-                        (r.scriptName ? escapeHtml(r.scriptName) : '<i>（没写名字）</i>') +
+                        (r.scriptName ? escapeHtml(r.scriptName) : '<i>（未命名）</i>') +
                         (r.findRegex ? ' · ' + escapeHtml(r.findRegex.slice(0, 40)) : '') +
                     '</span>' +
                 '</summary>' +

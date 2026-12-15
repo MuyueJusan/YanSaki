@@ -579,7 +579,7 @@ const MOCK_SRC = `
     check('坏 JSON：有错误信息', String(j.error).length > 0, true);
     j = await jt('');
     check('空回复：ok = false', j.ok, false);
-    check('空回复：错误信息是「回复是空的」', j.error, '回复是空的');
+    check('空回复：错误信息是「回复是空的」', j.error, '模型返回为空');
     j = await jt('{"a":"含\\"引号\\"和\\n换行"}');
     check('字符串里的转义和换行不破坏解析', j.ok && j.value.a.indexOf('换行') > 0, true);
 
@@ -687,12 +687,12 @@ const MOCK_SRC = `
     await setScript({ reply: '{"entries":[{},{}]}', stream: false });
     await ev(`stAiExpandRun()`, true);
     check('全是空条目时给出可读的错误',
-      /解析出来的条目全是空的/.test(await ev(`stAiUi.exErr`)), true);
+      /解析得到的条目均为空/.test(await ev(`stAiUi.exErr`)), true);
 
     await setScript({ reply: '我不太明白你的意思。', stream: false });
     await ev(`stAiExpandRun()`, true);
     check('回复不是 JSON 时给出可读的错误',
-      /没返回合法 JSON/.test(await ev(`stAiUi.exErr`)), true);
+      /未返回有效 JSON/.test(await ev(`stAiUi.exErr`)), true);
     check('坏回复也留着原文供复制', (await ev(`stAiUi.exRaw`)).length > 0, true);
 
     await ev(`stAiExpandClear()`);
@@ -789,7 +789,7 @@ const MOCK_SRC = `
 
     await setScript({ reply: '{"greetings":["   ",""]}', stream: true });
     await ev(`stAiGreetRun()`, true);
-    check('空字符串会被过滤掉并报错', /都是空的/.test(await ev(`stAiUi.grErr`)), true);
+    check('空字符串会被过滤掉并报错', /均为空/.test(await ev(`stAiUi.grErr`)), true);
     await ev(`stAiGreetClear()`);
 
     // ================= H. 隐私 =================
@@ -919,7 +919,7 @@ const MOCK_SRC = `
     await ev(`stSwitchTab('book')`);
     await ev(`stAiUi.exErr = ''; stAiExpandRun()`, true);
     check('没有 entries 数组时报可读的错',
-      /没有条目数组/.test(await ev(`stAiUi.exErr`)), true);
+      /缺少有效的条目数组/.test(await ev(`stAiUi.exErr`)), true);
 
     // 配置不全时不该发请求
     await ev(`(function(){ stAi.mode = 'own'; stAi.apiKey = ''; stAi.provider = 'openai';
@@ -1172,7 +1172,7 @@ const MOCK_SRC = `
       return true; })()`);
     await sleep(600);
     check('生成期间条目被删 → 给出可读的错',
-      /已经不在世界书里/.test(await ev(`stAiUi.enErr`)), true);
+      /已不存在于世界书中/.test(await ev(`stAiUi.enErr`)), true);
     check('这个错认领到了被删的那一条（不会串到别的条目上）',
       await ev(`stAiUi.enErrId.length > 0`), true);
     await ev(`(stAiUi.enOpenId = stEditor.card.bookEntries[0].id, stRerender(), true)`);
@@ -1183,7 +1183,7 @@ const MOCK_SRC = `
     await setScript({ reply: '我不想改，就这样挺好。', stream: false });
     await ev(`stAiEntryRun(0)`, true);
     check('非 JSON 回复给出可读错误',
-      /没返回合法 JSON/.test(await ev(`stAiUi.enErr`)), true);
+      /未返回有效 JSON/.test(await ev(`stAiUi.enErr`)), true);
     check('坏回复留着原文供复制', (await ev(`stAiUi.enRaw`)).length > 0, true);
     check('有「复制原始回复」按钮',
       await ev(`/复制原始回复/.test(document.querySelector('#st-entry-0 .st-ai-box').textContent)`), true);
@@ -1203,7 +1203,7 @@ const MOCK_SRC = `
     await setScript({ reply: '{"content":"   ","keys":[]}', stream: false });
     await ev(`stAiEntryRun(0)`, true);
     check('空条目给出可读错误',
-      /解析出来的条目是空的/.test(await ev(`stAiUi.enErr`)), true);
+      /解析得到的条目为空/.test(await ev(`stAiUi.enErr`)), true);
 
     await ev(`stAiEntryClear()`);
     check('丢弃后预览为空', await ev(`stAiUi.enPreview`), null);

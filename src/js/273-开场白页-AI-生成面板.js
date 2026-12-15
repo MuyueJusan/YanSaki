@@ -18,7 +18,7 @@
                     '<label class="st-check" title="把停用的条目也算进来">' +
                         '<input type="checkbox"' + (ui.grIncOff ? ' checked' : '') +
                         ' onchange="stAiUiSetR(\'grIncOff\',this.checked)">' +
-                        '<span>把「已停用」的条目也算进去</span></label>' +
+                        '<span>包含「已停用」的世界书条目</span></label>' +
                 '</div>' +
                 '<details class="st-ai-box"' + (ui.grShowInject ? ' open' : '') +
                     ' ontoggle="stAiUiSet(\'grShowInject\',this.open)">' +
@@ -29,7 +29,7 @@
                         (rows.length
                             ? '<div class="st-ai-card"><div class="st-ai-card-body">' +
                                 escapeHtml(stAiInjectText(rows)) + '</div></div>'
-                            : '<div class="st-empty">这张卡还没有可注入的世界书条目。</div>') +
+                            : '<div class="st-empty">当前角色卡暂无可注入的世界书条目。</div>') +
                     '</div>' +
                 '</details>' +
                 '<div class="st-sub">氛围</div>' +
@@ -38,7 +38,7 @@
                     ? '<div class="st-grid"><div class="st-field st-wide">' +
                         '<label for="st-ai-grmood">氛围描述</label>' +
                         '<input id="st-ai-grmood" type="text" value="' + escapeHtml(ui.grMoodFree) + '"' +
-                            ' placeholder="比如：深夜便利店的白炽灯，安静得能听见冰柜的嗡嗡声"' +
+                            ' placeholder="例如：深夜便利店冷白灯光下的静谧氛围"' +
                             ' oninput="stAiUiSet(\'grMoodFree\',this.value)">' +
                       '</div></div>'
                     : '') +
@@ -59,11 +59,11 @@
                 '</div>' +
                 '<div class="st-grid"><div class="st-field st-wide">' +
                     '<label for="st-ai-grextra">额外要求 <span class="st-hint-inline">' +
-                        '比如「必须提到窗外在下雨」「不要写自我介绍」</span></label>' +
-                    '<textarea id="st-ai-grextra" rows="3" placeholder="留空就用默认要求"' +
+                        '例如「需提及窗外落雨」「避免自我介绍式开场」</span></label>' +
+                    '<textarea id="st-ai-grextra" rows="3" placeholder="留空则采用默认要求"' +
                         ' oninput="stAiUiSet(\'grExtra\',this.value)">' + escapeHtml(ui.grExtra) + '</textarea>' +
                 '</div></div>' +
-                '<div class="st-sub">写到哪里</div>' +
+                '<div class="st-sub">写入目标</div>' +
                 '<div class="st-ai-chips">' +
                     stAiChips([
                         { id: 'main', label: '📌 覆盖主开场白', text: '用第一段覆盖 first_mes' },
@@ -88,7 +88,7 @@
                 (ui.grErr ? '<div class="st-ai-status st-bad">❌ ' + escapeHtml(ui.grErr) + '</div>' : '') +
                 (ui.grMsg ? '<div class="st-ai-status st-ok">✅ ' + escapeHtml(ui.grMsg) + '</div>' : '') +
                 (prev && prev.length
-                    ? '<div class="st-sub">生成结果（' + prev.length + ' 段，还没写进卡里）</div>' +
+                    ? '<div class="st-sub">生成结果（' + prev.length + ' 段，尚未写入角色卡）</div>' +
                       stAiGreetPreviewHtml(prev)
                     : '');
 

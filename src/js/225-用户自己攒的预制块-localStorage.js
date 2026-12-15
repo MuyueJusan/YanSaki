@@ -70,15 +70,15 @@
             let s = '';
             try { s = JSON.stringify(payload); } catch (e) { return { ok: false, why: '序列化失败' }; }
             if (s.length > ST_SB_PF_TOTAL_BYTES) {
-                return { ok: false, why: '存的东西太多（' + Math.round(s.length / 1024) +
-                    ' KB），先删掉几个' };
+                return { ok: false, why: '存储空间占用过大（' + Math.round(s.length / 1024) +
+                    ' KB），请先删除部分预制块' };
             }
             try {
                 localStorage.setItem(ST_SB_PF_KEY, s);
             } catch (e) {
                 // 配额满 / 隐私模式。⚠ 必须说出去 —— 静默失败的表现是
                 // 「点了保存、看着像成功、下次打开没了」，比当场报错难查得多
-                return { ok: false, why: '浏览器不给写（localStorage 满了或处于隐私模式）' };
+                return { ok: false, why: '浏览器拒绝写入（localStorage 空间不足或处于隐私模式）' };
             }
             stSbPfCache = null;
             return { ok: true, why: '' };
@@ -240,11 +240,11 @@
         function stSbPrefabNote(name, n, api) {
             const t = api ? api.total : 0;
             const a = api ? api.auto : 0;
-            let s = '✅ 已加入预制块「' + name + '」（' + n + ' 块）';
-            if (t && a === t) s += '，变量都绑到了卡里现成的变量上';
+            let s = '✅ 已添加预制块「' + name + '」（' + n + ' 块）';
+            if (t && a === t) s += '，变量均已绑定至角色卡现有变量';
             else if (t && a) s += '，' + a + '/' + t +
-                ' 个变量绑上了现成的，其余是默认路径 —— 去 MVU 页建同名的变量就通了';
-            else if (t) s += '，卡里还没有这些变量，路径先填了默认值 —— 去 MVU 页建一个同名的就通了';
+                ' 个变量已绑定至现有变量，其余使用默认路径；前往 MVU 页创建同名变量即可生效';
+            else if (t) s += '，角色卡中尚未定义相关变量，路径已暂填默认值；前往 MVU 页创建同名变量即可生效';
             stExportMsg(s + '。', (!t || a === t) ? 'ok' : 'warn');
         }
 
@@ -310,37 +310,37 @@
             const name = String(stEditor.sbPfName || '').trim();
             const input = document.getElementById('st-sb-pf-name');
             if (!name) {
-                stExportMsg('⚠ 先给预制块起个名字，再点「存为预制块」。', 'warn');
+                stExportMsg('⚠ 请先填写预制块名称，再点击「存为预制块」。', 'warn');
                 if (input) { try { input.focus(); } catch (e) {} }
                 return;
             }
             const sel = stSbSelected();
             let src = null;
             let what = '';
-            if (sel) { src = [sel.block]; what = '选中的那块'; }
+            if (sel) { src = [sel.block]; what = '所选区块'; }
             else if (c.statusBar.blocks.length) { src = c.statusBar.blocks; what = '整张画布'; }
             if (!src || !src.length) {
-                stExportMsg('⚠ 画布是空的，没东西可存 —— 先从块库 / 预制块加几块。', 'warn');
+                stExportMsg('⚠ 画布为空，暂无可保存内容，请先从块库或预制块添加组件。', 'warn');
                 return;
             }
             const list = stSbUserPrefabs();
             const dup = list.filter(it => it.name === name)[0];
             if (!dup && list.length >= ST_SB_PF_MAX) {
-                stExportMsg('⚠ 预制块最多存 ' + ST_SB_PF_MAX + ' 个，先删掉几个。', 'warn');
+                stExportMsg('⚠ 预制块数量已达上限（' + ST_SB_PF_MAX + ' 个），请先删除部分预制块。', 'warn');
                 return;
             }
             // ⚠ 同名 = 覆盖，先问一句。「改一个已有的预制块」就是「重新存一遍同名」，
             //   不另开一个重命名入口 —— 少一个入口就少一处「到底改了哪个」的歧义
-            if (dup && !window.confirm('已经有一个叫「' + name + '」的预制块。\n\n覆盖它吗？')) return;
+            if (dup && !window.confirm('已存在名为「' + name + '」的预制块。\n\n是否覆盖？')) return;
             const blocks = stSbCloneBlocks(src);
             if (!blocks.length) {
-                stExportMsg('⚠ 这块里没有能存下来的内容。', 'warn');
+                stExportMsg('⚠ 当前区块不包含可保存内容。', 'warn');
                 return;
             }
             let bytes = 0;
             try { bytes = JSON.stringify(blocks).length; } catch (e) { bytes = 0; }
             if (bytes > ST_SB_PF_ITEM_BYTES) {
-                stExportMsg('⚠ 这一块太大了（' + Math.round(bytes / 1024) + ' KB），单个预制块最多 ' +
+                stExportMsg('⚠ 当前内容体积过大（' + Math.round(bytes / 1024) + ' KB），单个预制块上限为 ' +
                     Math.round(ST_SB_PF_ITEM_BYTES / 1024) + ' KB。', 'warn');
                 return;
             }
@@ -349,7 +349,7 @@
                     Math.floor(Math.random() * 1e6).toString(36)),
                 name: name,
                 icon: stSbPrefabIconOf(blocks),
-                hint: '自己存的：' + what + '（' + blocks.length + ' 块）',
+                hint: '自定义预制块：' + what + '（' + blocks.length + ' 块）',
                 blocks: blocks
             };
             const next = dup
@@ -357,28 +357,28 @@
                 : list.concat([item]);
             const r = stSbPfStore(next);
             if (!r.ok) {
-                stExportMsg('⚠ 没存下来：' + r.why + '。', 'warn');
+                stExportMsg('⚠ 保存失败：' + r.why + '。', 'warn');
                 return;
             }
             stEditor.sbPfName = '';
             stRerender();
-            stExportMsg('✅ 已把' + what + '存成预制块「' + name + '」' +
-                (dup ? '（覆盖了原来那个）' : '') + '，就在左边「我的预制块」里。', 'ok');
+            stExportMsg('✅ 已将' + what + '保存为预制块「' + name + '」' +
+                (dup ? '（已覆盖原条目）' : '') + '，可在左侧「我的预制块」中调用。', 'ok');
         }
 
         function stSbPrefabDel(id) {
             const list = stSbUserPrefabs();
             const it = list.filter(x => x.id === String(id))[0];
             if (!it) return;
-            if (!window.confirm('删掉预制块「' + it.name + '」？\n\n' +
-                '（只删掉这一份，画布上已经加进去的块不受影响）')) return;
+            if (!window.confirm('确认删除预制块「' + it.name + '」？\n\n' +
+                '（仅删除该预制块模板，画布上已添加的组件不受影响）')) return;
             const r = stSbPfStore(list.filter(x => x.id !== String(id)));
             if (!r.ok) {
-                stExportMsg('⚠ 没删掉：' + r.why + '。', 'warn');
+                stExportMsg('⚠ 删除失败：' + r.why + '。', 'warn');
                 return;
             }
             stRerender();
-            stExportMsg('🗑 已删掉预制块「' + it.name + '」。', 'ok');
+            stExportMsg('🗑 已删除预制块「' + it.name + '」。', 'ok');
         }
 
         // 预制块那一整段（分类 + 我的 + 存为预制块）。放在块库**上面** ——
@@ -393,7 +393,7 @@
                     escapeHtml((p.icon || '★') + ' ' + p.name) + '</button>');
             });
             let h = '<div class="st-mvu-col-head" style="margin-top:10px">预制块' +
-                ' <span class="st-hint-inline">一整组常用块，点一下加进画布</span></div>';
+                ' <span class="st-hint-inline">常用组件组合，点击即可添加至画布</span></div>';
             ST_SB_PREFAB_CATS.forEach(cat => {
                 const btns = groups[cat];
                 if (!btns || !btns.length) return;
@@ -402,7 +402,7 @@
             });
             const mine = stSbUserPrefabs();
             h += '<div class="st-sb-pf-cat">我的预制块' +
-                ' <span class="st-hint-inline">存在本机浏览器里，换张卡也在</span></div>';
+                ' <span class="st-hint-inline">保存于浏览器本地，切换角色卡后仍可复用</span></div>';
             h += mine.length
                 ? '<div class="st-sb-palette">' + mine.map(it =>
                     '<span class="st-sb-pf-item">' +
@@ -410,14 +410,14 @@
                             escapeHtml(it.hint || '') + '"' +
                             ' onclick="stSbAddUserPrefab(\'' + it.id + '\')">' +
                             escapeHtml((it.icon || '★') + ' ' + it.name) + '</button>' +
-                        '<button class="st-mini st-danger" type="button" title="删掉这个预制块"' +
+                        '<button class="st-mini st-danger" type="button" title="删除此预制块"' +
                             ' onclick="stSbPrefabDel(\'' + it.id + '\')">✕</button>' +
                     '</span>').join('') + '</div>'
-                : '<div class="st-hint">还没有。选中画布上的一块（或者什么都不选 = 整张画布），' +
-                    '在下面填个名字就能存成自己的预制块。</div>';
+                : '<div class="st-hint">暂无自定义预制块。选中画布中的任意组件（未选中则代表整张画布），' +
+                    '在下方输入名称即可保存为个人预制块。</div>';
             h += '<div class="st-sb-pf-save">' +
                 '<input id="st-sb-pf-name" type="text" maxlength="24"' +
-                ' placeholder="新预制块的名字"' +
+                ' placeholder="输入预制块名称"' +
                 ' value="' + escapeHtml(stEditor.sbPfName || '') + '"' +
                 ' oninput="stSbPrefabNameSet(this.value)">' +
                 '<button class="st-mini" type="button" onclick="stSbPrefabSave()">' +

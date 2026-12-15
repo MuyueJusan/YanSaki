@@ -55,7 +55,7 @@
         // （和 ST 的 writeCharacterCardToPng 一个位置）
         function stInjectCardChunk(pngBytes, keyword, jsonText) {
             const u8 = new Uint8Array(pngBytes);
-            if (!isPngBuffer(u8)) throw new Error('不是合法的 PNG（文件头签名不对）');
+            if (!isPngBuffer(u8)) throw new Error('无效的 PNG 文件（文件头签名不匹配）');
             const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
             const parts = [u8.subarray(0, 8)];
             let off = 8;
@@ -124,7 +124,7 @@
 
         function stCanvasToBytes(cv) {
             return new Promise((res, rej) => {
-                if (typeof cv.toBlob !== 'function') { rej(new Error('这个浏览器不支持画布导出')); return; }
+                if (typeof cv.toBlob !== 'function') { rej(new Error('当前浏览器不支持画布导出')); return; }
                 cv.toBlob(async blob => {
                     if (!blob) { rej(new Error('画布导出失败')); return; }
                     try { res(new Uint8Array(await blob.arrayBuffer())); }
@@ -187,7 +187,7 @@
         function stDownload(filename, blob) {
             let url = '';
             try { url = URL.createObjectURL(blob); }
-            catch (e) { throw new Error('这个环境不支持生成下载链接'); }
+            catch (e) { throw new Error('当前环境不支持生成下载链接'); }
             const a = document.createElement('a');
             a.href = url;
             a.download = filename;

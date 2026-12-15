@@ -13,10 +13,10 @@
             let o = null;
             try { o = JSON.parse(String(saJson || '')); } catch (e) { o = null; }
             if (!o || typeof o !== 'object' || Array.isArray(o)) {
-                return { ok: false, why: 'Service Account JSON 不是合法 JSON（粘漏了开头的 { 或结尾的 }？）。' };
+                return { ok: false, why: 'Service Account JSON 格式无效（请检查首尾花括号是否完整）。' };
             }
             if (!o.client_email || !o.private_key) {
-                return { ok: false, why: 'JSON 里缺 client_email 或 private_key —— 确认粘的是**密钥文件**本身，不是项目里的别的 JSON。' };
+                return { ok: false, why: 'JSON 中缺少 client_email 或 private_key 字段，请确认粘贴的是完整的密钥文件。' };
             }
             return {
                 ok: true,
@@ -75,8 +75,8 @@
             const ck = stAiSaCacheKey(sa);
             if (stAiSaKeys[ck]) return stAiSaKeys[ck];
             if (!(typeof crypto !== 'undefined' && crypto.subtle)) {
-                throw new Error('这个环境没有 WebCrypto（或不是安全上下文），完整模式签不了 JWT。' +
-                    '换「快速模式」，或用 https 打开本页。');
+                throw new Error('当前环境不支持 WebCrypto（或非安全上下文），完整模式无法签署 JWT。' +
+                    '请切换至「快速模式」，或通过 HTTPS 访问本页面。');
             }
             let key;
             try {
@@ -664,7 +664,7 @@
             const raw = String(text == null ? '' : text);
             const out = { ok: false, value: null, error: '', raw: raw };
             let t = raw.trim();
-            if (!t) { out.error = '回复是空的'; return out; }
+            if (!t) { out.error = '模型返回为空'; return out; }
             // ① 有围栏就说明模型自己划了边界，优先取里面
             const fence = /```(?:json|yaml|javascript|js)?\s*([\s\S]*?)```/i.exec(t);
             if (fence) t = fence[1].trim();

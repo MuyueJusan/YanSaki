@@ -54,14 +54,14 @@
             });
             const extras = stThExtras();
             return stPaneHead('🧩 酒馆助手脚本',
-                '对应卡里 <code>data.extensions.tavern_helper.scripts</code> —— ' +
-                '<b>酒馆助手（JS-Slash-Runner）</b>的角色卡脚本库。' +
-                '本应用只负责<b>写进卡里 / 从卡里读出来</b>，不会执行它们' +
-                '（要跑得在装了酒馆助手的 SillyTavern 里）。' +
-                '脚本的总开关在扩展自己的设置里，卡里只带脚本本体。') +
+                '对应角色卡中的 <code>data.extensions.tavern_helper.scripts</code>' +
+                '（<b>酒馆助手 / JS-Slash-Runner</b> 角色卡脚本库）。' +
+                '本应用仅负责<b>读写与导出</b>，不执行脚本' +
+                '（需在已安装酒馆助手的 SillyTavern 中运行）。' +
+                '全局启用开关由扩展设置控制，角色卡仅存储脚本本体。') +
                 (c.spec === 'v1'
-                    ? '<div class="st-note st-warn">当前是 V1。V1 没有 <code>extensions</code>，' +
-                      '脚本不会被写进卡里 —— 切到 V2 / V3 再导出。</div>'
+                    ? '<div class="st-note st-warn">当前选用 V1 规格（不含 <code>extensions</code> 字段），' +
+                      '脚本将不会写入角色卡，请切换至 V2 / V3 规格后再导出。</div>'
                     : '') +
                 (top.length
                     ? '<div class="st-note">' + top.length + ' 个顶层节点 · 共 ' + total +
@@ -71,7 +71,7 @@
                             '本编辑器不改它，导出时原样保留。'
                           : '') +
                       '</div>'
-                    : '<div class="st-empty">还没有脚本。点下面的「✚ 添加脚本」。</div>') +
+                    : '<div class="st-empty">暂无脚本，请点击下方「✚ 添加脚本」。</div>') +
                 top.map((n, i) => stThNodeHtml(n, 'card.thScripts[' + i + ']')).join('') +
                 '<div class="st-actions">' +
                     '<button class="st-big" type="button" id="st-th-add-btn" onclick="stThAddScript()">' +
@@ -100,7 +100,7 @@
                     '<span class="st-chip"' + (nb ? '' : ' style="display:none"') + '>' +
                         '按钮 ' + nb + '</span>' +
                     '<span class="st-entry-sum">' +
-                        (s.name ? escapeHtml(s.name) : '<i>（没写名字）</i>') +
+                        (s.name ? escapeHtml(s.name) : '<i>（未命名）</i>') +
                     '</span>' +
                 '</summary>' +
                 '<div class="st-entry-body">' +
@@ -155,8 +155,8 @@
                             '<button class="st-mini st-danger" type="button" onclick="stThDelButton(\'' +
                                 bp + '\',' + j + ')">✕</button>' +
                         '</div>').join('')
-                    : '<div class="st-note">还没有按钮。按钮是脚本自己往界面里加的悬浮按钮，' +
-                      '这里只管导出时带不带。</div>') +
+                    : '<div class="st-note">暂无自定义按钮。按钮由脚本注册为界面悬浮按钮，' +
+                      '此处仅控制导出时是否保留。</div>') +
                 '<div class="st-actions">' +
                     '<button class="st-mini" type="button" onclick="stThAddButton(\'' + bp + '\')">' +
                         '✚ 加按钮</button>' +
@@ -176,7 +176,7 @@
                     '<span class="st-chip"' + (f.scripts.length ? '' : ' style="display:none"') + '>' +
                         f.scripts.length + ' 个脚本</span>' +
                     '<span class="st-entry-sum">📁 ' +
-                        (f.name ? escapeHtml(f.name) : '<i>（没写名字）</i>') +
+                        (f.name ? escapeHtml(f.name) : '<i>（未命名）</i>') +
                     '</span>' +
                 '</summary>' +
                 '<div class="st-entry-body">' +
@@ -190,7 +190,7 @@
                         }) +
                     '</div>' +
                     '<div class="st-checks">' +
-                        stCheck('启用（关掉会把里面的脚本一起停掉）', path + '.enabled',
+                        stCheck('启用（关闭后文件夹内全部脚本将一并停用）', path + '.enabled',
                             { id: wid + '-en' }) +
                     '</div>' +
                     '<div class="st-sub">文件夹里的脚本（' + f.scripts.length + ' 个）</div>' +

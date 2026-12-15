@@ -54,7 +54,7 @@
                 nickname: s(data.nickname)
             };
             if (!lenient && !card.description && !card.personality && !card.firstMes && !card.mesExample) {
-                throw new Error('卡里没找到 description / personality / first_mes / mes_example，不像是角色卡');
+                throw new Error('角色卡中未找到 description / personality / first_mes / mes_example 字段，非有效角色卡');
             }
             const book = (data && data.character_book) || raw.character_book || null;
             return { card, book };

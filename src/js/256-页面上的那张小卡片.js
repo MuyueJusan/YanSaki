@@ -45,7 +45,7 @@
                 '<div class="st-sum">' +
                     (String(c.name || '').trim()
                         ? '当前草稿：<b>' + escapeHtml(c.name) + '</b>'
-                        : '当前草稿：<b>（还没起名字）</b>') +
+                        : '当前草稿：<b>（尚未命名）</b>') +
                     ' · ' + bits.map(escapeHtml).join(' · ') +
                     (stEditor.srcName ? '<br>来源：' + escapeHtml(stEditor.srcName) : '') +
                 '</div>' +

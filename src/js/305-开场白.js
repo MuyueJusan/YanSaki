@@ -4,14 +4,14 @@
             const c = stEditor.card;
             const alts = c.alternateGreetings;
             return stPaneHead('💬 开场白',
-                '主开场白是 <code>first_mes</code>，备选是 <code>alternate_greetings</code>。' +
-                '酒馆模式导入这张卡后，开场白下拉里就能在这几条之间切换。' +
-                '<code>group_only_greetings</code> 只有群聊会用，本应用不消费，但会原样写进 V3 卡里。') +
+                '主开场白对应 <code>first_mes</code>，备选开场白对应 <code>alternate_greetings</code>。' +
+                '酒馆模式导入角色卡后，可通过开场白下拉菜单自由切换。' +
+                '<code>group_only_greetings</code> 仅用于群聊场景，本应用暂不消费，但将原样写入 V3 规格角色卡。') +
                 stAiGreetPanel() +
                 '<div class="st-grid">' +
                     stArea('主开场白 first_mes', 'card.firstMes', {
                         id: 'first', rows: 10, tall: true,
-                        ph: '角色的第一句话。可以带 *动作描写* 和 {{user}} / {{char}}'
+                        ph: '角色的首条开场消息，支持使用 *动作描写* 及 {{user}} / {{char}} 等宏变量'
                     }) +
                 '</div>' +
                 '<div class="st-sub">备选开场白（' + alts.length + ' 条）</div>' +
@@ -31,7 +31,7 @@
                                 '<button class="st-mini st-danger" type="button" onclick="stDelGreeting(' + i + ')">✕ 删除</button>' +
                             '</div>' +
                         '</div>').join('')
-                    : '<div class="st-empty">还没有备选开场白。</div>') +
+                    : '<div class="st-empty">暂无备选开场白。</div>') +
                 '<div class="st-actions">' +
                     '<button class="st-big" type="button" onclick="stAddGreeting()">✚ 添加备选开场白</button>' +
                 '</div>' +
@@ -49,7 +49,7 @@
                                           "'card.groupOnlyGreetings'" + ',' + i + ')">✕ 删除</button>' +
                                   '</div>' +
                               '</div>').join('')
-                          : '<div class="st-empty">还没有。</div>') +
+                          : '<div class="st-empty">暂无条目。</div>') +
                       '<div class="st-actions">' +
                           '<button class="st-big" type="button" onclick="stAddListItem(' +
                               "'card.groupOnlyGreetings'" + ')">✚ 添加群聊开场白</button>' +

@@ -89,7 +89,7 @@
             const curSlot = presetSlotRef(cur, curO.identifier);
             const label = curSlot ? curSlot.name : curO.identifier;
             // 必须先确认再 fork：在内置预设下点取消不该静默建出一份副本
-            if (!window.confirm('从预设里删掉「' + label + '」？')) return;
+            if (!window.confirm('确认从预设中删除「' + label + '」？')) return;
             const preset = forkPresetIfBuiltin();
             const o = preset.order[index];
             if (!o) return;
@@ -98,7 +98,7 @@
             const pi = preset.prompts.findIndex(p => p.identifier === o.identifier);
             if (pi >= 0) preset.prompts.splice(pi, 1);
             presetRefresh();
-            setTavernStatus('已删掉槽「' + label + '」', 'ok');
+            setTavernStatus('已删除提示词槽「' + label + '」', 'ok');
         }
 
         // 改槽的字段。名称 / 内容是边打边存的，所以不重画列表（会掉焦点）

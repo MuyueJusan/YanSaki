@@ -59,7 +59,7 @@
         // 记进 runtime.pre / runtime.post，写回时原样带回去 —— 一个字节都不动
         function stSbParseDoc(html) {
             const raw = String(html == null ? '' : html);
-            if (!raw.trim()) return { ok: false, why: '卡里那条正则是空的。' };
+            if (!raw.trim()) return { ok: false, why: '角色卡中的状态栏正则为空。' };
 
             const rt = stSbRuntimeInfo(raw);
             // 运行时认的那一个。没有的话退到「第一个代码块」—— 不是要假装它合格，
@@ -68,15 +68,15 @@
             const live = rt.live[0] || null;
             const pick = live || rt.blocks[0] || null;
             const src = stSbStripFence(pick ? pick.code : raw);
-            if (!src) return { ok: false, why: '卡里那条正则是空的。' };
+            if (!src) return { ok: false, why: '角色卡中的状态栏正则为空。' };
             let doc = null;
             try { doc = new DOMParser().parseFromString(src, 'text/html'); } catch (e) { doc = null; }
-            if (!doc || !doc.body) return { ok: false, why: '这段 HTML 解析不出 body。' };
+            if (!doc || !doc.body) return { ok: false, why: '无法从该段 HTML 中解析出 body 节点。' };
             const roots = Array.prototype.slice.call(doc.body.children);
             if (!roots.length) {
                 const t = String(doc.body.textContent || '').trim();
                 return { ok: false, why: t ? '这段内容只有文字，没有元素。'
-                    : '这段 HTML 里没有能解析的东西。' };
+                    : '该段 HTML 中未包含可解析的内容。' };
             }
 
             // 运行时是**真 iframe、独立文档** —— `<style>` / `<link>` 写在 <head> 里
