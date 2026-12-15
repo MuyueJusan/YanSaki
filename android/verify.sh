@@ -352,15 +352,64 @@ if 'classes.dex' in names:
     chk(b'onBackPressed' in strs,
         'dex 字符串表里有恰好叫 onBackPressed 的方法名（⚠ 弱一档：v1.3 也有，只证明 override 没被删）')
 
-    # ---- v1.13：确认 Material 3 原生界面已彻底移除 ----
-    print('   --- v1.13：纯 WebView 壳（已移除 Material 3 界面）---')
+    # ---- v2.0：全新重构 Material 3 Expressive 角色卡编辑器（cardm3）----
+    print('   --- v2.0：Material 3 Expressive 角色卡编辑器（cardm3）---')
     man = z.read('AndroidManifest.xml')
+    chk('CardEditorActivity'.encode('utf-16-le') in man or b'CardEditorActivity' in man,
+        '清单声明了 cardm3.CardEditorActivity')
     chk('NativeShellActivity'.encode('utf-16-le') not in man and b'NativeShellActivity' not in man,
-        '清单里已无 NativeShellActivity')
-    chk(b'Ltop/yansaki/shed/nativeui/NativeShellActivity;' not in strs,
-        'dex 字符串表里已无 nativeui/NativeShellActivity')
+        '清单里无已废弃的旧 NativeShellActivity')
+    chk('assets/ys-cardm3-bridge.js' in names, 'APK assets 含 ys-cardm3-bridge.js')
+    bridge_src = os.path.join(os.path.dirname(shim_path), 'cardm3-bridge.js')
+    chk(os.path.exists(bridge_src) and z.read('assets/ys-cardm3-bridge.js') == open(bridge_src, 'rb').read(),
+        'assets/ys-cardm3-bridge.js 与仓库 shim/cardm3-bridge.js 逐字节一致')
     chk('assets/ys-store-shim.js' not in names and 'assets/ys-native-entry.js' not in names,
-        'APK assets 里已无 Material 3 注入脚本（ys-store-shim / ys-native-entry）')
+        'APK assets 中无旧版残留垫片')
+
+    for desc in (
+        b'Ltop/yansaki/shed/cardm3/CardEditorActivity;',
+        b'Ltop/yansaki/shed/cardm3/CardModel;',
+        b'Ltop/yansaki/shed/cardm3/CardStore;',
+        b'Ltop/yansaki/shed/cardm3/PngCardCodec;',
+        b'Ltop/yansaki/shed/cardm3/CardAiClient;',
+        b'Ltop/yansaki/shed/cardm3/CardAiHelper;',
+        b'Ltop/yansaki/shed/cardm3/M3E;',
+        b'Ltop/yansaki/shed/cardm3/HomePage;',
+        b'Ltop/yansaki/shed/cardm3/BasicPage;',
+        b'Ltop/yansaki/shed/cardm3/LorebookPage;',
+        b'Ltop/yansaki/shed/cardm3/ExtrasPage;',
+        b'Ltop/yansaki/shed/cardm3/StudioPage;',
+    ):
+        chk(desc in strs, 'dex 字符串表里有类型描述符 %s' % desc.decode())
+
+    for mname in (
+        b'openCardM3', b'cardStoreSync', b'cardStorePut',
+        b'cardStoreRemove', b'cardStoreClear', b'cardStorePending',
+        b'aiIsLan', b'isPrivateOrLocalHost', b'isPrivateOrLocalUrl',
+    ):
+        chk(mname in strs, 'dex 字符串表里有桥接/工具方法 %s' % mname.decode())
+
+    chk('res/xml/network_security_config.xml' in names,
+        'APK 含 res/xml/network_security_config.xml（放行内网明文 HTTP 与用户 CA）')
+
+    for field in (
+        b'stCardDraft', b'postHistoryInstructions', b'groupOnlyGreetings',
+        b'alternateGreetings', b'selectiveLogic', b'character_book',
+        b'regex_scripts', b'ccv3', b'chara',
+        b'__ys_persona_tpls', b'__ys_persona_sys', b'__ys_providers', b'__ys_ai_presets',
+        b'parseExpandEntries', b'parseSingleEntry', b'parseGreetings',
+    ):
+        chk(field in strs, 'dex 字符串表里有协议/字段常量 %s' % field.decode())
+
+    # 反漂移：注入锚点必须仍在 saki.html 里
+    html_bytes = z.read('assets/index.html')
+    for anchor in (
+        b'id="st-tabs"', b'function renderStTabs', b'function stSwitchTab',
+        b'function stSaveDraft', b'function stLoadDraft',
+        b'const ST_PERSONA_TPLS_BUILTIN', b'function stPersonaSysPrompt',
+        b'const ST_AI_REQ_PRESETS', b'const ST_AI_MOOD_PRESETS', b'const ST_AI_FORMAT_PRESETS',
+    ):
+        chk(anchor in html_bytes, '产品锚点存在：%s' % anchor.decode())
 
 # ---- zip 结构：本地文件头里的名字必须与中央目录里的名字逐字节一致 ----
 # ⚠⚠ 这条不是吹毛求疵，是**本轮花了很久才查清的一个假警报的判据**。

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material 3 Expressive Light Tonal Palette (YanSaki Teal + Indigo + Berry) -->
+    <color name="m3e_primary">#006874</color>
+    <color name="m3e_on_primary">#FFFFFF</color>
+    <color name="m3e_primary_container">#9EEFFD</color>
+    <color name="m3e_on_primary_container">#001F24</color>
+
+    <color name="m3e_secondary">#5B53A8</color>
+    <color name="m3e_on_secondary">#FFFFFF</color>
+    <color name="m3e_secondary_container">#E4DFFF</color>
+    <color name="m3e_on_secondary_container">#170B63</color>
+
+    <color name="m3e_tertiary">#B9446E</color>
+    <color name="m3e_on_tertiary">#FFFFFF</color>
+    <color name="m3e_tertiary_container">#FFD9E3</color>
+    <color name="m3e_on_tertiary_container">#3E001D</color>
+
+    <color name="m3e_surface">#F5FAFB</color>
+    <color name="m3e_surface_dim">#D5DBDC</color>
+    <color name="m3e_surface_container_lowest">#FFFFFF</color>
+    <color name="m3e_surface_container_low">#EFF5F6</color>
+    <color name="m3e_surface_container">#E9EFF0</color>
+    <color name="m3e_surface_container_high">#E3E9EA</color>
+    <color name="m3e_surface_container_highest">#DDE4E5</color>
+
+    <color name="m3e_on_surface">#171D1E</color>
+    <color name="m3e_on_surface_variant">#3F484A</color>
+    <color name="m3e_outline">#6F797A</color>
+    <color name="m3e_outline_variant">#BFC8CA</color>
+
+    <color name="m3e_error">#BA1A1A</color>
+    <color name="m3e_on_error">#FFFFFF</color>
+    <color name="m3e_error_container">#FFDAD6</color>
+    <color name="m3e_on_error_container">#410002</color>
+
+    <color name="m3e_ripple">#26006874</color>
+    <color name="m3e_ripple_on_primary">#33FFFFFF</color>
+</resources>

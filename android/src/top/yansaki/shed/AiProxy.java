@@ -118,6 +118,14 @@ public final class AiProxy {
             "localhost",
     };
 
+    private static final String[] LAN_SUFFIX = {
+            "local",      // mDNS (e.g. macbook.local)
+            "lan",        // 常见路由内网域名
+            "home",       // 常见家庭路由域名
+            "internal",   // 企业/Docker 内网域名
+            "home.arpa",  // RFC 8375 家庭网络专用域
+    };
+
     /** 域名在不在白名单里。{@link #execute} 会自己再查一遍 —— 垫片被绕过时这里仍然拦得住。 */
     public static boolean hostAllowed(String url) {
         String host = hostOf(url);
@@ -126,7 +134,74 @@ public final class AiProxy {
         for (String s : ALLOW_SUFFIX) {
             if (h.equals(s) || h.endsWith("." + s)) return true;
         }
+        return isPrivateOrLocalHost(h);
+    }
+
+    /** 供原生客户端（如 CardAiClient）复用的本地/内网地址判定，零 DNS 查询。 */
+    public static boolean isPrivateOrLocalUrl(String url) {
+        String host = hostOf(url);
+        return host != null && isPrivateOrLocalHost(host.toLowerCase(Locale.ROOT));
+    }
+
+    /**
+     * 判断 host 是否为本机或局域网/内网地址（RFC 1918 / CGNAT Tailscale / Link-Local /
+     * IPv6 loopback & ULA / mDNS 与单标签内网主机名），从而经由 AiProxy 绕过 WebView 的
+     * Mixed Content、CORS 与 Private Network Access 限制，同时仍拒绝公网未知域名。
+     */
+    public static boolean isPrivateOrLocalHost(String host) {
+        if (host == null || host.isEmpty()) return false;
+        String h = host.toLowerCase(Locale.ROOT);
+        if (h.startsWith("[") && h.endsWith("]")) {
+            h = h.substring(1, h.length() - 1);
+        }
+        if ("localhost".equals(h) || "::1".equals(h) || "0:0:0:0:0:0:0:1".equals(h)) {
+            return true;
+        }
+        // IPv6 ULA (fc00::/7 -> fc.. / fd..) or Link-Local (fe80::/10 -> fe8.. / fe9.. / fea.. / feb..)
+        if (h.indexOf(':') >= 0) {
+            return h.startsWith("fc") || h.startsWith("fd")
+                    || h.startsWith("fe8") || h.startsWith("fe9")
+                    || h.startsWith("fea") || h.startsWith("feb");
+        }
+        // Numeric IPv4 check (no DNS lookup)
+        int[] ip = parseIpv4(h);
+        if (ip != null) {
+            int a = ip[0], b = ip[1];
+            if (a == 127) return true;                          // 127.0.0.0/8 loopback
+            if (a == 10) return true;                           // 10.0.0.0/8 RFC 1918
+            if (a == 192 && b == 168) return true;              // 192.168.0.0/16 RFC 1918
+            if (a == 172 && b >= 16 && b <= 31) return true;    // 172.16.0.0/12 RFC 1918
+            if (a == 169 && b == 254) return true;              // 169.254.0.0/16 link-local
+            if (a == 100 && b >= 64 && b <= 127) return true;   // 100.64.0.0/10 Tailscale / CGNAT
+            return false;
+        }
+        // Single-label intranet hostname (no dot, e.g. http://my-pc:11434 or http://ollama:11434)
+        if (h.indexOf('.') < 0) {
+            return true;
+        }
+        for (String suf : LAN_SUFFIX) {
+            if (h.endsWith("." + suf)) return true;
+        }
         return false;
+    }
+
+    private static int[] parseIpv4(String s) {
+        String[] parts = s.split("\\.", -1);
+        if (parts.length != 4) return null;
+        int[] out = new int[4];
+        for (int i = 0; i < 4; i++) {
+            String p = parts[i];
+            if (p.isEmpty() || p.length() > 3) return null;
+            int v = 0;
+            for (int j = 0; j < p.length(); j++) {
+                char c = p.charAt(j);
+                if (c < '0' || c > '9') return null;
+                v = v * 10 + (c - '0');
+            }
+            if (v > 255) return null;
+            out[i] = v;
+        }
+        return out;
     }
 
     private static String hostOf(String url) {
@@ -169,7 +244,7 @@ public final class AiProxy {
     public static void execute(String url, String method, String headerBlock,
                                String body, Sink sink, Handle handle) {
         if (!hostAllowed(url)) {
-            sink.onFail("这个域名不在白名单里，转发被拒绝：" + url);
+            sink.onFail("目标域名未在允许名单内，已拒绝转发：" + url);
             return;
         }
         HttpURLConnection conn = null;

@@ -98,6 +98,24 @@ public class Harness {
         check(refused, "白名单外的域名被拒绝（这条是「不该发生」的对照组 —— "
                 + "少了它，「白名单生效」这件事没有任何证据）");
 
+        // ---------- 6b. 内网 / 局域网白名单放行与公网 IP 拒绝对照 ----------
+        check(AiProxy.hostAllowed("http://192.168.1.100:11434/v1/chat/completions"),
+                "放行 192.168.x.x 内网模型地址");
+        check(AiProxy.hostAllowed("http://10.0.0.5:8000/v1/models"),
+                "放行 10.x.x.x 内网模型地址");
+        check(AiProxy.hostAllowed("http://172.16.0.8:1234/v1/chat/completions"),
+                "放行 172.16.x.x 内网模型地址");
+        check(AiProxy.hostAllowed("http://100.64.1.2:11434/v1/models"),
+                "放行 100.64.x.x (Tailscale/CGNAT) 地址");
+        check(AiProxy.hostAllowed("http://macbook.local:11434/v1/models"),
+                "放行 *.local mDNS 内网域名");
+        check(AiProxy.hostAllowed("http://ollama:11434/v1/models"),
+                "放行单标签内网主机名");
+        check(!AiProxy.hostAllowed("http://172.32.0.1:8000/v1/models"),
+                "对照：公网 IP 172.32.0.1 仍被拒绝");
+        check(!AiProxy.hostAllowed("https://8.8.8.8/v1/models"),
+                "对照：公网 IP 8.8.8.8 仍被拒绝");
+
         // ---------- 7. 取消 ----------
         List<String> cl = new ArrayList<>();
         final AiProxy.Handle h = new AiProxy.Handle();

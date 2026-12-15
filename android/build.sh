@@ -118,7 +118,16 @@ echo "   shim/ai-fetch-shim.js → assets/ys-ai-shim.js  ($(stat -c%s "$ASSETS/y
 if command -v node >/dev/null 2>&1; then
     node --check "$ASSETS/ys-ai-shim.js" && echo "   node --check 通过"
 fi
-# 清掉早期版本（v1.6~v1.12）残留的 Material 3 注入脚本产物
+# ---------- 1a2. Material 3 Expressive 角色卡编辑器桥接垫片 ----------
+say "1a2. 取 M3E 角色卡编辑器桥接垫片"
+CARDM3_SHIM_SRC="$HERE/shim/cardm3-bridge.js"
+[ -e "$CARDM3_SHIM_SRC" ] || { echo "❌ 找不到 $CARDM3_SHIM_SRC"; exit 1; }
+cp -f "$CARDM3_SHIM_SRC" "$ASSETS/ys-cardm3-bridge.js"
+echo "   shim/cardm3-bridge.js → assets/ys-cardm3-bridge.js  ($(stat -c%s "$ASSETS/ys-cardm3-bridge.js") 字节)"
+if command -v node >/dev/null 2>&1; then
+    node --check "$ASSETS/ys-cardm3-bridge.js" && echo "   node --check 通过"
+fi
+# 清理历史上不再使用的旧垫片产物
 rm -f "$ASSETS/ys-store-shim.js" "$ASSETS/ys-native-entry.js" 2>/dev/null || true
 
 # ---------- 1b. 字体 ----------
@@ -149,7 +158,7 @@ FONT_LIST=$("$PYBIN" "$HERE/tools/pick-fonts.py" "$ROOT/saki.html" "$FONTS_SRC")
 
 # ⚠ 别用 `rm -rf "$ASSETS/fonts"`：本环境的批量删除闸门按**递归后的文件数**算额度，
 #   一个 `rm -rf` 目录就可能把整轮的额度吃掉，构建会停在 1b 步
-#   （2026-11-08 实测：`[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] count:50`）。
+#   （批量删除闸门阈值 50：`[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED] count:50`）。
 #   这里目录里就一两个文件，逐个删 + rmdir 既精确又不会误伤。
 rm -f "$ASSETS"/fonts/* 2>/dev/null || true
 rmdir "$ASSETS/fonts" 2>/dev/null || true
@@ -201,9 +210,8 @@ say "4. javac"
 #   我们要的是对着 android.jar 编译。d8 对 class 文件版本 52 支持最稳。
 SRCS=$(find "$HERE/src" "$GEN" -name '*.java')
 # ⚠⚠ 判据必须是 **javac 自己的退出码**，不能靠「class 文件够不够多」。
-#   2026-11-08 实测：新增的 nativeui 包里有一处 lambda ⇒ javac 报 1 条错、**整个包没编出来**，
-#   但它仍然给别的源码写出了 15 个 class ⇒ 计数闸门（当时是 `-ge 3`，改成 `-ge 源码数`
-#   也照样是 15 ≥ 11）**全绿**，d8 拿旧代码打包，APK 的 sha1 跟上一版一模一样。
+#   历史教训：新增包里有 lambda 时 javac 报 1 条错、整个包未产出 class，
+#   若闸门写成常数（如 `-ge 3`），旧源码产出的 class 数照样放行，导致打包出旧 dex。
 #   ⇒ 先落盘再判退出码；输出顺便用 `grep -a`（不加 -a 时中文报错会被 grep 当二进制吞掉）。
 JLOG="$OUT/javac.log"
 "$JAVAC" -source 8 -target 8 -nowarn -encoding UTF-8 \

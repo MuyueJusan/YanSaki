@@ -59,14 +59,8 @@ APK **不进仓库**（是生成物），挂在这个分支对应的 **Release**
 
 | tag | commit | 附件 | 说明 |
 |---|---|---|---|
-| [`apk-v1.13`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.13) | `26bde29` | `YanSakiShed-1.13.apk` 2 590 775 字节<br />sha1 `da3fdd4f9ac62c67959c0e36140cf84b90df778a` | **移除 Material 3 原生界面**，回归纯 WebView 壳，并同步网页主体第四十五、四十六段全部高危与中危修复后的新版 `saki.html`（1 850 434 B，sha1 `f11e0276…`）。保留 chibi 满幅图标、字体内嵌、AiProxy 直连 Vertex AI、v1.4 禁用返回键与真密钥签名（装过 v1.3~v1.12 可直接覆盖安装） |
-| [`apk-v1.12`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.12) | `85eadf7` | `YanSakiShed-1.12.apk` 2 727 012 字节<br />sha1 `a4238e96f47efe69fdfbabea5556ff5c470f5c8d` | **人设生成器原生化**：模板下拉（内置 4 + 自定义）/ 改模板正文 / 写需求 / 生成 / 写入角色描述或追加成世界书条目。⚠ 模板正文与系统提示词由**页面推过来**（`__ys_persona_tpls` / `__ys_persona_sys`），Java 里不抄那 300 行提示词。⚠ 没搬「参考素材（从世界书挑条目）」和模板库的新建/另存/改名/删除 |
-| [`apk-v1.11`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.11) | `b8db84c` | `YanSakiShed-1.11.apk` 2 714 724 字节<br />sha1 `6204921c0c7c0858b59a9256db6bc076f00f4073` | **世界书原生化**：条目列表 ⇄ 条目编辑两级，能改 关键词 / 副关键词 / 正文 / 常驻 / 选择性 / 顺序 / 位置 / 深度 / 概率 / 分组。⚠ 其余 30 多个字段（递归、时间效果、扫描深度、角色过滤）**原样保留**，只是这页改不到。⚠ 导出改成**按条目重新拼 character_book**（书级字段仍从原始 JSON 带过来） |
-| [`apk-v1.10`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.10) | `d44c2e3` | `YanSakiShed-1.10.apk` 2 698 340 字节<br />sha1 `d22fd815f8c3a6006a1396db4a0bcb3c6778b589` | **接口页的「服务商」改成下拉菜单**（`PopupMenu`）。原来是横向滚动的一排芯片 —— 19 家要滑好几次才看得到「自定义」，而且当前选中的那个经常在屏幕外。⚠ 换服务商时仍然只在「接口地址是空的 / 正好是别家的默认地址」时才替换，用户手填的不覆盖 |
-| [`apk-v1.9`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.9) | `55bfbef` | `YanSakiShed-1.9.apk` 2 694 244 字节<br />sha1 `3a074d9c9b7e20416d1567b70551e078f10550fe` | **角色卡编写器原生化**（用户要求「保持原有功能」）。底部导航 3 项 → 4 项：对话 / 卡片 / 时钟 / 设置。16 个选项卡里 **8 个已原生**（首页 / 名字 / 类型 / 角色描述 / 系统提示词 / 元信息 / 开场白 / 导出），其余 8 个**仍然列出来**，点进去是「在旧界面打开」。⚠ 草稿与网页共用 `stCardDraft`，`raw` / `mvuOwn` 等键原样带回去 |
-| [`apk-v1.8`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.8) | `844968d` | `YanSakiShed-1.8.apk` 2 669 668 字节<br />sha1 `2b6a66e5e2be758d6ea38ff1d5cba8cd69606fcb` | **「接口」从底部导航挪进「设置」当二级页**（用户要求）。底部导航回到 3 项：对话 / 时钟 / 设置。设置页多一行「接口配置」（带 `服务商 · 模型` 摘要），点进去顶栏出现返回箭头、底部导航藏起来、返回键先退二级页。⚠ 网页侧仍然一个字节没动 |
-| [`apk-v1.7`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.7) | `cdc41b5` | `YanSakiShed-1.7.apk` 2 665 572 字节<br />sha1 `266541d253a25d4d6ba0e31e4451bbd27bba2d45` | **AI 对话原生化**：气泡 / 流式出字 / 停止 / 会话列表（新建、切换、重命名、清空、删除）。底部导航 3 项 → **4 项**，「对话」排第一并作为默认落点。⚠ 会话与网页**共用 `aiChatSessions`**，两边能接着聊。⚠ 提示词只发「第一段 + 系统提示词 + `{{user}}` + 会话历史」，酒馆模式 / 世界书留在旧界面。⚠ 网页侧仍然一个字节没动 |
-| [`apk-v1.6`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.6) | `a325df6` | `YanSakiShed-1.6.apk` 2 640 838 字节<br />sha1 `772fe8186001f5c2b9f63b8ee45761db4b9cecc3` | **新增 Material 3 Expressive 原生界面**（`nativeui` 包）：入口在网页左上那个下拉菜单里多出来的「✨ 新界面」。已原生：时钟 / API 全局配置 / 设置；其余功能在「设置」页有「用旧界面打开」入口。⚠ **网页侧一个字节都没动**（`assets/index.html` 的 sha1 与 v1.5 相同），所以这套设计天然只在 APK 出现 |
+| 本地构建 `v2.3`（待发布） | 本地工作区 | `YanSakiShed-2.3.apk` 2 805 068 字节<br />sha1 `b68c39dcf74662cc0ce6a0ffaf22787759b1e1fb` | 全新重构 M3E 角色卡编辑器（含世界书/开场白 AI 辅助创作、内网/本地模型直连放行）+ **全站网页与 M3E 界面文案书面化**，内嵌最新 `saki.html`（sha1 `b932a213…`），`versionCode=16`，真密钥签名可直接覆盖升级 |
+| [`apk-v1.13`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.13) | `26bde29` | `YanSakiShed-1.13.apk` 2 590 775 字节<br />sha1 `da3fdd4f9ac62c67959c0e36140cf84b90df778a` | 纯 WebView 壳版本，同步网页主体第四十五、四十六段全部高危与中危修复后的新版 `saki.html`（1 850 434 B，sha1 `f11e0276…`）。保留 chibi 满幅图标、字体内嵌、AiProxy 直连 Vertex AI、v1.4 禁用返回键与真密钥签名（可直接覆盖升级） |
 | [`apk-v1.5`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.5) | `cd0e56a` | `YanSakiShed-1.5.apk` 2 586 679 字节<br />sha1 `02980fcbfa4a2251ad01d92ee66085df7dea481c` | **产品侧两轮改动打进来的第一版**：人设生成器的模板库（切换 / 命名 / 另存 / 改名 / 删除）+ 内置模板扩成四份（默认 / 精简人设 / fate人设 / 另一个模板，逐字照抄）。封装层 `android/` **一行未改**，变的只有内嵌页面（sha1 `7dddd8c9…`）。versionCode 3 → 4，签名身份不变 ⇒ 装过 1.3 / 1.4 的**可直接覆盖安装** |
 | [`apk-v1.4`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.4) | `e40fa35` | `YanSakiShed-1.4.apk`<br />sha1 见该 release | **禁用返回键**（从任何一页按返回都不再退出 App）。⚠ 发布时踩过「tag 指向了 versionName=1.3 的提交」，`release.js` 因此加了一道闸门 |
 | [`apk-v1.3`](https://github.com/MuyueJusan/YanSaki/releases/tag/apk-v1.3) | `84a2ef2` | `YanSakiShed-1.3.apk` 2 549 815 字节<br />sha1 `97961d97c8614a55bb7d90a395fd754fffa987e7` | **换图标**（YanSaki 画的 chibi，整幅满幅）+ 字体内嵌 + 可直连 Vertex AI，**真密钥签名**（证书 SHA-256 `797f33fa…`）。装过 `apk-v1.0` 的**可直接覆盖安装** |
@@ -266,224 +260,59 @@ ERROR … Error during a `trash` operation: Unknown { description: "Some operati
 
 ---
 
-## 新界面（Material 3 Expressive，**只在 APK**）
+## Material 3 Expressive 角色卡编辑器（v2.0 · 仅 APK）
 
-从 v1.6 起，APK 里多了一个**完全原生**的界面。入口：网页左上那个下拉菜单里多出来的
-「**✨ 新界面**」。⚠ 这一整套活在 `android/` 里，`saki.html` **一个字节都没动** ——
-所以网页版天然没有它，不需要「同步 / 不同步」这件事。
+从 `v2.0` 起，APK 侧独立重构了 **Material 3 Expressive 原生角色卡编辑器**（包 `top.yansaki.shed.cardm3`）。
+入口通过 APK 专属垫片 `shim/cardm3-bridge.js` 注入在现有角色卡编辑器左侧选项卡 `#st-tabs` 的**末尾**（`✨ M3 新界面`），**`saki.html` 一字节未动**，网页版零侵入。
 
-> 设计预览（不是运行截图，用同一套令牌画的）：`preview/nativeui.html`
+### 架构与模块划分
 
-### 为什么不能 `implementation("com.google.android.material")`
+- **设计令牌与组件**：`res/values/colors_cardm3.xml`、`res/values-night/colors_cardm3.xml`（浅/深双色板）、`res/values/themes_cardm3.xml`、`res/drawable/m3e_*.xml`（32dp 英雄卡 / 24dp 表面卡 / 18dp 焦点输入框 / 全圆角药丸按钮与芯片 / 悬浮底部导航胶囊）、`cardm3/M3E.java`（含 `OvershootInterpolator` 弹簧入场动效）。
+- **无损数据与编解码**：
+  - `CardStore.java`：分离 `ys_cardm3_mirror`（网页镜像）与 `ys_cardm3_pending`（原生回灌队列）两份 SharedPreferences，并提供 `filesDir` 头像字节缓存（突破 `localStorage` 900KB 限制）。
+  - `CardModel.java`：读写与网页共用的 `stCardDraft`，原样保留 `raw` / `rawTh` / `mvuOwn` / `sbOwn` / `tab` 等未知键；世界书条目原地修改、无损保留全部 45 字段；正则脚本无损保留全部 13 字段；导出支持 SillyTavern V1 / V2 / V3 规格（`character_book` 同时写入 camelCase 与 snake_case）。
+  - `PngCardCodec.java`：纯 Java（`CRC32` + `Inflater`）解析 PNG `tEXt`/`zTXt`/`iTXt` 中的 `ccv3`/`chara`/`ccv2`，导出 PNG 角色卡时自动剥离旧卡块并写入新 `tEXt` 块（无头像时自动生成 400×600 M3 Expressive 封面）。
+  - `CardAiClient.java` + `CardAiHelper.java`：统一解析 `stAiCfg` / `apiGlobalCfg` + 网页推送的 `__ys_providers` / `__ys_ai_presets`，支持 OpenAI / Anthropic / Gemini / Vertex AI（含 Service Account RS256 OAuth2 JWT）原生直连生成人设、世界书批量扩写、单条世界书改写与开场白生成。
+- **五大悬浮底栏页面**（`CardEditorActivity.java`，视图只建一次，切页不丢输入）：
+  1. `HomePage`：头像预览/更换/清除、规格徽章、统计卡、新建/导入 PNG·JSON/载入酒馆当前卡/快捷导出，以及网页专属高级模块直达入口（MVU / 状态栏 / 酒馆助手 / Code / AI 助手，点击自动保存草稿并跳回网页对应选项卡）。
+  2. `BasicPage`：身份与规格（V1/V2/V3）、角色设定、系统/历史后/深度提示词、元信息四段切换。
+  3. `LorebookPage`：书目信息 + **✨ AI 批量扩写**（素材来源/防重复/条数/要求/氛围/格式/预览加入）+ 搜索/状态筛选 + 条目列表 ⇄ 条目编辑（内置 **✍ AI 单条改写**，支持参考其他条目、保留原元数据、替换或追加新条）。
+  4. `ExtrasPage`：开场白（内置 **✨ AI 生成开场白**，按世界书运行时注入顺序参考、可选段数/字数/氛围/额外要求/覆盖主开场白或追加备选 + `first_mes` / `alternate_greetings` / V3 `group_only_greetings`）与正则脚本（列表 ⇄ 编辑器，5 项作用范围多选芯片）。
+  5. `StudioPage`：人设生成器（4 份内置模板与系统提示词由页面通过 `__ys_persona_tpls` / `__ys_persona_sys` 推送，绝不在 Java 抄第二份；内置模板清空即删覆盖键回落出厂正文；结果支持覆盖/追加角色描述或追加为世界书条目）+ PNG/JSON 导入导出中心。
 
-这个工程的构建链是 `aapt2 → javac → d8`，**没有 Gradle**。引 Material 库就要手工把
-`material.aar` / `appcompat.aar` / 一堆 `transitive` 依赖解出来再拼 classpath —— 那正是
-当初决定不用 Gradle 时想避开的东西。
-
-⇒ 所以 M3 的**四件事全部手写**，落在两处：
-
-| 层 | 在哪 | 管什么 |
-|---|---|---|
-| 令牌 | `res/values/colors_m3.xml` · `values-night/` · `dimens_m3.xml` · `styles_m3.xml` · `themes_m3.xml` · `drawable/bg_m3_*.xml` | 颜色角色（primary / surfaceContainer…）、15 档字阶、形状（4/8/12/16/28/pill）、涟漪、卡片/按钮/输入框/芯片的底 |
-| 代码 | `src/.../nativeui/M3.java` | dp/sp、按字阶造 TextView、卡片、分隔线、**弹簧入场动效**（`OvershootInterpolator`） |
-
-⚠ 颜色**照 M3 的 role 名**命名，不要自创 —— 这样对得上 m3.material.io 的色板，
-换色时能一一对应，而不是「这个 #00696E 是干嘛的」。
-⚠ Expressive 的特征是「大的更大、小的更小」（display 57sp ↔ label 11sp）+ 大圆角 +
-回弹动效。把 display 收成 40sp「显得稳重」就退回老 M3 了。
-⚠ 图标用的是 **emoji**（🕒 🔌 ⚙️），和网页版那套图标语言一致 —— 没有 Material Symbols 字体，
-硬凑矢量图标反而更不像。
-
-### 结构
-
-```
-NativeShellActivity（scaffold）
-├── 大标题顶栏：kicker(labelMedium/primary) + 标题(headlineMedium) [+ 返回箭头（二级页时）]
-├── 内容区：Screen.build() 一次，之后只 refresh()   ← ⚠ 见下
-└── 底部导航：4 项 + **药丸指示器**（bg_m3_nav_indicator）
-    对话 / 卡片 / 时钟 / 设置  ← 「对话」排第一并作为默认落点
-```
-
-### 二级页（`openDetail`）
-
-「设置 → 接口配置」是**二级页**，不是选项卡：进去之后**藏掉底部导航**、顶栏出现返回箭头、
-返回键先退二级页。⚠ 留着导航条会让人以为那是并列的一项，而且选中态没有哪一项是对的。
-
-⚠ 不用 `startActivity`：二级页要复用同一套 scaffold 与动效，另起一个 Activity 会闪一下，
-返回时状态全丢。
-
-⚠ `select()` 里有一处必须留意：**从二级页回来时，哪怕点的还是原来那一项，也要重渲染**
-（`if (idx == current) return` 那条捷径会把内容区留在二级页上）。
-
-### 编写器：草稿是同一份，但只有 8 页是原生的
-
-草稿键 `stCardDraft`，结构照 `js/255` 的 `stSaveDraftInner`：
-
-```
-{ v, tab, tabsCollapsed, homeClosed, srcName, mvuOwn, sbOwn, sbFree, card, raw?, rawTh? }
-```
-
-⚠⚠ **只改 `card` 里的字段，其余键原样带回去**。抹掉 `raw` 等于把「导入时留的原始 JSON」删了，
-导出就再也不无损。⚠ 也**不写 `tab`** —— 那是网页界面的落点，原生自己的 tab 只记在内存里。
-
-⚠ 空卡**不立刻落盘**：只是打开看了一眼就走的话，不该把网页那边的「还没有草稿」
-变成「有一张空草稿」。
-
-⚠ 保存是**防抖 500ms + 离开时立刻 flush**：每敲一个字就序列化 + 过桥，长文本会明显卡；
-但离开时不 flush，最后几个字就丢了。
-
-**导出的取舍**：`buildExportJson()` 的起点是草稿里那份 `raw`，再覆盖本编辑器管的字段 ——
-这样 `extensions` 里不认识的键、`character_book` 都能原样带回去。白手起家拼一个「干净」的
-对象会让「导入 → 导出」丢东西。⚠ 世界书 / 正则 / 酒馆助手 / MVU / 状态栏**在原生里改不了**，
-导出时是从 `raw` 带过去的旧值；要完整导出（含 PNG 内嵌）得用旧界面。
-
-**没做的 6 页**（AI 助手 / 正则 / 酒馆助手 / MVU / 状态栏 / Code）
-仍然**列在选项卡里**（文字调暗 0.62），点进去是一张说明 + 「在旧界面里打开编写器」。
-⚠ 藏起来会让人以为功能没了；列出来但说清楚为什么，才是诚实的降级。
-
-### 人设生成器：提示词不在 Java 里
-
-⚠⚠ **模板正文（4 份内置，近 260 行中文）和系统提示词都由页面推过来**
-（`__ys_persona_tpls` / `__ys_persona_sys`，见 `shim/store-shim.js`）。
-抄进 Java 就是第二份真相源 —— 网页改一个字，原生这边悄悄用旧版，而且没有任何一层会报。
-
-模板库的语义（照 `js/301`）：
-
-| 键 | 是什么 |
-|---|---|
-| `stPersonaTplDefOv` | 内置模板的**改动** `{id: body}`；没这个键 = 一份都没改过 |
-| `stPersonaTpls` | 自定义库 `[{id,name,body}]`（**数组**，不是对象） |
-| `stPersonaTplId` | 当前选中 |
-
-⚠⚠ **内置那份清空 = 删掉覆盖键 ⇒ 回落出厂正文**（不是「用空模板」）。
-写成空串的话，面板上会同时出现三种互相矛盾的说法：标签说「没改过」、框里是空的、
-点生成又报「模板是空的」。自定义那份清空就是空，生成时报错 —— 不能悄悄换成默认模板。
-
-⚠ 发请求走 `AiCfg.resolve()` —— **全原生唯一一处**「用哪份配置」的解析。
-对话页和人设生成器各写一份的话，改了「跟随全局 / 独立配置」忘了另一边，
-表现是「对话能通、人设生成报没密钥」，看不出是配置问题。
-
-⚠ 底部导航是手搓的：框架里没有 `BottomNavigationView`（那是 Material Components 的）。
-选中态**三件事一起变**：指示器出现、图标换 `onSecondaryContainer`、文字换 `onSurface` ——
-只改其中一件会显得「没选中」。
-
-⚠⚠ **视图只建一次**（`built` 数组）。每次切页都 `build()` 的话，用户在「接口」页填了一半的
-Key、切去「设置」看一眼再切回来，填的东西就没了 —— 而且不报错，看着像「本来就没填」。
-
-### 数据怎么通：镜像 + 回灌
-
-网页把一切存在 `localStorage` 里，而那是 **WebView 的存储**（按 origin 存在 WebView 自己的目录），
-原生碰不到。所以两边靠一份镜像对齐（`shim/store-shim.js` + `nativeui/Store.java`）：
-
-| 方向 | 怎么走 |
-|---|---|
-| 页面 → 原生 | 每次 `onPageFinished` 整份推一次（`storeSync`）；之后任何一次 `setItem/removeItem/clear` 都**写穿** |
-| 原生 → 页面 | 网页还活着 ⇒ 直接 `localStorage.setItem`；不在 ⇒ 记进 `ys_pending`，下次加载时灌回去并 **reload 一次** |
-
-⚠ 写穿改的是 `Storage.prototype`，不是 `localStorage` 这个实例 —— 产品里有 76 处调用，
-逐处包一层必然漏，漏掉那一处就是「改了、刷新后又变回去」。
-⚠ `ys_pending` 必须是**另一个** SharedPreferences：镜像那边 `syncAll` 是「整份 clear 再写」，
-混在一起的话页面一加载就把待回灌的改动清掉了。
-⚠ 回灌要配防死循环的闸门（`sessionStorage` 里那个 flag）：pending 没清干净就会无限重载。
-
-### 已经原生 / 还没原生
-
-| 已原生 | 说明 |
-|---|---|
-| **对话** | AI 聊天：气泡 / 流式出字 / 停止 / 会话列表（新建、切换、重命名、清空、删除）。⚠ **会话与网页共用 `aiChatSessions`**，两边能接着聊。提示词只发「第一段 + 系统提示词 + `{{user}}` 宏 + 会话历史」—— 酒馆模式 / 世界书 / 预设顺序**不在这一版** |
-| **时钟** | 大时钟 + 世界时间。`TimeZone` + `SimpleDateFormat`，不手算偏移（手算会在夏令时那两周错一小时） |
-| **卡片** | 角色卡编写器：16 个选项卡里 **10 个已原生**（首页 / 名字 / 类型 / 角色描述 / 系统提示词 / 元信息 / 世界书 / 开场白 / 人设生成器 / 导出），其余 6 个点进去是「在旧界面打开」。⚠ **草稿与网页共用 `stCardDraft`**，`raw` / `mvuOwn` 这些键原样带着走 |
-| **接口** | **二级页**（设置 → 接口配置，v1.8 起不再占底部导航）。就是网页「🔌 API 全局配置」那一份（键 `apiGlobalCfg`）。⚠ 只改本页认识的字段，其余原样保留。**服务商是下拉菜单**（`PopupMenu`，v1.10 起）：19 家一次列出来，当前值固定在上面 |
-| **设置** | 版本 / 镜像条目数 / 外观说明 / **「用旧界面打开」入口** |
-
-还没迁的功能**明写在设置页**，点一下跳到网页对应入口（`mobileOpenSt()` / `openCatGame()`）。
-迁完一个就删一条 —— 这份清单应该越来越短。
-
-### 对话那一屏为什么能直连、网页不能
-
-网页被 **CORS** 挡（Google / Anthropic 不给浏览器 origin 发 `Access-Control-Allow-Origin`），
-所以 APK 的网页侧要注入 `fetch` 垫片走 `AiProxy`。而 `HttpURLConnection` 是原生 HTTP，
-**没有 CORS 这个概念** ⇒ 原生聊天直接连，不经 `AiProxy`、也不用那个垫片。
-
-⚠ 三种协议的 **SSE 帧格式完全不同**，分成三条解析路径：
-
-```
-openai      data: {"choices":[{"delta":{"content":"…"}}]}        … data: [DONE]
-anthropic   event: content_block_delta
-            data: {"type":"content_block_delta","delta":{"text":"…"}}
-gemini      data: {"candidates":[{"content":{"parts":[{"text":"…"}]}}]}
-```
-
-⚠ 协议 id 由页面推过来（`__ys_providers` 的第 4 项），**Java 里不抄一份服务商表** ——
-抄了就是第二份真相源，加一家服务商要记着改两处。
-
-⚠⚠ **「一个字节都没收到」必须当成失败说出来。** 协议猜错时 SSE 帧**照样是合法 JSON**，
-只是提取路径不匹配 ⇒ 循环跑完、结果空串、**不抛异常**。静默显示一个空气泡看起来像卡住，
-所以 `finishStream` 在「非错误但内容为空」时会改成一句明确的报错。
-
-⚠ 报错**不进会话**：那串「⚠ …」是我们自己写的提示，存进去之后会变成上下文的一部分，
-下次发给模型就是一句莫名其妙的用户内容。
-
-### 验证到什么程度（明写）
-
-`bash verify.sh` 新增一节，证明：清单里声明了 `NativeShellActivity`、dex 里真有
-`nativeui` 的类与 5 个桥接方法名、两段注入脚本装进去了且与仓库源逐字节一致、
-**注入锚点还在产品里**（`#mobile-nav` / `.mobile-nav-box` / `closeMobileNav`）。
-
-⚠⚠ **没验证的**：本机没有设备 / 模拟器，所以**「跑起来长什么样、点着顺不顺」一次都没看过**。
-静态验证能证明「东西编进去了」，证明不了「能装、能跑、长得对」。`preview/nativeui.html`
-是给人看设计的，不是运行结果。
-
-### 这一轮踩的三个坑（都伪装成「别的问题」）
-
-1. **javac 的报错被 grep 吞掉，闸门又是常数** —— 新增的包整个没编出来，`class 文件 15 个`
-   照样过了 `-ge 3`，d8 拿旧代码打包，**APK 的 sha1 跟上一版一模一样**。
-   ⇒ 现在判据是 **javac 自己的退出码**（输出落盘再判），外加 `class 数 ≥ 源码数`。
-   ⇒ 另外 `grep` 必须带 `-a`：中文报错里有让它判定为二进制的字节，不带 -a 只打
-   `Binary file (standard input) matches`。
-2. **lambda 不能用** —— `-target 8` 会把 lambda 编成 `invokedynamic`，而
-   `java.lang.invoke.LambdaMetafactory` **不在 android.jar 里** ⇒
-   `错误: 找不到符号 方法 metafactory(...)`。全部改成匿名内部类。
-3. **批量删除闸门** —— 本环境的 `rm` 外面有一层包装，**单次递归目标 > 50 就拒**
-   （`[safe-delete][SAFE_DELETE_BULK_CONFIRM_REQUIRED]`）。`build.sh` 里原来那句
-   `rm -rf "$OUT"` 直接卡在 aapt2 之前，报的是一行 JSON、看着像工具坏了。
-   ⇒ 现在按 40 个一批删（`xargs -n 40`），`assets/fonts` 也改成逐个删 + `rmdir`。
+> ⚠ **验证边界说明**：本机无真机/模拟器，`bash verify.sh` 已完成清单、签名、dex 符号/字段与产品锚点静态校验，Chrome CDP 已完成 `cardm3-bridge.js` 注入 `#st-tabs` 末尾、重绘防重、草稿双向回灌与跳回旧选项卡实测；真机视觉渲染与触控交互需在 Android 设备上实测确认。
 
 ---
 
 ## 目录
 
 ```
-AndroidManifest.xml                 包名 top.yansaki.shed，minSdk 29 / targetSdk 34
+AndroidManifest.xml                 包名 top.yansaki.shed，minSdk 29 / targetSdk 34，versionName 2.2
 src/top/yansaki/shed/
-  MainActivity.java                 宿主 Activity：WebView 装配、assets 拦截、两个注入脚本、JS 桥
+  MainActivity.java                 宿主 Activity：WebView 装配、assets 拦截、垫片注入、JS 桥
   AiProxy.java                      AI 转发核心（⚠ 刻意**不 import android.\***，见「AI 跨域转发」）
   JsEvent.java                      Sink 回调 → evaluateJavascript 那一行（同样不 import android.*）
-  nativeui/                         ⚠ v1.6 新增：Material 3 Expressive 原生界面（**只在 APK**）
-    NativeShellActivity.java        壳：大标题顶栏 + 内容区 + 底部导航（药丸指示器）
-    M3.java                         手写的 M3 工具箱：dp / 字阶 / 卡片 / 弹簧入场
-    Store.java                      网页 localStorage 的镜像 + 待回灌（两份 SharedPreferences）
-    Screen.java                     一屏的接口（build 一次、之后只 refresh）
-    ChatScreen.java                 对话：气泡 / 流式 / 停止 / 会话列表（共用 aiChatSessions）
-    ChatApi.java                    三种协议的 SSE（openai / anthropic / gemini），原生直连
-    CardEditorScreen.java           角色卡编写器：16 个选项卡（10 个已原生）+ 导出（共用 stCardDraft）
-    BookTab.java                    世界书：条目列表 ⇄ 条目编辑（字段照 normalizeLoreEntry）
-    PersonaTab.java                 人设生成器：模板下拉 / 改正文 / 生成 / 写入描述或世界书
-    AiCfg.java                      「这次请求用哪份 API 配置」—— 全原生唯一一处解析
-    CardForm.java                   编写器的表单控件：输入域 / 多行域 / 芯片组 / 按钮
-    ClockScreen.java                时钟 / 世界时间
-    ApiScreen.java                  API 全局配置（键 apiGlobalCfg，与网页同一份）
-    SettingsScreen.java             设置 / 关于 / 「用旧界面打开」入口
+  cardm3/                           Material 3 Expressive 原生角色卡编辑器（v2.0，仅 APK）
+    CardEditorActivity.java         壳：Expressive 顶栏 + 5 页悬浮胶囊底栏 + 导入导出 + 防抖落盘
+    CardPage.java                   页面接口与宿主回调契约
+    M3E.java                        手写 M3 Expressive 控件与弹簧动效工具箱（无 lambda）
+    CardStore.java                  localStorage 镜像 / 待回灌队列 / 头像文件缓存
+    CardModel.java                  stCardDraft 无损模型（V1/V2/V3、45 字段世界书、13 字段正则）
+    PngCardCodec.java               纯 Java PNG 角色卡 tEXt/zTXt/iTXt 编解码与封面生成
+    CardAiClient.java               统一 API 解析 + OpenAI / Anthropic / Gemini / Vertex 直连
+    CardAiHelper.java               世界书扩写 / 单条改写 / 开场白生成的提示词、预设与容错 JSON 解析
+    HomePage.java                   概览页 + 快捷工作流 + 网页高级选项卡直达
+    BasicPage.java                  身份规格 / 角色设定 / 提示词 / 元信息
+    LorebookPage.java               世界书搜索筛选 + 列表 ⇄ 条目编辑
+    ExtrasPage.java                 开场白管理 + 正则脚本列表 ⇄ 编辑器
+    StudioPage.java                 AI 人设生成器 + PNG/JSON 导入导出中心
 shim/ai-fetch-shim.js               注入页面、包一层 window.fetch 的垫片（build.sh 拷进 assets/）
-shim/store-shim.js                  注入页面、镜像 localStorage + 回灌（同上）
-shim/native-entry.js                注入页面、往左上菜单塞「✨ 新界面」按钮（同上）
-preview/nativeui.html               三屏的**设计预览**（同一套令牌画的，不是运行截图）
-res/                                图标 + 主题色 + 应用名
-  values/colors_m3.xml              M3 颜色角色（浅色）· values-night/ 是深色
-  values/dimens_m3.xml              间距 / 形状 / 组件尺寸令牌
-  values/styles_m3.xml              15 档字阶 + 卡片 / 按钮 / 列表项 / 输入框样式
-  values/themes_m3.xml              Theme.YS.Expressive（浅色；values-night/ 深色）
-  drawable/bg_m3_*.xml              卡片 / 药丸按钮 / 描边按钮 / 芯片 / 输入框 / 导航指示器
+shim/cardm3-bridge.js               注入页面、在 #st-tabs 末尾挂 M3 入口并做 localStorage 双向同步
+res/                                图标 + 主题色 + M3 Expressive 浅/深色令牌与圆角形状
+  values/*_cardm3.xml               M3E 浅色色板、主题与视图 tag ID
+  values-night/*_cardm3.xml         M3E 深色色板与主题
+  drawable/m3e_*.xml                卡片 / 焦点输入框 / 药丸按钮 / 芯片 / 悬浮导航胶囊
+  xml/network_security_config.xml   放行明文 HTTP（内网模型）并信任用户自签 CA 证书
   mipmap-*/                         各密度图标（生成物，已入库，方便直接看）
   mipmap-anydpi-v26/                自适应图标描述
 icon-source.png                     ⚠ **图标源图**（1200x1200 PNG）—— 必须入库：`build/` 每次构建都会被清空
@@ -504,9 +333,8 @@ build.sh / verify.sh                构建 / 验证
 ```
 
 **不在这里的东西**：`assets/index.html`、`assets/fonts/`、`assets/ys-ai-shim.js`、
-`assets/ys-store-shim.js`、`assets/ys-native-entry.js` 和 `build/`  
-都是生成物，已 gitignore。字体来自仓库根的 `../fonts/`（见「字体」一节），  
-三段垫片分别来自 `shim/`（见「AI 跨域转发」与「新界面」）。
+`assets/ys-cardm3-bridge.js` 和 `build/` 都是生成物，已 gitignore。字体来自仓库根的 `../fonts/`，
+两段垫片分别来自 `shim/`。
 
 ---
 

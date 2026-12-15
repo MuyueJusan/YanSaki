@@ -36,6 +36,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.json.JSONObject;
+
+import top.yansaki.shed.cardm3.CardEditorActivity;
+import top.yansaki.shed.cardm3.CardStore;
+
 /**
  * 「YanSaki的小屋」的 Android 封装：一个 WebView，页面来自 APK 内的 assets/。
  *
@@ -76,10 +81,13 @@ public class MainActivity extends Activity {
     private static final String START_URL = "https://" + HOST + "/index.html";
 
     private static final int REQ_FILE = 1001;
+    private static final int REQ_CARD_M3 = 1002;
     private static final String TAG = "YanSakiShed";
 
     /** AI 转发垫片。由 build.sh 从 shim/ 拷进 assets/。 */
     private static final String SHIM_ASSET = "ys-ai-shim.js";
+    /** M3 Expressive 角色卡编辑器桥接垫片。由 build.sh 从 shim/ 拷进 assets/。 */
+    private static final String CARDM3_SHIM_ASSET = "ys-cardm3-bridge.js";
 
     private WebView web;
     private ValueCallback<Uri[]> fileCb;
@@ -112,6 +120,8 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
+        // 页面跑在 https://appassets.androidplatform.net，放行 Mixed Content 以便连接 http:// 内网/自建模型接口
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         // 页面是按固定字号排版的仪表盘；跟随系统字体缩放会把布局撑散
         s.setTextZoom(100);
         // 别让 WebView 自己给页面叠暗色滤镜 —— 小屋有自己的 retro 皮肤
@@ -146,7 +156,8 @@ public class MainActivity extends Activity {
                 // ⚠ 顺序无关紧要（两者互不依赖），但都在 onPageFinished 里注入。
                 //   安全性来自实测：产品**从不把 fetch 存进变量**（grep 过），
                 //   所有调用点都是裸 fetch(...)，所以在这里换掉 window.fetch 一定生效。
-                v.evaluateJavascript(readShim(), null);
+                v.evaluateJavascript(readAssetText(SHIM_ASSET, "AI 请求转发垫片加载失败"), null);
+                v.evaluateJavascript(readAssetText(CARDM3_SHIM_ASSET, "M3 角色卡编辑器桥接垫片加载失败"), null);
             }
         });
 
@@ -223,6 +234,12 @@ public class MainActivity extends Activity {
             }
             return;
         }
+        if (req == REQ_CARD_M3) {
+            String jumpTab = (data != null) ? data.getStringExtra(CardEditorActivity.EXTRA_JUMP_TAB) : null;
+            String arg = (jumpTab == null || jumpTab.isEmpty()) ? "''" : JSONObject.quote(jumpTab);
+            emit("if(window.__ysCardM3Return){window.__ysCardM3Return(" + arg + ");}");
+            return;
+        }
         super.onActivityResult(req, res, data);
     }
 
@@ -264,6 +281,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean aiAllowed(String url) {
             return AiProxy.hostAllowed(url);
+        }
+
+        /** 本地 / 局域网地址判定，供垫片扩展 stAiIsLocal 以免除内网模型强制填 API Key。 */
+        @JavascriptInterface
+        public boolean aiIsLan(String url) {
+            return AiProxy.isPrivateOrLocalUrl(url);
         }
 
         /**
@@ -320,6 +343,44 @@ public class MainActivity extends Activity {
             AiProxy.Handle h = aiLive.remove(id);
             if (h != null) h.cancel();
         }
+
+        // ---- Material 3 Expressive 角色卡编辑器桥 ----
+
+        @JavascriptInterface
+        public void openCardM3() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent it = new Intent(MainActivity.this, CardEditorActivity.class);
+                    startActivityForResult(it, REQ_CARD_M3);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void cardStoreSync(String jsonMap) {
+            CardStore.syncAllFromWeb(MainActivity.this, jsonMap);
+        }
+
+        @JavascriptInterface
+        public void cardStorePut(String key, String value) {
+            CardStore.putFromWeb(MainActivity.this, key, value);
+        }
+
+        @JavascriptInterface
+        public void cardStoreRemove(String key) {
+            CardStore.removeFromWeb(MainActivity.this, key);
+        }
+
+        @JavascriptInterface
+        public void cardStoreClear() {
+            CardStore.clearFromWeb(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String cardStorePending() {
+            return CardStore.drainPendingJson(MainActivity.this);
+        }
     }
 
     /**
@@ -345,9 +406,9 @@ public class MainActivity extends Activity {
     }
 
     /** 读垫片。读不到就注入一条会喊出来的脚本 —— 静默失效最难查。 */
-    private String readShim() {
+    private String readAssetText(String assetName, String missingMsg) {
         try {
-            InputStream in = getAssets().open(SHIM_ASSET);
+            InputStream in = getAssets().open(assetName);
             try {
                 ByteArrayOutputStream bos = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
@@ -358,8 +419,8 @@ public class MainActivity extends Activity {
                 try { in.close(); } catch (IOException ignored) { }
             }
         } catch (IOException e) {
-            Log.w(TAG, "读不到 " + SHIM_ASSET, e);
-            return "console.error('" + SHIM_ASSET + " 读不到：AI 转发垫片没装上')";
+            Log.w(TAG, "无法读取 " + assetName, e);
+            return "console.error('" + assetName + " 读取失败：" + missingMsg + "')";
         }
     }
 
@@ -378,9 +439,9 @@ public class MainActivity extends Activity {
         cv.put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(name));
         cv.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
         Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
-        if (uri == null) throw new IOException("MediaStore 拒绝了插入（同名文件被占用？）");
+        if (uri == null) throw new IOException("MediaStore 拒绝写入（同名文件可能已被占用）");
         OutputStream out = getContentResolver().openOutputStream(uri);
-        if (out == null) throw new IOException("拿不到输出流");
+        if (out == null) throw new IOException("无法获取文件输出流");
         try {
             out.write(data);
             out.flush();

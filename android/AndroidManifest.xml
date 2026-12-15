@@ -11,7 +11,7 @@
 
   ⚠ targetSdk 34：Play 商店的硬要求，且 34 会强制 `android:exported` 显式声明。
 
-  ⚠⚠ 版本号与 Release tag **必须对得上**：tag `apk-v1.12` ⇔ versionName `1.12`。
+  ⚠⚠ 版本号与 Release tag **必须对得上**：tag `apk-v2.3` ⇔ versionName `2.3`。
     versionCode 只要求**单调递增**，装新包时系统靠它判断是升级。
     ⚠ 2026-09-30「清空重来」：versionCode 由 2 退回 1、versionName 由 1.2 退回 1.0
       （用户指定「回归到 1.0」），并把旧的 v1.0 / v1.1 / v1.2 三个 release 与 tag 一并删除
@@ -34,31 +34,27 @@
       fate人设 / 另一个模板，逐字照抄）。封装层（`android/`）**一行都没改**，
       变的只有 `assets/index.html` 与内嵌页面的 sha1。
 
-    ⚠ v1.6（2026-11-08）：**新增 Material 3 Expressive 原生界面**（`nativeui` 包）。
-      入口 = 网页左上那个下拉菜单里注入的「✨ 新界面」按钮。
-      ⚠ 这一版**网页侧一个字节都没动**（`assets/index.html` 的 sha1 与 v1.5 相同）——
-         新界面整个活在 `android/` 里，所以它天然只在 APK 出现。
-      ⚠ M3 的色板 / 字阶 / 形状 / 涟漪 / 弹簧动效都是**手写**的（不引 AndroidX）。
-      ⚠ 已原生：时钟 / API 全局配置 / 设置；其余功能在「设置」页有「用旧界面打开」入口。
+    ⚠ v1.13（2026-12-15）：纯 WebView 壳版本，同步网页主体全部高危 + 中危 Bug 修复后的新版 `saki.html`。
 
-    ⚠ v1.7（2026-11-08）：**AI 对话原生化**（`nativeui/ChatScreen` + `ChatApi`）。
-      底部导航从 3 项变 4 项，「对话」排第一并作为默认落点。
-      ⚠ 会话数据与网页**共用同一个键** `aiChatSessions`（结构照 333b），所以两边能接着聊。
-      ⚠ 提示词只发「第一段 + 系统提示词 + {{user}} 宏 + 会话历史」；
-         酒馆模式 / 世界书 / 预设顺序**不在这一版**，留在旧界面。
-      ⚠ 原生直连三种协议（openai / anthropic / gemini 的 SSE 帧格式各不相同），
-         **不走 AiProxy**：HttpURLConnection 没有 CORS 这回事。
-      ⚠ 网页侧仍然一个字节没动。
+    ⚠ v2.0（2026-12-15）：**全新重构 Material 3 Expressive 角色卡编辑器**（`top.yansaki.shed.cardm3`）。
+      专注角色卡编辑全流程（概览 / 设定 / 世界书 / 开场白与正则 / 人设生成 / PNG+JSON 导入导出），
+      入口通过 APK 专属垫片 `shim/cardm3-bridge.js` 注入在现有角色卡编辑器 `#st-tabs` 选项卡列表末尾；
+      `saki.html` 一字节未动。
 
-    ⚠ v1.8（2026-11-08）：**「接口」从底部导航挪进「设置」当二级页**（用户要求）。
-      底部导航回到 3 项：对话 / 时钟 / 设置。设置页多了「接口配置」一行（带 服务商 · 模型 摘要），
-      点进去是二级页：顶栏出现返回箭头、底部导航藏起来、返回键先退二级页。
-      ⚠ 为什么要改 `NativeShellActivity` 而不是另起 Activity：二级页要复用同一套 scaffold
-         与动效；另起一个 Activity 会闪一下，返回时状态全丢。
+    ⚠ v2.1（2026-12-16）：在 M3E 新界面中补全**世界书与开场白 AI 辅助创作**（`CardAiHelper`）：
+      世界书支持批量扩写与单条 AI 改写（含参考条目与保留原元数据开关），开场白支持按世界书运行时
+      注入顺序批量生成并预览套用；预设表（`__ys_ai_presets`）由页面单一真相源推送。
 
-    ⚠ v1.13（2026-12-15）：**移除 Material 3 原生界面**（用户要求），回归纯 WebView 壳，
-      并同步网页主体全部高危 + 中危 Bug 修复后的新版 `saki.html`（仍保留 chibi 图标 /
-      字体内嵌 / AiProxy 直连 Vertex AI / v1.4 禁用返回键 / 真密钥签名）。
+    ⚠ v2.2（2026-12-16）：**修复内网 / 本地模型 API 无法连接**。
+      开启 `usesCleartextTraffic="true"` 与 `network_security_config.xml`（放行明文 HTTP 并信任
+      用户自签 CA），WebView 开启 `MIXED_CONTENT_ALWAYS_ALLOW`，`AiProxy` 白名单放行 RFC1918 /
+      Tailscale / 链路本地 / IPv6 ULA / `.local` / 内网主机名以绕过混合内容与 CORS/PNA，
+      `CardAiClient` 放行本地/内网无 API Key 请求。
+
+    ⚠ v2.3（2026-12-16）：**全站界面文案书面化**。
+      将网页主体（`src/` → `saki.html`）与安卓 M3E 新界面（`cardm3/` 及宿主提示）的全部用户可见
+      交互文案统一润色为规范书面语（保留内置人设模板原文与 AI 提示词指令），同步更新 `_verify/`
+      文案断言并全量通过 20 套浏览器回归验证。
 
   ⚠⚠ **从这一版起改用真密钥签名**（`keystore/YanSaki-13.jks`，别名 `yansaki-13`，
     口令在同目录被 gitignore 的 `signing.env`）。
@@ -70,8 +66,8 @@
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="top.yansaki.shed"
-    android:versionCode="12"
-    android:versionName="1.13">
+    android:versionCode="16"
+    android:versionName="2.3">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
 
@@ -84,7 +80,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme"
         android:hardwareAccelerated="true"
-        android:usesCleartextTraffic="false"
+        android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:allowBackup="false"
         android:supportsRtl="false">
 
@@ -99,5 +96,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".cardm3.CardEditorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.YS.CardExpressive"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|uiMode|density|fontScale|locale|layoutDirection" />
     </application>
 </manifest>
