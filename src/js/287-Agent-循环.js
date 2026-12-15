@@ -57,7 +57,7 @@
                         if (rep.text.trim()) {
                             s.msgs.push({ role: 'assistant', content: rep.text, ts: Date.now(), usage: usg });
                         } else {
-                            s.msgs.push({ role: 'note', content: '模型这一轮什么都没返回。', ts: Date.now() });
+                            s.msgs.push({ role: 'note', content: '模型本轮未返回任何内容。', ts: Date.now() });
                         }
                         break;
                     }
@@ -105,7 +105,7 @@
                     if (used >= th.steps) {
                         s.msgs.push({
                             role: 'note',
-                            content: '已经用满 ' + th.steps + ' 步改卡，先停在这里。可以再说一句让它接着做。',
+                            content: '已达到 ' + th.steps + ' 步修改上限，已暂停执行。可继续发送指令使其继续处理。',
                             ts: Date.now()
                         });
                         break;
@@ -113,8 +113,8 @@
                     if (reads >= ST_CODE_READ_STEPS_MAX) {
                         s.msgs.push({
                             role: 'note',
-                            content: '已经连着读了 ' + reads + ' 次还没动手，先停在这里。' +
-                                '可以再说一句、或者直接告诉它要改哪里。',
+                            content: '已连续读取 ' + reads + ' 次但未执行修改，已暂停。' +
+                                '可继续说明具体修改要求。',
                             ts: Date.now()
                         });
                         break;

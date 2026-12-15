@@ -19,39 +19,37 @@
         function stCodeManifestOf(code) {
             const r = ST_CODE_MANIFEST_RX.exec(String(code || ''));
             if (!r) {
-                return { ok: false, why: '开头没有 /*!MANIFEST {…} !*/。' +
-                    '没有它就没法知道这个工具叫什么、要什么参数，也就没法交给模型。' };
+                return { ok: false, why: '文件开头缺少 /*!MANIFEST {…} !*/ 声明，' +
+                    '无法识别工具名称与参数定义，因而无法注册给模型。' };
             }
             let m = null;
             try { m = JSON.parse(r[1]); }
-            catch (e) { return { ok: false, why: 'MANIFEST 里的 JSON 读不了：' + ((e && e.message) || e) }; }
+            catch (e) { return { ok: false, why: 'MANIFEST 中的 JSON 解析失败：' + ((e && e.message) || e) }; }
             if (!m || typeof m !== 'object' || Array.isArray(m)) {
-                return { ok: false, why: 'MANIFEST 得是一个对象' };
+                return { ok: false, why: 'MANIFEST 必须为 JSON 对象' };
             }
             const name = String(m.name == null ? '' : m.name).trim();
             if (!ST_CODE_TOOLNAME_RX.test(name)) {
-                return { ok: false, why: '工具名「' + name + '」不合法 —— 只能用英文字母 / 数字 / ' +
-                    '下划线 / 连字符，1–64 个字符。这是**两套模型协议共同的硬要求**，' +
-                    '中文名和带点的名字都会在发请求那一步才报错，而且报的错看不懂。' };
+                return { ok: false, why: '工具名称「' + name + '」不合法——仅允许使用英文字母、数字、' +
+                    '下划线及连字符（1–64 个字符）。此为模型接口协议的强制规范，' +
+                    '包含中文或点号的名称将在调用阶段报错。' };
             }
             if (ST_CODE_TOOLS.some(t => t.name === name)) {
-                return { ok: false, why: '工具名「' + name + '」和内置工具重名了 —— 换一个' +
-                    '（建议加个前缀，比如 skill_' + name + '）。重名的话模型调的是内置那个，' +
-                    '你这个 skill 永远轮不到，而且没有任何提示。' };
+                return { ok: false, why: '工具名称「' + name + '」与内置工具冲突，请更换名称' +
+                    '（建议添加前缀，如 skill_' + name + '），否则模型将始终优先调用内置工具。' };
             }
             const perm = Array.isArray(m.perm) ? m.perm.map(x => String(x)).filter(x => x) : [];
             const bad = perm.filter(p => ST_CODE_SANDBOX_PERM.indexOf(p) < 0);
             if (bad.length) {
-                return { ok: false, why: '它要的能力这里还没有：' + bad.join('、') +
-                    '。现在能给的只有：' + (ST_CODE_SANDBOX_PERM.join('、') || '（暂时一个都没有）') +
-                    '（card.read = 读卡，card.write = 改卡，progress = 往界面上报进度）。' +
-                    '**装不了** —— 硬装进去它调不到东西，只会给模型一堆失败，' +
-                    '而用户完全不知道为什么。' };
+                return { ok: false, why: '请求了暂不支持的权限：' + bad.join('、') +
+                    '。当前支持的权限为：' + (ST_CODE_SANDBOX_PERM.join('、') || '（无）') +
+                    '（card.read = 读取角色卡，card.write = 修改角色卡，progress = 上报进度）。' +
+                    '为避免运行时调用失败，该 Skill 无法安装。' };
             }
             const desc = String(m.description || m.desc || '').trim();
             if (!desc) {
-                return { ok: false, why: 'MANIFEST 里没写 description —— ' +
-                    '模型就是靠这一句话决定要不要用它的，没写等于没人会调。' };
+                return { ok: false, why: 'MANIFEST 缺少 description 字段，' +
+                    '模型依赖此描述判断是否调用该工具。' };
             }
             const params = (m.parameters && typeof m.parameters === 'object' && !Array.isArray(m.parameters))
                 ? m.parameters : { type: 'object', properties: {} };

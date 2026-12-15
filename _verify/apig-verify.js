@@ -988,9 +988,9 @@ const MOCK_SRC = `
     check('⚠ 列不出来时退回内置候选（datalist 里真的有东西可选）',
       g4.opts.length, v => v >= 3, '>=3');
     check('⚠ 状态里**明说**是「列不出来」，不是装作成功',
-      g4.status, v => v.indexOf('列不出来') >= 0, '含「列不出来」');
+      g4.status, v => v.indexOf('无法获取') >= 0, '含「无法获取」');
     check('⚠⚠ 还要说清「不影响对话」（否则用户会一直以为自己配错了）',
-      g4.status, v => v.indexOf('不影响对话') >= 0, '含「不影响对话」');
+      g4.status, v => v.indexOf('不影响正常对话') >= 0, '含「不影响正常对话」');
     check('⚠ 状态是 warn 而不是 ok（失败不许伪装成成功）',
       g4.cls, v => v.indexOf('warn') >= 0, '含 warn');
 

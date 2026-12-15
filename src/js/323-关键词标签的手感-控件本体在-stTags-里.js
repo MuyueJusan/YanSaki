@@ -5,7 +5,7 @@
 
         function stTagHtml(base, i, word) {
             return '<span class="st-tag"><span>' + escapeHtml(word) + '</span>' +
-                '<button type="button" class="st-tag-x" title="删掉「' + escapeHtml(word) + '」"' +
+                '<button type="button" class="st-tag-x" title="移除「' + escapeHtml(word) + '」"' +
                     ' onclick="stTagsDel(\'' + base + '\',' + i + ')">×</button></span>';
         }
 
@@ -323,7 +323,7 @@
             const sum = d.querySelector('.st-entry-sum');
             if (sum) {
                 const keys = e.keys.join('、');
-                sum.innerHTML = (e.comment ? escapeHtml(e.comment) : '<i>（没写备注）</i>') +
+                sum.innerHTML = (e.comment ? escapeHtml(e.comment) : '<i>（未填备注）</i>') +
                     (keys ? ' · ' + escapeHtml(keys.slice(0, 40)) : '');
             }
             d.classList.toggle('st-entry-off', !e.enabled);
@@ -344,11 +344,11 @@
                 chips[0].classList.toggle('st-on', !r.disabled);
             }
             if (chips[1]) {
-                chips[1].textContent = r.placement.map(v => ST_REGEX_PLACEMENT[v] || v).join('/') || '没选范围';
+                chips[1].textContent = r.placement.map(v => ST_REGEX_PLACEMENT[v] || v).join('/') || '未选范围';
             }
             const sum = d.querySelector('.st-entry-sum');
             if (sum) {
-                sum.innerHTML = (r.scriptName ? escapeHtml(r.scriptName) : '<i>（没写名字）</i>') +
+                sum.innerHTML = (r.scriptName ? escapeHtml(r.scriptName) : '<i>（未命名）</i>') +
                     (r.findRegex ? ' · ' + escapeHtml(r.findRegex.slice(0, 40)) : '');
             }
             d.classList.toggle('st-entry-off', !!r.disabled);
@@ -380,7 +380,7 @@
             const sum = el.querySelector('.st-entry-sum');
             if (sum) {
                 sum.innerHTML = (isFolder ? '📁 ' : '') +
-                    (n.name ? escapeHtml(n.name) : '<i>（没写名字）</i>');
+                    (n.name ? escapeHtml(n.name) : '<i>（未命名）</i>');
             }
             el.classList.toggle('st-entry-off', !on);
         }

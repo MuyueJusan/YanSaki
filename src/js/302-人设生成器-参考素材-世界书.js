@@ -177,7 +177,7 @@
             const a = Array.isArray(stEditor.personaPick) ? stEditor.personaPick : [];
             stEditor.personaPick = a.filter(k => k.indexOf('imp:') !== 0);
             stRerender();
-            stExportMsg('已移除导入的世界书（卡内世界书没动）。', '', 'persona');
+            stExportMsg('已移除导入的世界书（角色卡原有世界书未作变动）。', '', 'persona');
         }
 
         // 换卡 / 新建卡时清掉：上一张卡勾中的条目 id 在新卡里一个都不存在
@@ -268,15 +268,15 @@
             if (!stEditor.card) return;
             const req = String(stEditor.personaReq || '').trim();
             if (!req) {
-                stExportMsg('⚠ 先写一句你想要什么（例如「冷淡的吸血鬼女仆，喜欢红茶」）。', 'warn', 'persona');
+                stExportMsg('⚠ 请先输入角色设定要求（例如「冷淡的吸血鬼女仆，偏爱红茶」）。', 'warn', 'persona');
                 const el = document.getElementById('st-persona-req');
                 if (el) { try { el.focus(); } catch (e) {} }
                 return;
             }
             const tpl = String(stPersonaTpl() || '').trim();
             if (!tpl) {
-                stExportMsg('⚠ 模板「' + stPersonaTplName() + '」是空的 —— 写点内容' +
-                    '（每行以冒号结尾），或者切回一份内置模板。', 'warn', 'persona');
+                stExportMsg('⚠ 模板「' + stPersonaTplName() + '」内容为空，请填写内容' +
+                    '（每行以冒号结尾）或切换回内置模板。', 'warn', 'persona');
                 return;
             }
             const cfg = stAiCfg();
@@ -314,7 +314,7 @@
             const out = stPersonaText(text).slice(0, ST_PERSONA_OUT_MAX);
             if (!out) {
                 stRerender();
-                stExportMsg('❌ 模型返回了空内容。换个说法再试一次。' + usageTip, 'bad', 'persona');
+                stExportMsg('❌ 模型返回内容为空，请调整表述后重试。' + usageTip, 'bad', 'persona');
                 return;
             }
             stEditor.personaOut = out;
@@ -342,7 +342,7 @@
             stExportMsg('✅ 生成了 ' + out.length + ' 字符' +
                 (lore.items.length ? '；参考素材 ' + lore.items.length + ' 条（' + lore.chars + ' 字）' : '') +
                 (labels.length ? '；模板 ' + labels.length + ' 项里对上了 ' + hit + ' 项' : '') +
-                (miss ? '（' + miss + ' 项没出现 —— 模型可能改写了标题，先看一眼再写入）' : '') +
+                (miss ? '（' + miss + ' 项未匹配，模型可能改写了标题，请核对后再写入）' : '') +
                 (loreLost ? '（另有 ' + loreLost + ' 条参考素材没进去：' + loreWhy + '）' : '') +
                 usageTip + '。', (miss || loreLost) ? 'warn' : 'ok', 'persona');
         }
@@ -350,7 +350,7 @@
         // mode：'replace' 写入角色描述 / 'append' 追加到角色描述 / 'book' 追加成一条世界书条目
         function stPersonaApply(mode) {
             const out = String(stEditor.personaOut || '').trim();
-            if (!out) { stExportMsg('⚠ 还没有生成结果。', 'warn', 'persona'); return; }
+            if (!out) { stExportMsg('⚠ 尚未生成结果。', 'warn', 'persona'); return; }
             if (!stEditor.card) return;
             // —— 追加到世界书 ——
             // 走 stPersonaBookStart()：它先看「上一次那条还在不在」，在就先弹三选一。
@@ -369,7 +369,7 @@
             }
             if (cur.trim() && !window.confirm('角色描述里已经有 ' + cur.length +
                 ' 个字符，「写入」会**整个替换**掉它。要继续吗？')) {
-                stExportMsg('已取消 —— 角色描述没动。', 'warn', 'persona');
+                stExportMsg('已取消，角色描述未作变更。', 'warn', 'persona');
                 return;
             }
             stSet('card.description', out);

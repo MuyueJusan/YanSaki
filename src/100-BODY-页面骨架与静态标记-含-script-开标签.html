@@ -88,7 +88,7 @@
         <div class="ai-header">
             <span class="ai-title">🤖 AI 对话</span>
             <div class="ai-header-actions">
-                <button class="cal-btn toggle-btn" id="ai-hist-btn" type="button" onclick="toggleAiHistory()" title="历史会话（切回去时人设也会一起切回来）">
+                <button class="cal-btn toggle-btn" id="ai-hist-btn" type="button" onclick="toggleAiHistory()" title="历史会话（切换会话时将同步恢复对应人设）">
                     <span>🕘</span>
                 </button>
                 <button class="cal-btn toggle-btn" id="ai-new-btn" type="button" onclick="newAiConversation()" title="新对话">
@@ -125,7 +125,7 @@
                                                 onclick="setAiCfgSource(false)">🔑 独立配置</button>
                                     </div>
                                     <div class="ai-cfg-src-hint" id="ai-cfg-src-hint">
-                                        下面几格是<b>只读镜像</b> —— 它们跟着主页的【🔌 API 全局配置】走。
+                                        下方各项为<b>只读镜像</b>，始终与主页的【🔌 API 全局配置】保持同步。
                                         <button class="ai-src-open" type="button" onclick="openApiGlobalModal()">打开 API 全局配置</button>
                                     </div>
                                 </div>
@@ -150,7 +150,7 @@
                                          「获取模型」拉到的列表进 datalist；手输的值照样能存
                                          （有些服务商的 /models 不返全，或者压根没有这个接口） -->
                                     <input id="ai-model" list="ai-model-list" type="text"
-                                           placeholder="选一个，或直接手输模型名" autocomplete="off">
+                                           placeholder="请选择或直接输入模型名称" autocomplete="off">
                                     <datalist id="ai-model-list"></datalist>
                                 </div>
                                 <button class="ai-btn" id="ai-fetch-btn" onclick="fetchModels()">获取模型</button>
@@ -158,9 +158,8 @@
                                 <!-- 独立配置 + Vertex 时出现：这个面板没有那几格，得说出来，
                                      别让用户以为「选了 Vertex 就只能用 API Key」 -->
                                 <div class="ai-cfg-src-hint" id="ai-vertex-hint" style="display:none">
-                                    Vertex 的<b>项目 / 位置 / 认证方式</b>沿用【🔌 API 全局配置】里那份
-                                    （这个面板改不了）。要用<b>完整模式（Service Account）</b>
-                                    就去那个弹窗里配。
+                                    Vertex 的<b>项目 / 区域 / 认证方式</b>沿用【🔌 API 全局配置】中的设置
+                                    （此面板不支持修改）。如需使用<b>完整模式（Service Account）</b>，请前往全局配置弹窗设置。
                                 </div>
 
                                 <!-- 高级设置（折叠） -->
@@ -196,10 +195,7 @@
                                                 </div>
 
                                                 <div class="ai-hint ai-macro-locked-hint" id="ai-macro-locked-hint" style="display:none">
-                                                    酒馆模式开着，这里<b>只剩「你的昵称」</b>能用 —— 它就是你的用户身份，
-                                                    <b>用户人设描述</b>也取自它。称呼修饰 / 称呼模板 / AI 角色名在酒馆模式下没意义
-                                                    （{{char}} 由角色卡决定），已经清空并锁住。要改回普通模式的玩法，
-                                                    把酒馆模式关掉就行。
+                                                    酒馆模式已启用，此处<b>仅保留「用户昵称」</b>生效，并作为您的用户身份与<b>用户人设描述</b>来源。称呼修饰、称呼模板及 AI 角色名在酒馆模式下不适用（{{char}} 由角色卡决定），当前已清空并锁定。如需恢复常规模式，请关闭酒馆模式。
                                                 </div>
 
                                                 <div class="ai-macro-body" id="ai-macro-body">
@@ -239,11 +235,11 @@
                                                     <label class="ai-switch">
                                                         <input type="checkbox" id="ai-address-inject" onchange="onUserMacroFieldChange()">
                                                         <span class="ai-switch-track"><span class="ai-switch-thumb"></span></span>
-                                                        <span class="ai-switch-label">自动把称呼指令写入系统提示词</span>
+                                                        <span class="ai-switch-label">自动将称呼指令写入系统提示词</span>
                                                     </label>
 
                                                     <div class="ai-hint">
-                                                        系统提示词中可用 <code>{{user}}</code>（你的称呼）与 <code>{{char}}</code>（AI 角色名），发送时自动替换；你也可以直接在自己发的消息里写 <code>{{user}}</code>。
+                                                        系统提示词中可使用 <code>{{user}}</code>（用户称呼）与 <code>{{char}}</code>（AI 角色名），发送时将自动替换；亦可在发送的消息中直接使用 <code>{{user}}</code>。
                                                     </div>
 
                                                     <div class="ai-actions">
@@ -261,11 +257,11 @@
 
                                                 <div class="ai-prompt-body" id="ai-firstseg-body">
                                                     <div class="ai-field">
-                                                        <textarea id="ai-first-seg" rows="3" placeholder="比如：以下是一段角色扮演对话。请始终保持角色的语气，不要替用户做决定。" oninput="onFirstSegInput()"></textarea>
+                                                        <textarea id="ai-first-seg" rows="3" placeholder="例如：以下为一段角色扮演对话，请始终保持角色语气，切勿代用户作决定。" oninput="onFirstSegInput()"></textarea>
                                                         <div class="ai-hint">
-                                                            这一段会作为<b>发给模型的最前面那一条</b>（system 角色）原样发出 —— 排在系统提示词、酒馆模式拼出来的提示词、以及全部聊天记录<b>之前</b>。<br>
-                                                            适合放「总纲 / 全局规则 / 输出约定」这类想永远压在最前面的东西。<br>
-                                                            <b>留空就等于没有</b>，不会占位置；它也不受下面「系统提示词」和「酒馆模式」两个开关的影响。
+                                                            此段内容将作为<b>发送给模型的首条消息</b>（system 角色）原样提交，位于系统提示词、酒馆模式提示词及全部对话记录<b>之前</b>。<br>
+                                                            适用于放置「总纲 / 全局规则 / 输出约定」等需始终置顶的指令。<br>
+                                                            <b>留空则不发送</b>，亦不受下方「系统提示词」与「酒馆模式」开关影响。
                                                         </div>
                                                     </div>
                                                 </div>
@@ -287,9 +283,9 @@
                                                         <div class="ai-preset-desc" id="ai-preset-desc"></div>
                                                         <textarea id="ai-system-prompt" rows="5" placeholder="设定 AI 的角色与语气…" oninput="onSystemPromptInput()"></textarea>
                                                         <div class="ai-hint">
-                                                            点上面的预设一键套用；手动改过之后会自动切到「✎ 自定义」，你写的内容会留着，随时能点回预设。<br>
-                                                            和<b>酒馆模式互斥</b>：开这个就会关掉酒馆模式，改用你这里的提示词。<br>
-                                                            换人设之后想重开会话，点标题栏的 <b>✚</b> 就行。
+                                                            点击上方预设即可一键套用；手动编辑后将自动切换为「✎ 自定义」，已编辑内容予以保留，可随时重新选择预设。<br>
+                                                            与<b>酒馆模式互斥</b>：启用本项后将自动关闭酒馆模式，转而使用此处提示词。<br>
+                                                            更换人设后如需开启新会话，请点击标题栏中的 <b>✚</b> 按钮。
                                                         </div>
                                                     </div>
                                                 </div>
@@ -325,11 +321,11 @@
                                                     </div>
 
                                                     <div class="ai-hint">
-                                                        角色卡支持 SillyTavern 的 <b>PNG 卡</b>（读 <code>chara</code> / <code>ccv3</code> 数据块）与 <b>JSON 卡</b>（V1 / V2 / V3）。<br>
-                                                        卡里自带的世界书会自动读入，也能单独导入世界书 JSON。<br>
-                                                        世界书的<b>激活规则</b>（关键词 / 次关键词逻辑 / 常驻 / 概率 / 包含组 / 递归 / 黏性冷却延迟 / 装饰器 <code>@@activate</code>）与<b>插入位置和深度</b>（↑Char / ↓Char / ↑AT / ↓AT / @D / ↑EM / ↓EM / Outlet）都按 SillyTavern 的语义执行：每个位置会像 ST 一样拼成一条消息，↑AT / ↓AT 则夹住<b>作者注释</b>整体注入，<b>并且不做 token 预算截断</b> —— 命中的条目会全部插入。<br>
-                                                        <b>提示词预设</b>决定「提示词由哪些槽组成、按什么顺序排、插在哪」—— 和 ST 的 Chat Completion 预设同一套模型（<code>prompts</code> + <code>prompt_order</code>），ST 导出的预设 JSON 可以直接导入。内置预设只读，一编辑就自动生成你自己的副本。<br>
-                                                        和<b>系统提示词互斥</b>：开启后只用角色卡里的提示词（<code>system_prompt</code> / 描述 / 性格 / 场景 / 示例对话 / 历史后指令），原系统提示词会被关掉。
+                                                        角色卡支持 SillyTavern 的 <b>PNG 角色卡</b>（读取 <code>chara</code> / <code>ccv3</code> 数据块）与 <b>JSON 角色卡</b>（V1 / V2 / V3）。<br>
+                                                        角色卡内附的世界书将自动导入，亦可单独导入世界书 JSON。<br>
+                                                        世界书的<b>激活规则</b>（关键词 / 次关键词逻辑 / 常驻 / 概率 / 包含组 / 递归 / 黏性冷却延迟 / 装饰器 <code>@@activate</code>）与<b>插入位置及深度</b>（↑Char / ↓Char / ↑AT / ↓AT / @D / ↑EM / ↓EM / Outlet）均遵循 SillyTavern 语义执行：各位置按规范合并为独立消息，↑AT / ↓AT 包裹<b>作者注释</b>整体注入，且<b>不做 token 预算截断</b>，所有命中条目均完整注入。<br>
+                                                        <b>提示词预设</b>用于定义提示词槽位构成、排序与插入位置，与 SillyTavern Chat Completion 预设采用相同模型（<code>prompts</code> + <code>prompt_order</code>），支持直接导入 ST 导出的预设 JSON。内置预设为只读，编辑时将自动派生个人副本。<br>
+                                                        与<b>系统提示词互斥</b>：启用后仅使用角色卡内提示词（<code>system_prompt</code> / 描述 / 性格 / 场景 / 示例对话 / 历史后指令），原系统提示词将自动关闭。
                                                     </div>
                                                 </div>
                                             </div>
@@ -400,12 +396,12 @@
         <div class="ai-collapse-wrapper">
             <div class="ai-collapse-inner">
                 <div class="ai-hint st-card-hint">
-                    新建一张卡，或者把已有的 PNG / JSON 卡导进来改写。左侧十五个选项卡分别管
-                    <b>名字</b> / <b>类型</b> / <b>角色描述</b> / <b>系统提示词</b> / <b>元信息</b> /
+                    支持新建空白角色卡，或导入现有 PNG / JSON 角色卡进行编辑。左侧十六个选项卡分别对应
+                    <b>首页</b> / <b>名字</b> / <b>类型</b> / <b>角色描述</b> / <b>系统提示词</b> / <b>元信息</b> /
                     <b>AI 助手</b> / <b>世界书</b> / <b>开场白</b> / <b>正则</b> / <b>酒馆助手</b> /
                     <b>MVU</b> / <b>状态栏</b> / <b>Code</b> / <b>人设生成器</b> / <b>导出</b>，
-                    最后能写成 <b>PNG 角色卡</b>（<code>chara</code> / <code>ccv3</code> 数据块）或 <b>JSON</b>。
-                    选项卡栏可以折叠成一条图标。
+                    支持导出为标准 <b>PNG 角色卡</b>（<code>chara</code> / <code>ccv3</code> 数据块）或 <b>JSON</b> 文件。
+                    左侧选项卡栏可折叠为图标栏。
                 </div>
                 <div id="st-card-summary"></div>
                 <div class="st-card-actions">
@@ -425,8 +421,8 @@
                 <div class="st-topbar-actions">
                     <button class="st-tbtn" type="button" onclick="stToggleTabs()" id="st-tabs-btn" title="折叠 / 展开左侧选项卡">≡ 选项卡<span class="st-tabs-ico">▲</span></button>
                     <button class="st-tbtn" type="button" onclick="stImportPick()" title="导入 PNG / JSON 角色卡">📥 导入</button>
-                    <button class="st-tbtn" type="button" onclick="stLoadFromTavern()" title="把酒馆模式当前的角色卡读进编辑器">📇 当前卡</button>
-                    <button class="st-tbtn" type="button" onclick="stNewCard(true)" title="清空成一张新卡">✚ 新建</button>
+                    <button class="st-tbtn" type="button" onclick="stLoadFromTavern()" title="将酒馆模式当前角色卡载入编辑器">📇 当前卡</button>
+                    <button class="st-tbtn" type="button" onclick="stNewCard(true)" title="清空当前草稿并新建空白角色卡">✚ 新建</button>
                     <button class="st-tbtn st-tbtn-close" type="button" onclick="closeStEditor()" title="关闭（Esc）">✕</button>
                 </div>
             </div>
@@ -527,7 +523,7 @@
                 <div id="gameShooterFrameHost" style="width: 100%;"></div>
                 <div class="game-hint">
                     键盘 WASD / 方向键移动，J / 空格开火 ｜ 鼠标或手指按住画面 = 自动开火<br>
-                    P 暂停 · ⚠ 先用鼠标点一下画面，键盘才会接管
+                    P 暂停 · ⚠ 请先点击画面获取焦点，方可启用键盘控制
                 </div>
             </div>
         </div>
@@ -545,10 +541,10 @@
 
             <div class="apig-body">
                 <div class="apig-note">
-                    这里是<b>全站唯一真相源</b>：<b>【AI 对话】</b>默认跟随它，
-                    <b>【角色卡编写器】</b>的「跟随」也指向它 —— 在别处改都只是各自的副本。<br>
-                    ⚠ 只存在浏览器本地（<code>localStorage</code>），<b>不会写进角色卡</b>，
-                    草稿和导出的 JSON 里都不会出现 API Key。
+                    此处为<b>全站唯一配置源</b>：<b>【AI 对话】</b>默认跟随本配置，
+                    <b>【角色卡编写器】</b>的「跟随」模式亦指向此处；其他位置的独立配置均为各自副本。<br>
+                    ⚠ 配置仅保存在浏览器本地（<code>localStorage</code>），<b>不会写入角色卡</b>，
+                    草稿与导出的 JSON 均不包含 API Key。
                 </div>
 
                 <div class="apig-grid">
@@ -606,10 +602,10 @@
                         <div id="apig-sa-masked" class="apig-sa-masked" hidden>
                             <span class="apig-sa-who" id="apig-sa-who"></span>
                             <button class="apig-btn apig-btn-mini" type="button"
-                                    onclick="apigSaEditMode()">🔑 换一份</button>
+                                    onclick="apigSaEditMode()">🔑 更换密钥</button>
                         </div>
                         <textarea id="apig-sa" rows="4" spellcheck="false"
-                                  placeholder='把下载的密钥 JSON 整个粘进来（含 type / project_id / private_key / client_email）'
+                                  placeholder='请粘贴下载的完整密钥 JSON（包含 type / project_id / private_key / client_email）'
                                   oninput="apigSaDraft=this.value"></textarea>
                         <div class="apig-actions" style="justify-content:flex-start">
                             <button class="apig-btn" type="button" id="apig-verify-btn"
@@ -628,10 +624,10 @@
                 <div class="ai-field">
                     <label for="apig-model">模型 model</label>
                     <input id="apig-model" type="text" list="apig-model-list" autocomplete="off"
-                           placeholder="可以直接输入，也可以点下面的「获取模型列表」再挑">
+                           placeholder="可直接输入，或点击下方「获取模型列表」后选择">
                     <datalist id="apig-model-list"></datalist>
                     <div class="apig-hint">
-                        模型名可以<b>手动输入</b> —— 列表接口拿不到（或还没拉过）时，直接照官方文档写进去就行。
+                        模型名称支持<b>手动输入</b>：若列表接口无法获取或尚未拉取，可直接参照官方文档填写。
                     </div>
                 </div>
 
@@ -662,10 +658,10 @@
                 <div class="ai-field">
                     <label for="apig-first-seg">第一段</label>
                     <textarea id="apig-first-seg" rows="3"
-                              placeholder="比如：以下是一段角色扮演对话。请始终保持角色的语气，不要替用户做决定。"></textarea>
+                              placeholder="例如：以下为一段角色扮演对话，请始终保持角色语气，切勿代用户作决定。"></textarea>
                     <div class="apig-hint">
-                        留空 = 不发送。它永远原封不动排在发给模型的最前面，支持
-                        <code>{{char}}</code>（角色名）与 <code>{{user}}</code>（你的昵称）。
+                        留空则不发送。该段内容将始终原样置于发往模型的最前端，支持
+                        <code>{{char}}</code>（角色名）与 <code>{{user}}</code>（用户昵称）。
                     </div>
                 </div>
 

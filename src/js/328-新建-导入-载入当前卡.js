@@ -109,7 +109,7 @@
                             avatarNote = ' · 头像沿用原图';
                         } catch (e) { avatarNote = ' · 原图读取失败，头像留空'; }
                     } else {
-                        avatarNote = ' · 原图超过 4 MB，没当头像带过来';
+                        avatarNote = ' · 原图体积超过 4 MB，未作为头像导入';
                     }
                 }
                 // 存草稿是尽力而为的：存不进去也**不算导入失败**，卡已经进来了
@@ -130,7 +130,7 @@
         function stLoadFromTavern() {
             const c = aiConfig.tavernCard;
             if (!c) {
-                stExportMsg('酒馆模式里还没有角色卡。先在「AI 对话 → 酒馆模式」导入一张，' +
+                stExportMsg('酒馆模式中尚未载入角色卡。请先于「AI 对话 → 酒馆模式」导入角色卡，' +
                     '或者直接点「📥 导入」。', 'warn');
                 return;
             }
@@ -172,8 +172,8 @@
                 stMvuAfterLoad();
                 stSaveDraft();
                 renderStEditor();
-                stExportMsg('✅ 已载入「' + c.name + '」（从酒馆模式的归一化数据重建，' +
-                    '卡里本应用不认识的字段没法带过来）。', 'ok');
+                stExportMsg('✅ 已载入「' + c.name + '」（基于酒馆模式归一化数据重建，' +
+                    '未识别的扩展字段暂不保留）。', 'ok');
             } catch (e) {
                 stExportMsg('❌ 载入失败：' + (e && e.message ? e.message : e), 'bad');
             }

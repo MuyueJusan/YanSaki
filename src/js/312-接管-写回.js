@@ -5,16 +5,16 @@
         function stSbTakeOver() {
             const d = stSbDetect();
             if (d.state === 'none') {
-                stExportMsg('卡里还没有「状态栏界面」这条正则 —— 先去 MVU 页把 MVU 装上。', 'warn');
+                stExportMsg('当前角色卡尚未包含「状态栏界面」正则——请先前往 MVU 页面添加 MVU 框架。', 'warn');
                 return;
             }
             if (d.state === 'mine') {
                 const n = stSbCount(stEditor.card.statusBar.blocks);
-                if (n && !window.confirm('卡里那条正则带着结构注释，能读回来。\n\n' +
-                    '接管会用它覆盖画布上现在的 ' + n + ' 个块。\n\n' +
-                    '想反过来（用画布覆盖卡里）就点取消，再点「用画布覆盖」。')) return;
+                if (n && !window.confirm('角色卡中的状态栏正则包含结构注释，可还原至画布。\n\n' +
+                    '接管操作将覆盖当前画布中的 ' + n + ' 个块。\n\n' +
+                    '若希望以画布内容覆盖角色卡，请点击“取消”后选择“用画布覆盖”。')) return;
                 if (!stSbAdopt()) {
-                    stExportMsg('⚠ 卡里那条正则的结构读不回来，没能接管。', 'warn');
+                    stExportMsg('⚠ 无法读取角色卡中状态栏正则的结构信息，接管失败。', 'warn');
                     return;
                 }
                 stEditor.sbOwn = true;
@@ -23,22 +23,22 @@
                 stSbSync();
                 stSaveDraft();
                 stRerender();
-                stExportMsg('✅ 已接管，画布换成卡里那份了。', 'ok');
+                stExportMsg('✅ 已接管状态栏，画布已切换为角色卡中的配置。', 'ok');
                 return;
             }
             // foreign：卡里那条是别人手写的，结构读不回来。接管 = 用画布覆盖它
             const n = stSbCount(stEditor.card.statusBar.blocks);
-            if (!window.confirm('卡里已经有一条「状态栏界面」正则，但不是本编辑器画的。\n\n' +
-                '接管会用画布上的内容覆盖它原有的 HTML —— 如果你在那边手写过宏或布局，' +
-                '会一起丢掉。\n\n' +
-                '想保留原有的元素，先点取消，改点「🔍 解析卡里现有的状态栏」。\n\n确定要覆盖吗？')) return;
+            if (!window.confirm('当前角色卡已存在「状态栏界面」正则，但并非由本编辑器生成。\n\n' +
+                '直接接管将以当前画布内容覆盖原有 HTML——若原稿包含手写宏或自定义布局，' +
+                '相关内容将被清除。\n\n' +
+                '如需保留原有元素，请点击“取消”后选择“🔍 解析现有状态栏”。\n\n确定覆盖吗？')) return;
             if (!n) stEditor.card.statusBar.blocks = stSbDefaultBlocks();
             stEditor.sbOwn = true;
             stEditor.sbParse = null;
             stSbSync(true);          // 明确覆盖：跳过「还认得出是本编辑器画的」这道闸
             stSaveDraft();
             stRerender();
-            stExportMsg('✅ 已接管并覆盖卡里原有的状态栏。', 'ok');
+            stExportMsg('✅ 已接管并覆盖角色卡中原有的状态栏。', 'ok');
         }
 
         function stSbOverwrite() {
@@ -46,8 +46,8 @@
             const did = stSbSync(true);
             stSaveDraft();
             stRerender();
-            stExportMsg(did ? '✅ 已用画布覆盖卡里那条正则。'
-                : '画布和卡里已经一致，没有要改的。', did ? 'ok' : 'warn');
+            stExportMsg(did ? '✅ 已使用画布内容覆盖角色卡中的状态栏正则。'
+                : '画布与角色卡内容已一致，无需更新。', did ? 'ok' : 'warn');
         }
 
         // 卡里那条是手写的 → 试着拆成可编辑的块再接管。
@@ -55,7 +55,7 @@
         function stSbParseFromCard() {
             const d = stSbDetect();
             if (d.state === 'none') {
-                stExportMsg('卡里还没有「状态栏界面」这条正则 —— 先去 MVU 页把 MVU 装上。', 'warn');
+                stExportMsg('当前角色卡尚未包含「状态栏界面」正则——请先前往 MVU 页面添加 MVU 框架。', 'warn');
                 return;
             }
             // 自带结构注释的（本编辑器画的）不用解析，直接读回就行
@@ -64,11 +64,11 @@
             const src = String(d.regex.replaceString || '');
             const r = stSbParseDoc(src);
             if (!r.ok) {
-                stExportMsg('⚠ 解析不了：' + r.why + ' 想保留它只能用「直接覆盖」。', 'warn');
+                stExportMsg('⚠ 解析失败：' + r.why + ' 如需替换，请使用“直接覆盖”。', 'warn');
                 return;
             }
             if (!r.blocks.length) {
-                stExportMsg('⚠ 那段 HTML 里没解析出任何能编辑的块。', 'warn');
+                stExportMsg('⚠ 未能从该段 HTML 中解析出可编辑的块。', 'warn');
                 return;
             }
 
@@ -85,66 +85,66 @@
             const themeName = (ST_SB_THEMES[r.theme] || {}).name || r.theme;
             const textOk = r.textOk;
 
-            const notes = ['· 认出 ' + total + ' 个块（' + r.blocks.length + ' 个顶层）'];
+            const notes = ['· 已识别 ' + total + ' 个块（' + r.blocks.length + ' 个顶层块）'];
             notes.push(r.stats.raw
-                ? '· 其中 ' + r.stats.raw + ' 个认不出来 → 原样保留成「高级 HTML」'
-                : '· 全部都认出来了');
-            notes.push('· 外壳认作「' + themeName + '」主题' +
-                (r.themeExact ? '（底色一致）' : '（底色不同，按明暗挑的）'));
+                ? '· 其中 ' + r.stats.raw + ' 个无法映射为标准块 → 原样保留为「高级 HTML」'
+                : '· 全部块均已成功识别');
+            notes.push('· 外壳匹配为「' + themeName + '」主题' +
+                (r.themeExact ? '（背景色一致）' : '（背景色不同，按明暗度自动匹配）'));
             if (!r.shell) {
-                notes.push('· 原稿没有外壳 → 不套主题盒子（边框 / 底色 / 内边距都关掉），' +
-                    '只按原样排块');
+                notes.push('· 原稿未包含外框 → 已关闭主题外壳样式（边框 / 背景色 / 内边距），' +
+                    '仅按原样排列内部块');
             }
             if (r.stats.keptDecls) {
-                notes.push('· 原稿里有 ' + r.stats.keptDecls + ' 条编辑器画不出来的样式' +
-                    '（' + r.stats.kept + ' 个块，比如自定义轨道色 / 阴影 / 间距）' +
-                    '→ 原样保住了，写回卡里还是原样');
+                notes.push('· 原稿包含 ' + r.stats.keptDecls + ' 条编辑器暂不支持的自定义样式' +
+                    '（涉及 ' + r.stats.kept + ' 个块，例如自定义轨道色 / 阴影 / 间距）' +
+                    '→ 已原样保留，写回后保持不变');
             } else {
-                notes.push('· 原稿的样式都在编辑器能表达的范围里');
+                notes.push('· 原稿样式均在编辑器支持范围内');
             }
             if (r.keepOk === false) {
-                notes.push('⚠ 有 ' + r.keepMiss.length + ' 条保留的样式没写进产物：' +
+                notes.push('⚠ 有 ' + r.keepMiss.length + ' 条保留样式未能写入产物：' +
                     r.keepMiss.join(' / '));
             }
             if (r.shellExtra) {
-                notes.push('· 外壳还有主题表达不了的样式（阴影 / 渐变等）→ 原样保留');
+                notes.push('· 外壳包含主题之外的附加样式（阴影 / 渐变等）→ 已原样保留');
             }
             if (r.shellCls) {
-                notes.push('· 外壳带 class（' + r.shellCls + '）→ 原样保留。' +
-                    '运行时是真 iframe，原稿 <style> 里按这个 class 写的规则照常生效');
+                notes.push('· 外壳带有 class（' + r.shellCls + '）→ 已原样保留。' +
+                    '运行时处于独立 iframe 环境，原稿 <style> 中对应规则将正常生效');
             }
             if (r.stats.styleTags) {
-                notes.push('· 卡里带了 ' + r.stats.styleTags + ' 个 <style> → 原样保留成「高级 HTML」' +
-                    (r.stats.head ? '（其中 ' + r.stats.head + ' 个在 <head> 里）' : ''));
+                notes.push('· 原稿包含 ' + r.stats.styleTags + ' 个 <style> 标签 → 原样保留为「高级 HTML」' +
+                    (r.stats.head ? '（其中 ' + r.stats.head + ' 个位于 <head> 中）' : ''));
             }
             if (r.stats.cls) {
-                notes.push('· 原稿有 ' + r.stats.cls + ' 层挂着 class → 全部原样带回产物' +
+                notes.push('· 原稿包含 ' + r.stats.cls + ' 层 class 属性 → 已全部原样保留' +
                     (r.stats.clsBare
-                        ? '。其中 ' + r.stats.clsBare + ' 层自己没写内联样式，' +
-                          '长相完全由那段 CSS 说了算 —— 编辑器对这几层一条内联都不写，' +
-                          '免得把 CSS 盖掉'
+                        ? '。其中 ' + r.stats.clsBare + ' 层未设置内联样式，' +
+                          '外观完全由外部 CSS 控制——编辑器将不对这些层级输出内联样式，' +
+                          '以免覆盖原有规则'
                         : '') +
-                    '。运行时是真 iframe，按 class 写的规则照常生效');
+                    '。运行时处于独立 iframe 环境，对应 class 规则将正常生效');
             }
-            notes.push(textOk ? '· 文字内容对得上'
-                : '⚠ 文字内容和原稿对不上，接管后请对着原稿核一遍');
+            notes.push(textOk ? '· 文本内容校验一致'
+                : '⚠ 文本内容与原稿存在差异，接管后请对照原稿核验');
             // 运行时判定 —— 这条最要紧。不满足条件的话玩家那边**什么都没显示过**，
             // 作者八成一直在纳闷；写回时会被补成合格包装，等于顺手修好了
             if (r.runtime.ok) {
                 if (r.runtime.live > 1) {
-                    notes.push('· 这段里有 ' + r.runtime.live +
-                        ' 个代码块都满足运行时的渲染条件，玩家那边可能一起冒出来');
+                    notes.push('· 当前内容包含 ' + r.runtime.live +
+                        ' 个满足运行时渲染条件的代码块，前端可能会同时渲染');
                 }
             } else {
-                notes.push('🚫 这段**不满足运行时的渲染条件**（' + r.runtime.why + '）——' +
-                    '也就是说玩家那边从来没显示过它，只会看到源码。' +
-                    '接管后写回的是合格包装，等于顺手修好了');
+                notes.push('🚫 当前内容**不满足运行时渲染条件**（' + r.runtime.why + '）——' +
+                    '前端运行时无法将其渲染为界面，仅会显示源码。' +
+                    '接管后将自动补充标准包装并修复此问题');
             }
 
-            const head = '卡里那条「状态栏界面」不是本编辑器画的，试着把它拆成可编辑的块：';
-            const tail = (n0 ? '画布上现在的 ' + n0 + ' 个块会被替换。\n\n' : '') +
-                '接管后会立刻用解析结果重写卡里那条正则 ——\n' +
-                '原来的 HTML 只在**本次会话**内可以还原。\n\n确定吗？';
+            const head = '角色卡中的「状态栏界面」正则并非由本编辑器生成，解析报告如下：';
+            const tail = (n0 ? '当前画布中的 ' + n0 + ' 个块将被替换。\n\n' : '') +
+                '接管后将立即以解析结果覆写角色卡中的正则——\n' +
+                '原始 HTML 仅在**本次会话**内支持还原。\n\n确定继续吗？';
             if (!window.confirm(head + '\n\n' + notes.join('\n') + '\n\n' + tail)) return;
 
             stSbParseBackup = { html: src };
@@ -166,9 +166,9 @@
             stSbSync(true);            // 明确覆盖：跳过「还认得出是本编辑器画的」那道闸
             stSaveDraft();
             stRerender();
-            stExportMsg('✅ 解析出 ' + total + ' 个块' +
-                (r.stats.raw ? '（' + r.stats.raw + ' 个原样保留）' : '') +
-                '，卡里那条已经换成解析后的版本，可以直接改了。', 'ok');
+            stExportMsg('✅ 已解析出 ' + total + ' 个块' +
+                (r.stats.raw ? '（其中 ' + r.stats.raw + ' 个原样保留）' : '') +
+                '，角色卡中的状态栏已更新为可编辑版本。', 'ok');
         }
 
         // 把卡里那条换回解析**之前**的 HTML。本次会话内有效
@@ -176,11 +176,11 @@
             if (!stSbParseBackup) return;
             const d = stSbDetect();
             if (!d.regex) {
-                stExportMsg('卡里没有「状态栏界面」这条正则，没地方还原。', 'warn');
+                stExportMsg('角色卡中不存在「状态栏界面」正则，无法还原。', 'warn');
                 return;
             }
-            if (!window.confirm('把卡里那条正则换回解析之前的 HTML？\n\n' +
-                '画布上解析出来的块会全部清掉，得重新解析一遍。')) return;
+            if (!window.confirm('确定将角色卡中的状态栏正则还原为解析前的 HTML 吗？\n\n' +
+                '画布上已解析的块将被清空，如需编辑需重新解析。')) return;
             d.regex.replaceString = stSbParseBackup.html;
             stSbParseBackup = null;
             stEditor.sbOwn = false;
@@ -189,33 +189,33 @@
             stEditor.card.statusBar = stBlankStatusBar();
             stSaveDraft();
             stRerender();
-            stExportMsg('↩ 已还原卡里原来的 HTML，画布清空了 —— 可以重新解析。', 'ok');
+            stExportMsg('↩ 已还原角色卡原始 HTML，画布已清空。', 'ok');
         }
 
         function stSbWriteBack() {
             if (!stEditor.sbOwn) {
-                stExportMsg('还没接管这张卡的状态栏，写不回去。', 'warn');
+                stExportMsg('尚未接管当前角色卡的状态栏，无法写回。', 'warn');
                 return;
             }
             const d = stSbDetect();
             if (!d.regex) {
-                stExportMsg('卡里没有「状态栏界面」这条正则，没有落脚点。', 'warn');
+                stExportMsg('角色卡中不存在「状态栏界面」正则，无法写回。', 'warn');
                 return;
             }
             if (d.state !== 'mine') {
-                stExportMsg('卡里那条正则已经不是本编辑器画的了 —— 直接写回会覆盖别人的内容，' +
-                    '先点「接管并覆盖」。', 'warn');
+                stExportMsg('角色卡中的状态栏正则已非本编辑器生成——直接写回可能覆盖外部修改，' +
+                    '请先点击「接管并覆盖」。', 'warn');
                 stRerender();
                 return;
             }
             const html = stSbDocHtml();
             if (d.regex.replaceString === html) {
-                stExportMsg('画布和卡里已经一致，不用写。', 'warn');
+                stExportMsg('画布与角色卡内容已一致，无需写回。', 'warn');
                 return;
             }
             d.regex.replaceString = html;
             stSaveDraft();
             stRerender();
-            stExportMsg('✅ 已写回卡里那条正则。', 'ok');
+            stExportMsg('✅ 已写回角色卡中的状态栏正则。', 'ok');
         }
 

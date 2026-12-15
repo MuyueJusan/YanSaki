@@ -60,13 +60,13 @@
             let bytes = rec.bytes;
             if (rec.kind === 'zlib') {
                 if (typeof DecompressionStream === 'undefined') {
-                    throw new Error('这个浏览器不支持解压 zTXt 数据块');
+                    throw new Error('当前浏览器不支持解压 zTXt 数据块');
                 }
                 const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));
                 bytes = new Uint8Array(await new Response(stream).arrayBuffer());
             }
             let text = new TextDecoder('utf-8').decode(bytes).trim();
-            if (!text) throw new Error('数据块是空的');
+            if (!text) throw new Error('数据块内容为空');
             // 卡数据是 base64(UTF-8 JSON)；偶尔有人直接塞裸 JSON
             if (text.charAt(0) !== '{') {
                 let bin;

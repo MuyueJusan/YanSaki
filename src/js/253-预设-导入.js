@@ -10,7 +10,7 @@
                 const raw = JSON.parse(text);
                 const preset = normalizePromptPreset(raw, file.name.replace(/\.json$/i, ''));
                 if (!preset.prompts.length) {
-                    throw new Error('这个 JSON 里没有 prompts —— 不像是 Chat Completion 预设');
+                    throw new Error('该 JSON 文件缺少 prompts 字段，非有效的 Chat Completion 预设');
                 }
                 if (!Array.isArray(aiConfig.tavernPresets)) aiConfig.tavernPresets = [];
                 aiConfig.tavernPresets.push(preset);
@@ -70,14 +70,14 @@
             // 人设这一轮去哪了 —— 位置选得不对时最容易「以为它没生效」
             const pPosNow = personaPosition();
             const personaLine = !personaRaw()
-                ? '<span class="p-dim">用户人设描述：还没填「你的昵称」，这一项不插入</span>'
+                ? '<span class="p-dim">用户人设描述：尚未填写「用户昵称」，此项暂不插入</span>'
                 : '<span class="p-dim">用户人设描述：' + PERSONA_POS_NAME[pPosNow] +
                   (pPosNow === PERSONA_POS.atDepth
                       ? ' · 深度 ' + personaDepth() + ' · ' + (WI_ROLE_LABEL[personaRole()] || '系统')
                       : '') +
                   (personaRidesAn() ? ' · 已并入作者注释' : '') +
                   (pPosNow === PERSONA_POS.topAn || pPosNow === PERSONA_POS.bottomAn
-                      ? (personaRidesAn() ? '' : ' · 本轮不插入注释，人设也不插')
+                      ? (personaRidesAn() ? '' : ' · 本轮未插入作者注释，人设同步跳过')
                       : '') +
                   '</span>';
             const head = wi

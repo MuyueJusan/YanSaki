@@ -20,7 +20,7 @@
         function stCodeJsonHtml() {
             let txt = '';
             try { txt = JSON.stringify(stEditor.card || stBlankCard(), null, 2); }
-            catch (e) { txt = '（这张卡里有无法序列化的内容）'; }
+            catch (e) { txt = '（当前角色卡包含无法序列化的内容）'; }
             return stCodeHighlight(txt);
         }
 
@@ -65,11 +65,11 @@
             const n = stCode.skills.length;
             return '<div class="st-code-empty">' +
                 '<div style="font-size:1.5rem">🤖</div>' +
-                '<div style="margin-top:8px"><b>Agent 会直接改左边这张卡</b></div>' +
-                '<div>试试：「把 description 写细一点，加上说话习惯」</div>' +
-                '<div>「给世界书加一条关于『黑市』的条目」</div>' +
-                (n ? '<div>「按「' + escapeHtml(stCode.skills[0].name) + '」这个 skill 来改」</div>'
-                   : '<div>还没导入 skill —— 工具条上的「🧩 当前 skill 列表」里可以导入</div>') +
+                '<div style="margin-top:8px"><b>Agent 可直接编辑左侧角色卡</b></div>' +
+                '<div>示例：「扩充 description 字段，补充角色的说话习惯」</div>' +
+                '<div>「为世界书新增一条关于『黑市』的设定条目」</div>' +
+                (n ? '<div>「使用「' + escapeHtml(stCode.skills[0].name) + '」Skill 进行修改」</div>'
+                   : '<div>尚未导入 Skill——可通过工具栏中的「🧩 当前 skill 列表」导入</div>') +
                 '</div>';
         }
 
@@ -85,7 +85,7 @@
             //   它是「这一轮正在做什么」的补充，不是一个独立的消息
             h += stCodeProgressHtml();
             if (stCode.err) {
-                h += '<div class="st-code-msg st-e"><div class="st-code-role">⚠ 出错了</div>' +
+                h += '<div class="st-code-msg st-e"><div class="st-code-role">⚠ 执行出错</div>' +
                     '<div class="st-code-body">' + escapeHtml(stCode.err) + '</div></div>';
             }
             return h;

@@ -5,7 +5,7 @@
                 '<div class="st-ai-card">' +
                     '<div class="st-ai-card-head">' +
                         '<b>#' + (i + 1) + '</b>' +
-                        '<span>' + escapeHtml(e.comment || '（没写备注）') + '</span>' +
+                        '<span>' + escapeHtml(e.comment || '（未填备注）') + '</span>' +
                         '<span class="st-ai-kv">' + escapeHtml(WI_POS_LABEL[e.position] || '?') +
                             (e.position === WI_POS.atDepth ? ' 深度 ' + e.depth : '') +
                             ' · 顺序 ' + e.order +

@@ -48,7 +48,7 @@
             if (el) {
                 el.textContent = stEditor.lastExport
                     ? '上次导出：' + stEditor.lastExport
-                    : '这个会话里还没导出过。';
+                    : '本次会话尚未执行导出。';
             }
         }
 

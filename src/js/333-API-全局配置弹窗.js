@@ -125,14 +125,14 @@
             if (keyF) keyF.hidden = vertexSa;
             if (note) {
                 note.innerHTML = (mode === 'sa')
-                    ? '完整模式：把 Service Account 密钥 JSON 整个粘进来（粘完点「验证 JSON」分步体检）。' +
-                      '应用会在<b>本机</b>用私钥签一个 JWT 去换 access token（私钥不上传、不落盘）。' +
-                      '⚠ <b>项目 ID 不用手填</b> —— 自动取 JSON 里的 <code>project_id</code>，' +
-                      '填了就以你填的为准。' +
-                      '⚠ <code>global</code> 的端点<b>不带地区前缀</b>；别的区域才带。'
-                    : '快速模式：只填一个 API Key（Express mode）。' +
-                      '⚠ 区域<b>照样生效</b> —— <code>global</code> 走 <code>aiplatform.googleapis.com</code>，' +
-                      '别的区域走 <code>{区域}-aiplatform.googleapis.com</code>。';
+                    ? '完整模式：请粘贴完整的 Service Account 密钥 JSON（粘贴后可点击「验证 JSON」分步校验）。' +
+                      '应用将在<b>本地</b>使用私钥签发 JWT 以换取 access token（私钥不上传、不落盘）。' +
+                      '⚠ <b>项目 ID 可留空</b>——默认自动读取 JSON 中的 <code>project_id</code>，' +
+                      '如手动填写则以填写值为准。' +
+                      '⚠ <code>global</code> 端点<b>不含区域前缀</b>，其余区域均含区域前缀。'
+                    : '快速模式：仅需填写 API Key（Express mode）。' +
+                      '⚠ 区域配置<b>同样生效</b>——<code>global</code> 使用 <code>aiplatform.googleapis.com</code>，' +
+                      '其余区域使用 <code>{区域}-aiplatform.googleapis.com</code>。';
             }
             // 切回「完整模式」时按草稿决定是掩码态还是编辑态（存过就掩码）
             apigSaRender();
@@ -212,14 +212,14 @@
             //     「格子藏起来了、却还要求你填」——正是用户报的那个锁死形态
             if (stAiIsVertex(cfg)) {
                 if (cfg.authMode === 'sa') {
-                    if (!cfg.saJson) return '完整模式要先把 Service Account JSON 粘进去';
+                    if (!cfg.saJson) return '完整模式需先粘贴 Service Account JSON';
                     const sa = stAiSaParse(cfg.saJson);
                     if (!sa.ok) return sa.why;
                     // ⚠ 项目 ID **不用手填** —— 没填就从 JSON 的 project_id 取（stAiVertexProject）。
                     //   两处都没有才拦：否则拼出 `/v1/projects//locations/...` 拿一个 404 回来，
                     //   报错里看不出是「少了项目」
                     if (!stAiVertexProject(cfg)) {
-                        return '这份 Service Account JSON 里没有 project_id，也没填「项目 ID」—— 完整模式的 URL 必须有项目';
+                        return '该 Service Account JSON 缺少 project_id 且未填写「项目 ID」，完整模式须提供项目 ID';
                     }
                 } else if (!cfg.apiKey) {
                     return '快速模式要填 API Key';
@@ -291,8 +291,8 @@
                 let obj = null;
                 try { obj = JSON.parse(String(raw || '')); } catch (e) { obj = null; }
                 if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-                    no('① JSON 不合法 —— 多半是粘漏了开头的 { 或结尾的 }');
-                    tip('密钥文件有 2~3 KB，用「复制全部」再粘，别手动划选');
+                    no('① JSON 格式无效（请检查首尾花括号是否完整）');
+                    tip('密钥文件约 2~3 KB，建议使用「全选复制」后粘贴，避免手动划选遗漏');
                     return;
                 }
                 ok('① JSON 合法');
@@ -301,7 +301,7 @@
                 const sa = stAiSaParse(raw);
                 if (!sa.ok) { no('② ' + sa.why); return; }
                 ok('② 必填字段齐（client_email / private_key）');
-                if (!sa.projectId) tip('这份 JSON 里没有 project_id —— 完整模式的 URL 需要它，请手动填「项目 ID」');
+                if (!sa.projectId) tip('该 JSON 缺少 project_id 字段——完整模式需依赖项目 ID 拼接端点，请手动填写「项目 ID」');
 
                 // ③ 私钥导入（纯本地）
                 try {
@@ -328,7 +328,7 @@
                     token = await stAiSaAccessToken(raw, true);
                 } catch (e) {
                     no('⑤ 换 access token 失败：' + ((e && e.message) || e));
-                    tip('走到这一步说明 <b>JSON 和私钥都没问题</b>，是网络 / 凭证这一层');
+                    tip('至此可确认 <b>JSON 与私钥均有效</b>，异常位于网络或凭证层');
                     return;
                 }
                 ok('⑤ 换到 access token（' + escapeHtml(String(token).slice(0, 12)) + '…）');
@@ -345,14 +345,14 @@
                 try {
                     const ids = await stAiFetchModels(cfg);
                     ok('⑥ 列模型成功（' + ids.length + ' 个）—— 项目 / 区域 / 权限都对得上');
-                    tip('可以点「保存」了');
+                    tip('校验完成，请点击「保存」生效');
                 } catch (e) {
-                    no('⑥ 列模型失败：' + ((e && e.message) || e));
-                    tip('⚠ <b>但这不代表配置坏了</b> —— ⑤ 已经换到 token，说明 JSON / 私钥 / 账号都对');
-                    tip('列模型只是额外能力，Google 这条接口经常不可用（也常常没给账号这个权限）' +
-                        '⇒ <b>不影响对话</b>：模型名在面板里直接手输就行，例如 gemini-2.5-flash');
-                    tip('真要查：① 项目 ID / 区域与项目是否一致；② 该 Service Account 有没有 ' +
-                        'Vertex AI 的查看权限；③ 这个接口允不允许浏览器直连');
+                    no('⑥ 获取模型列表失败：' + ((e && e.message) || e));
+                    tip('⚠ <b>此项异常不代表配置失效</b>——步骤 ⑤ 已成功换取 token，说明密钥 JSON、私钥与服务账号均有效');
+                    tip('获取模型列表仅为辅助功能，Google 该接口常因权限或区域策略不可用' +
+                        '⇒ <b>不影响对话</b>：您可在面板中直接输入模型名称（例如 gemini-2.5-flash）');
+                    tip('排查建议：① 核对项目 ID 与区域是否匹配；② 确认该 Service Account 已授予 ' +
+                        'Vertex AI 查看权限；③ 检查网络环境是否允许浏览器直连该接口');
                     // 顺手把内置候选摆上，用户点「保存」之前就有东西可选
                     const dl = document.getElementById('apig-model-list');
                     const cur = (document.getElementById('apig-model').value || '').trim();
@@ -402,10 +402,10 @@
                 if (keep && all.indexOf(keep) < 0) all.unshift(keep);
                 dl.innerHTML = all.map(m => '<option value="' + escapeHtml(m) + '"></option>').join('');
                 if (why) {
-                    apigStatus('⚠️ 列不出来（' + why + '）—— 已摆上内置候选，直接挑或手输模型名都行。' +
-                        '⚠ 这**不影响对话**：模型名本来就能手输', 'warn');
+                    apigStatus('⚠️ 模型列表无法获取（' + why + '），已载入内置候选列表，可直接选择或手动输入模型名称；' +
+                        '此情况不影响正常对话。', 'warn');
                 } else {
-                    apigStatus('✅ 拉到 ' + list.length + ' 个模型（输入框里点一下就能挑），选一个再保存', 'ok');
+                    apigStatus('✅ 已获取 ' + list.length + ' 个模型（可于输入框下拉选择），选定后请点击保存', 'ok');
                 }
             } catch (e) {
                 apigStatus('❌ 获取失败：' + ((e && e.message) ? e.message : String(e)), 'warn');

@@ -8,17 +8,17 @@
         //   （DNS rebinding）。浏览器里拿不到解析结果，这条做不到更严，得知道。
         function stCodeUrlGuard(raw) {
             const s = String(raw == null ? '' : raw).trim();
-            if (!s) return { ok: false, why: '地址是空的' };
+            if (!s) return { ok: false, why: '地址不能为空' };
             let u;
-            try { u = new URL(s); } catch (e) { return { ok: false, why: '不是合法的 URL：' + s }; }
+            try { u = new URL(s); } catch (e) { return { ok: false, why: '无效的 URL：' + s }; }
             if (u.protocol !== 'http:' && u.protocol !== 'https:') {
-                return { ok: false, why: '只接受 http / https，不接受 ' + u.protocol + '//' };
+                return { ok: false, why: '仅支持 http / https 协议，不支持 ' + u.protocol + '//' };
             }
             const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-            if (!host) return { ok: false, why: '这个 URL 没有主机名' };
+            if (!host) return { ok: false, why: 'URL 缺少有效主机名' };
             if (host === 'localhost' || host === '0.0.0.0' || host === '::1' ||
                 /\.(local|localhost|internal|home\.arpa)$/.test(host)) {
-                return { ok: false, why: '不接受本机 / 内网主机名：' + host };
+                return { ok: false, why: '禁止访问本机或内网主机名：' + host };
             }
             if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) {
                 const p = host.split('.').map(Number);
@@ -28,7 +28,7 @@
                     (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
                     (p[0] === 192 && p[1] === 168) ||
                     (p[0] === 198 && (p[1] === 18 || p[1] === 19));
-                if (priv) return { ok: false, why: '不接受内网 / 保留地址：' + host };
+                if (priv) return { ok: false, why: '禁止访问内网或保留 IP 地址：' + host };
             }
             return { ok: true, url: u.href };
         }
@@ -40,8 +40,8 @@
             const limit = Math.max(1, Number(cap) || ST_CODE_FETCH_CHARS);
             if (!resp.body || typeof resp.body.getReader !== 'function') {
                 let t = '';
-                try { t = await resp.text(); } catch (e) { throw new Error('读响应体失败'); }
-                return t.length > limit ? t.slice(0, limit) + '\n…（太长，已截断）' : t;
+                try { t = await resp.text(); } catch (e) { throw new Error('读取响应体失败'); }
+                return t.length > limit ? t.slice(0, limit) + '\n…（内容过长，已截断）' : t;
             }
             const reader = resp.body.getReader();
             const dec = new TextDecoder('utf-8');
@@ -57,7 +57,7 @@
             try { await reader.cancel(); } catch (e) {}
             out += dec.decode();
             if (out.length > limit) { out = out.slice(0, limit); cut = true; }
-            return out + (cut ? '\n…（太长，已截断）' : '');
+            return out + (cut ? '\n…（内容过长，已截断）' : '');
         }
 
         async function stCodeFetchRaw(url, cap, accept) {
@@ -77,14 +77,14 @@
                 if (timer) clearTimeout(timer);
             }
             if (resp.status === 403 || resp.status === 429) {
-                throw new Error('被限流了（HTTP ' + resp.status + '）。GitHub 的接口未登录每小时只有 60 次；' +
-                    '取 raw 文件的直链不走这个限额，可以换直链再试');
+                throw new Error('请求受限（HTTP ' + resp.status + '）。GitHub 公开接口未登录限额为 60 次/小时；' +
+                    '改用单文件 raw 直链不受此限额约束');
             }
-            if (resp.status === 404) throw new Error('地址不存在（HTTP 404）。检查一下分支名和路径');
+            if (resp.status === 404) throw new Error('资源不存在（HTTP 404），请核对分支名与路径');
             if (!resp.ok) throw new Error('HTTP ' + resp.status);
             const ct = String(resp.headers.get('content-type') || '').toLowerCase();
             if (/^\s*(image|audio|video)\//.test(ct)) {
-                throw new Error('这个地址返回的是 ' + ct.split(';')[0] + '，不是文本');
+                throw new Error('该地址返回的内容类型为 ' + ct.split(';')[0] + '，非文本资源');
             }
             return await stCodeReadCapped(resp, cap);
         }
@@ -93,7 +93,7 @@
 
         async function stCodeFetchJson(url) {
             const txt = await stCodeFetchRaw(url, 512 * 1024, 'application/vnd.github+json,application/json');
-            try { return JSON.parse(txt); } catch (e) { throw new Error('返回的不是 JSON'); }
+            try { return JSON.parse(txt); } catch (e) { throw new Error('响应内容并非合法的 JSON'); }
         }
 
         // GitHub 链接归一。四种形态都要认，因为用户会直接复制地址栏里的东西：
@@ -170,12 +170,12 @@
                 let urls = await stCodeGhTreeUrls(gh);
                 let note = '';
                 if (!urls.length) {
-                    throw new Error('这个仓库 / 目录里没有 SKILL.md。' +
-                        '（知识型 skill 一般放在 skills/<名字>/SKILL.md；' +
-                        '工具型 skill 是单个 .js，直接贴它那个文件的地址就行）');
+                    throw new Error('该仓库或目录中未找到 SKILL.md 文件。' +
+                        '（知识型 Skill 通常位于 skills/<名称>/SKILL.md；' +
+                        '工具型 Skill 为单个 .js 文件，请直接填写该文件的直链地址）');
                 }
                 if (urls.length > ST_CODE_IMPORT_MAX) {
-                    note = '仓库里一共 ' + urls.length + ' 个，只取了前 ' + ST_CODE_IMPORT_MAX + ' 个。';
+                    note = '仓库中共发现 ' + urls.length + ' 个文件，仅导入前 ' + ST_CODE_IMPORT_MAX + ' 个。';
                     urls = urls.slice(0, ST_CODE_IMPORT_MAX);
                 }
                 const found = [], errs = [];

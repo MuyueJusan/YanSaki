@@ -7,21 +7,21 @@
             const n = stSbCount(sb.blocks);
 
             return stPaneHead('🎨 MVU 状态栏外观',
-                '这里画的就是聊天里那块状态栏。它在卡里只是<b>一条正则</b> —— ' +
-                '「状态栏界面」的替换内容，所以这里改完，卡里那条正则的 HTML 会跟着重写。' +
-                '左边是图层，中间是画布（<b>点一下选中、双击改字、拖一下换位置</b>，' +
-                '拖到「一行多列」的中间就并进那一组），右边是属性。') +
-                '<div class="st-note">替换产物里<b>仍然全走内联 style</b> —— 理由是优先级直观、' +
-                '跟主题共存时一眼能看出谁盖谁。<b>不是</b>因为沙盒限制：合格的产物会被酒馆' +
-                '当成独立网页塞进 iframe，<code>&lt;style&gt;</code> / <code>&lt;script&gt;</code> ' +
-                '照样生效（所以别人手写稿里的 class 和 &lt;style&gt; 也一律原样保留）。' +
-                '进度条 / 圆点走 <code>{{get_message_variable::…}}</code>（裸值，才能参与 CSS 的 ' +
-                '<code>calc()</code>），其余显示走 ' +
+                '用于可视化编辑聊天界面中展示的状态栏。其在角色卡中对应<b>一条正则</b>（' +
+                '「状态栏界面」的替换内容），此处的修改会自动同步重写该正则的 HTML。' +
+                '左侧为图层树，中间为画布（<b>单击选中、双击编辑文本、拖拽调整位置</b>，' +
+                '拖入「一行多列」容器即可编入该分组），右侧为属性面板。') +
+                '<div class="st-note">生成的替换产物<b>默认采用内联 style</b>，以保证样式优先级明确、' +
+                '与主题样式共存时易于排查覆盖关系。合格产物在酒馆中会作为独立网页加载于 iframe 内，' +
+                '<code>&lt;style&gt;</code> 与 <code>&lt;script&gt;</code> 均可正常生效' +
+                '（因此原稿中的 class 与 &lt;style&gt; 均会原样保留）。' +
+                '进度条与圆点使用 <code>{{get_message_variable::…}}</code>（输出原始数值以便参与 CSS ' +
+                '<code>calc()</code> 运算），其余显示项使用 ' +
                 '<code>{{format_message_variable::…}}</code>。</div>' +
                 stSbStatusHtml(d, n) +
                 '<div class="st-sb-top">' +
                     '<div class="st-sb-panel">' +
-                        '<div class="st-mvu-col-head">版式模板（点一下整套换掉）</div>' +
+                        '<div class="st-mvu-col-head">版式模板（点击应用整套布局）</div>' +
                         '<div class="st-sb-tpls">' +
                             ST_SB_TEMPLATES.map((t, i) =>
                                 '<button class="st-mini" type="button" onclick="stSbApplyTemplate(' +
@@ -56,10 +56,10 @@
                         '<div class="st-mvu-col-head">图层</div>' +
                         (sb.blocks.length
                             ? stSbLayerRows(sb.blocks, 0)
-                            : '<div class="st-empty">画布还是空的。<br>从下面的预制块 / 块库点一个开始。</div>') +
+                            : '<div class="st-empty">画布当前为空。<br>请从下方的预制块或块库中点击添加。</div>') +
                         stSbPrefabHtml() +
                         '<div class="st-mvu-col-head" style="margin-top:10px">' +
-                            '块库（点一下加进画布；选中分组时加进分组）</div>' +
+                            '块库（点击添加至画布；选中分组时添加至该分组内）</div>' +
                         '<div class="st-sb-palette">' +
                             ST_SB_BLOCKS.map(t =>
                                 '<button class="st-mini" type="button" title="' +
@@ -72,8 +72,8 @@
                     '<div class="st-sb-canvas-wrap">' +
                         '<div class="st-mvu-col-head">画布' +
                             ' <span class="st-hint-inline">' + (stSbFreeOn()
-                                ? '自由摆放 · 拖着块随手挪、拖四角改大小（按住 Shift 吸附 8px 网格）'
-                                : '结构排序 · 拖着块换顺序（落点显示插入线）') + '</span>' +
+                                ? '自由摆放 · 可拖拽移动块并拖动四角调整尺寸（按住 Shift 吸附 8px 网格）'
+                                : '结构排序 · 拖拽块调整顺序（落点将显示插入引导线）') + '</span>' +
                         '</div>' +
                         '<div class="st-actions st-sb-cvbar">' +
                             '<button class="st-mini' + (stSbFreeOn() ? ' st-on' : '') + '"' +
@@ -84,8 +84,8 @@
                             '<button class="st-mini" type="button" onclick="stSbSizeResetAll()">' +
                                 '⤡ 尺寸复原</button>' +
                             '<span class="st-hint-inline">' + (stSbFreeOn()
-                                ? '关掉它才是「拖着换顺序」'
-                                : '开着它才能像素级挪位置、拖把手改大小') + '</span>' +
+                                ? '关闭后可恢复为“拖拽调整顺序”模式'
+                                : '开启后支持像素级定位与拖拽调整尺寸') + '</span>' +
                         '</div>' +
                         '<div class="st-sb-canvas" id="st-sb-canvas">' + stSbCanvasHtml() + '</div>' +
                         stSbFrameHtml() +
@@ -109,7 +109,7 @@
             const clsField = c
                 ? '<div class="st-field" style="margin-top:8px">' +
                     '<label for="st-sb-shell-cls">外壳 class' +
-                        ' <span class="st-hint-inline">原稿最外层那个 class，写回时照原样贴回去</span>' +
+                        ' <span class="st-hint-inline">原稿最外层元素的 class，写回时原样保留</span>' +
                     '</label>' +
                     '<input id="st-sb-shell-cls" type="text" value="' + escapeHtml(c) + '"' +
                         ' oninput="stSet(\'card.statusBar.shellCls\',this.value)">' +
@@ -118,7 +118,7 @@
             const extraField = v
                 ? '<div class="st-field st-wide" style="margin-top:8px">' +
                     '<label for="st-sb-shell-extra">外壳附加样式' +
-                        ' <span class="st-hint-inline">接管时从卡里读来的，追加在主题之后</span>' +
+                        ' <span class="st-hint-inline">接管时自角色卡解析获得，追加于主题样式之后</span>' +
                     '</label>' +
                     '<textarea id="st-sb-shell-extra" rows="2"' +
                         ' oninput="stSet(\'card.statusBar.shellExtra\',this.value)">' +
@@ -128,7 +128,7 @@
             return clsField + extraField +
                 '<div class="st-actions" style="margin-top:6px">' +
                     '<button class="st-mini" type="button" onclick="stSbClearShellExtra()">' +
-                        '🧹 按主题重画外壳（丢掉这些）</button>' +
+                        '🧹 按主题重置外壳（清除附加样式）</button>' +
                 '</div>';
         }
 
@@ -144,14 +144,14 @@
             const off = stSbShellOff(sb);
             return '<div class="st-actions" style="margin-top:8px">' +
                 '<button class="st-mini" type="button" onclick="stSbShellToggle()">' +
-                    (off ? '▣ 套用主题外框' : '▢ 不套主题外框（只剩一个裸 div）') +
+                    (off ? '▣ 应用主题外框' : '▢ 移除主题外框（仅保留裸 div）') +
                 '</button>' +
                 '</div>' +
                 '<div class="st-hint">' +
-                (off ? '外壳不带边框 / 底色 / 内边距 —— 解析一张本来没有外框的状态栏时就是这样。' +
-                    '想让它跟着主题走，点上面的按钮。'
-                    : '外壳会带上主题的边框 / 底色 / 内边距 / 字体。' +
-                      '原稿没有这些时，解析会自动把它关掉。') +
+                (off ? '当前外壳不附带边框、背景色与内边距（解析无外框原稿时默认启用此状态）。' +
+                    '如需恢复主题外框，请点击上方按钮。'
+                    : '外壳将应用当前主题的边框、背景色、内边距与字体样式。' +
+                      '若解析的原稿不含外框，系统将自动关闭此项。') +
                 '</div>';
         }
 
@@ -167,7 +167,7 @@
             stSet('card.statusBar.shellExtra', '');
             stSet('card.statusBar.shellCls', '');
             stRerender();
-            stExportMsg('已按主题重画外壳。', 'ok');
+            stExportMsg('已按当前主题重置外壳样式。', 'ok');
         }
 
         function stSbStatusHtml(d, n) {
@@ -184,33 +184,33 @@
 
             const takeBtn = '<button class="st-big st-mvu-install" type="button" id="st-sb-take" ' +
                 'onclick="stSbTakeOver()">' +
-                (d.state === 'foreign' ? '🔗 接管并覆盖卡里的状态栏' : '🔗 读回卡里的结构') + '</button>';
+                (d.state === 'foreign' ? '🔗 接管并覆盖现有状态栏' : '🔗 载入角色卡中的结构') + '</button>';
 
             let state, btns;
             if (d.state === 'none') {
-                state = '卡里还没有「状态栏界面」这条正则 —— 说明这张卡还没装 MVU。' +
-                    '去 MVU 页点「一键添加 MVU」，那条正则会连带一个能编辑的起点一起建出来。';
+                state = '当前角色卡尚未包含「状态栏界面」正则，说明尚未安装 MVU 框架。' +
+                    '请前往 MVU 页面点击「一键添加 MVU」，系统将自动创建可编辑的初始状态栏正则。';
                 btns = '<button class="st-big" type="button" onclick="stSwitchTab(\'mvu\')">' +
-                    '🧮 去 MVU 页</button>';
+                    '🧮 前往 MVU 页面</button>';
             } else if (d.state === 'foreign') {
-                state = '卡里已经有一条「状态栏界面」正则，但<b>不是本编辑器画的</b> —— ' +
-                    '没有结构注释，读不回块列表。可以点<b>「解析」</b>试着把它拆开：' +
-                    '标题 / 文字 / 变量 / 进度条 / 圆点 / 分割线 / 一行多列都认，' +
-                    '认不出来的<b>原样保留成「高级 HTML」块</b>，不会丢内容。' +
-                    '不想解析、直接用画布上的东西顶掉它，就点「直接覆盖」。';
+                state = '当前角色卡已存在「状态栏界面」正则，但<b>并非由本编辑器生成</b>——' +
+                    '缺少结构注释，无法直接还原为块列表。可点击<b>「解析」</b>尝试拆分：' +
+                    '支持识别标题、文本、变量、进度条、圆点、分割线与一行多列，' +
+                    '无法识别的部分将<b>原样保留为「高级 HTML」块</b>，不丢失内容。' +
+                    '若无需解析而直接替换，请点击「直接覆盖」。';
                 btns = '<button class="st-big st-mvu-install" type="button" id="st-sb-parse" ' +
-                        'onclick="stSbParseFromCard()">🔍 解析卡里现有的状态栏</button>' +
+                        'onclick="stSbParseFromCard()">🔍 解析现有状态栏</button>' +
                     '<button class="st-big st-plain" type="button" ' +
                         'onclick="stSbTakeOver()">⇧ 直接覆盖（不解析）</button>';
             } else if (!stEditor.sbOwn) {
-                state = '卡里这条正则带着结构注释，能读回来，只是还没接管。' +
-                    '「读回卡里的结构」= 用卡里那份覆盖画布；「用画布覆盖」= 反过来。' +
-                    '不管走哪边，接管之后画布上的改动才会写回卡里。';
+                state = '角色卡中的状态栏正则包含结构注释，可还原至画布，当前尚未接管。' +
+                    '「载入角色卡中的结构」将以角色卡内容覆盖画布；「用画布覆盖角色卡」则相反。' +
+                    '接管后，画布上的修改将自动写回角色卡。';
                 btns = takeBtn +
                     '<button class="st-big st-plain" type="button" onclick="stSbOverwrite()">' +
-                    '⇧ 用画布覆盖卡里</button>';
+                    '⇧ 用画布覆盖角色卡</button>';
             } else {
-                state = '已接管。画布上任何改动都会立刻重写卡里那条正则。';
+                state = '已接管。画布上的所有修改将自动同步至角色卡的状态栏正则。';
                 btns = '<button class="st-big st-plain" type="button" id="st-sb-write" ' +
                     'onclick="stSbWriteBack()">↻ 立即写回</button>';
             }
@@ -228,31 +228,31 @@
             const r = stEditor.sbParse;
             if (!r) return '';
             const themeName = (ST_SB_THEMES[r.theme] || {}).name || r.theme;
-            const bits = ['认出 ' + r.total + ' 个块'];
-            if (r.raw) bits.push(r.raw + ' 个原样保留成高级 HTML');
-            if (r.keptDecls) bits.push('原样保住 ' + r.keptDecls + ' 条自定义样式');
-            if (r.noShell) bits.push('原稿没有外壳，没套主题盒子');
-            if (r.extra) bits.push('外壳带附加样式');
+            const bits = ['已识别 ' + r.total + ' 个块'];
+            if (r.raw) bits.push(r.raw + ' 个原样保留为高级 HTML');
+            if (r.keptDecls) bits.push('原样保留 ' + r.keptDecls + ' 条自定义样式');
+            if (r.noShell) bits.push('原稿无外框，已关闭主题外壳');
+            if (r.extra) bits.push('外壳含附加样式');
             if (r.styleTags) bits.push(r.styleTags + ' 个 <style> 原样保留');
-            if (r.shellCls) bits.push('外壳 class 保住了');
+            if (r.shellCls) bits.push('已保留外壳 class');
             if (r.cls) {
-                bits.push(r.cls + ' 层 class 保住了' +
-                    (r.clsBare ? '（其中 ' + r.clsBare + ' 层完全交给 CSS）' : ''));
+                bits.push('已保留 ' + r.cls + ' 层 class' +
+                    (r.clsBare ? '（其中 ' + r.clsBare + ' 层完全由 CSS 控制）' : ''));
             }
-            if (r.head) bits.push('其中 ' + r.head + ' 个在 <head> 里，也捞出来了');
+            if (r.head) bits.push('其中 ' + r.head + ' 个位于 <head> 中，已一并提取');
             if (r.pre || r.post) {
-                bits.push('围栏外的原文原样带着（前 ' + String(r.pre || '').length +
+                bits.push('围栏外原文已原样保留（前 ' + String(r.pre || '').length +
                     ' / 后 ' + String(r.post || '').length + ' 字）');
             }
             return '<div class="st-note st-sb-report">🔍 上次解析：' + escapeHtml(bits.join(' · ')) +
-                '；外壳认作「' + escapeHtml(themeName) + '」主题' +
-                (r.themeExact ? '（底色一致）' : '（底色不同，按明暗挑的）') + '。' +
-                (r.textOk ? '文字内容对得上。'
-                    : '<b>⚠ 文字内容和原稿对不上</b> —— 对着原稿核一遍。') +
-                (r.keepOk === false ? '<b>⚠ 有几条保下来的样式没写进产物。</b>' : '') +
+                '；外壳匹配为「' + escapeHtml(themeName) + '」主题' +
+                (r.themeExact ? '（背景色一致）' : '（背景色不同，按明暗度匹配）') + '。' +
+                (r.textOk ? '文本内容校验一致。'
+                    : '<b>⚠ 文本内容与原稿存在差异</b>——请对照原稿核验。') +
+                (r.keepOk === false ? '<b>⚠ 部分保留样式未能写入产物。</b>' : '') +
                 (r.runtimeOk === false
-                    ? '<br><b>🚫 原稿不满足运行时的渲染条件（' + escapeHtml(r.runtimeWhy || '') +
-                      '）—— 玩家那边本来看不到它。</b>写回的是合格包装，已经顺手修好了。'
+                    ? '<br><b>🚫 原稿不满足运行时渲染条件（' + escapeHtml(r.runtimeWhy || '') +
+                      '）——前端原本无法显示该界面。</b>写回时已自动补充标准包装并修复。'
                     : '') +
                 (stSbParseBackup
                     ? ' <button class="st-mini" type="button" onclick="stSbRestoreParsed()">' +
@@ -302,13 +302,13 @@
             }).join('');
             return '<div class="st-field st-wide">' +
                 '<label for="st-' + o.id + '">' + escapeHtml(label) +
-                    ' <span class="st-hint-inline">下拉选，或直接手填</span></label>' +
+                    ' <span class="st-hint-inline">支持下拉选择或手动填写</span></label>' +
                 '<input id="st-' + o.id + '" list="' + dl + '" placeholder="stat_data.好感度"' +
                     ' value="' + escapeHtml(v) + '"' +
                     ' oninput="stSet(\'' + path + '\',this.value)">' +
                 '<datalist id="' + dl + '">' + items + '</datalist>' +
-                (items ? '' : '<div class="st-hint">变量树里还没有变量，路径只能手填。' +
-                    '先去 MVU 页搭好结构，这里就能下拉选了。</div>') +
+                (items ? '' : '<div class="st-hint">变量树中尚无变量，当前仅支持手动填写路径。' +
+                    '在 MVU 页面配置变量结构后，此处即可下拉选择。</div>') +
                 '</div>';
         }
 

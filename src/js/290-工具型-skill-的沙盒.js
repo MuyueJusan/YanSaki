@@ -423,17 +423,17 @@
             const bad = Array.isArray(errs) ? errs : [];
             if (!found.length) {
                 stCode.skillErr = bad.length
-                    ? ('有 ' + bad.length + ' 个文件看着像 skill，但装不了：\n· ' + bad.join('\n· '))
-                    : (mds ? ('看了 ' + mds + ' 个文件，一个能用的都没有（名字解析不出来）。')
-                        : '没接到 skill 文件（.md 要有 SKILL.md 或一级标题；' +
-                          '.js 要有 /*!MANIFEST*/）。');
+                    ? ('发现 ' + bad.length + ' 个疑似 Skill 文件，但无法安装：\n· ' + bad.join('\n· '))
+                    : (mds ? ('共检查 ' + mds + ' 个文件，未解析到可用的 Skill（无法提取名称）。')
+                        : '未检测到有效的 Skill 文件（.md 需为 SKILL.md 或包含一级标题；' +
+                          '.js 需包含 /*!MANIFEST*/ 声明）。');
                 stCode.skillMsg = '';
                 stCodeRepaint();
                 return;
             }
             const m = await stCodeSkillsMerge(found);
             stCode.skillErr = m.saved
-                ? (bad.length ? ('（另有 ' + bad.length + ' 个没装成：' + bad[0] + '）') : '')
+                ? (bad.length ? ('（另有 ' + bad.length + ' 个文件未能安装：' + bad[0] + '）') : '')
                 : stCodeSkillFailText();
             // ⚠ 权限是**导入这一刻**给的，所以「这个能改你的卡」必须**在这一刻**说。
             //   只在列表上挂个 ✏️ 徽章是不够的：用户点完「装」就走了，
@@ -441,11 +441,11 @@
             //   移除也很简单（列表上每行都有「移除」），所以这里给的是**提示**不是拦截
             const writers = found.filter(sk => sk.kind === 'tool' && sk.tool &&
                 stCodeSkillPermsOf(sk).indexOf('card.write') >= 0);
-            stCode.skillMsg = fromWhat + '导入 ' + m.added + ' 个，现在一共 ' + m.total + ' 个。' +
+            stCode.skillMsg = fromWhat + '成功导入 ' + m.added + ' 个，当前共 ' + m.total + ' 个。' +
                 (writers.length
                     ? '\n⚠ 其中 ' + writers.length + ' 个（' + writers.map(sk => sk.name).join('、') +
-                      '）申请了 card.write —— 它们能在你没让它们动的时候改这张卡。\n' +
-                      '不放心就在下面把它移除（移除立即生效）。'
+                      '）申请了 card.write 权限，具备直接修改当前角色卡的能力。\n' +
+                      '如不信任该 Skill，请在下方列表中立即移除。'
                     : '');
             stCodeRepaint();
             stCodeFlash(writers.length

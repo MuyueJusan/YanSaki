@@ -8,8 +8,8 @@
             const hitSet = new Set(stBookFindIdx(entries));
             const noHit = entries.length > 0 && stBookFindActive() && hitSet.size === 0;
             return stPaneHead('📖 世界书',
-                '卡内世界书 <code>character_book</code>。这里写好的条目会跟着卡一起导出，' +
-                '酒馆模式导入这张卡时会自动读进来。条目的字段和 SillyTavern 的世界书编辑器一一对应。') +
+                '角色卡内置世界书（<code>character_book</code>）。此处编辑的条目将随角色卡一并导出，' +
+                '在酒馆模式导入该角色卡时自动加载。各条目字段与 SillyTavern 世界书编辑器一一对应。') +
                 stAiExpandPanel() +
                 '<div class="st-grid">' +
                     stInput('世界书名字', 'card.bookName', {
@@ -30,8 +30,8 @@
                       '<div class="st-find-empty" id="st-book-find-empty"' +
                           (noHit ? '' : ' hidden') + '>' +
                           '没有匹配的条目（共 ' + entries.length + ' 条被筛掉）。' +
-                          '换个词，或者点上面的「重置」。</div>'
-                    : '<div class="st-empty">还没有条目。点下面的「✚ 添加条目」。</div>') +
+                          '请更换关键词或点击上方「重置」。</div>'
+                    : '<div class="st-empty">暂无世界书条目，请点击下方「✚ 添加条目」。</div>') +
                 '<div class="st-actions">' +
                     '<button class="st-big" type="button" onclick="stAddEntry()">✚ 添加条目</button>' +
                     (entries.length
@@ -49,7 +49,7 @@
                 (e.constant ? '<span class="st-chip st-const">常驻</span>' : '') +
                 '<span class="st-chip">' + escapeHtml(WI_POS_LABEL[e.position] || '?') + '</span>' +
                 '<span class="st-entry-sum">' +
-                    (e.comment ? escapeHtml(e.comment) : '<i>（没写备注）</i>') +
+                    (e.comment ? escapeHtml(e.comment) : '<i>（未填备注）</i>') +
                     (keys ? ' · ' + escapeHtml(keys.slice(0, 40)) : '') +
                 '</span>';
             // 多选那个勾选框。⚠ 它待在 <summary> 里，而点 <summary> 会开合 <details> ——
@@ -66,19 +66,19 @@
                     stAiEntryPanel(e, i) +
                     '<div class="st-grid">' +
                         stInput('备注 comment', p + '.comment', {
-                            id: 'e' + i + '-comment', ph: '只给自己看，比如「好感度系统」'
+                            id: 'e' + i + '-comment', ph: '仅供自用标识，例如「好感度系统」'
                         }) +
                         // 关键词 / 次关键词用标签控件：一个词一个圆角矩形，
                         // 回车落一个、点 × 删一个。存的还是数组，只是编辑手感换了
                         stTags('关键词 keys', p + '.keysText', {
                             id: 'e' + i + '-keys',
-                            ph: '输入后回车落一个词（逗号也行）',
-                            hint: '回车落一个 · 点 × 删掉'
+                            ph: '输入后按回车键确认（亦支持逗号分隔）',
+                            hint: '按回车键确认 · 点击 × 移除'
                         }) +
                         stTags('次关键词 secondary_keys', p + '.secondaryKeysText', {
                             id: 'e' + i + '-sec',
-                            ph: '输入后回车落一个词',
-                            hint: '回车落一个 · 点 × 删掉'
+                            ph: '输入后按回车键确认',
+                            hint: '按回车键确认 · 点击 × 移除'
                         }) +
                         stArea('内容 content', p + '.content', {
                             id: 'e' + i + '-content', rows: 6, tall: true

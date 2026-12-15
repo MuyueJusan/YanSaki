@@ -124,7 +124,7 @@
             setTavernStatus(on
                 ? (has
                     ? '酒馆模式已开启 · ' + (aiConfig.tavernCard ? '角色「' + aiConfig.tavernCard.name + '」' : '仅世界书') + ' · 已停用原系统提示词'
-                    : '酒馆模式已开启，但还没导入角色卡或世界书')
+                    : '酒馆模式已启用，尚未导入角色卡或世界书')
                 : '酒馆模式已关闭 · 已恢复原系统提示词',
                 on && !has ? 'err' : '');
         }

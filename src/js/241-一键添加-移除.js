@@ -41,8 +41,7 @@
                 s.name = ST_MVU_ZOD_NAME;
                 s.enabled = true;
                 s.content = stMvuZodCode();
-                s.info = '变量结构校验（zod）。内容由「变量结构」页自动生成 —— ' +
-                    '在那边改结构，这里会跟着重写。';
+                s.info = '变量结构校验脚本（zod），由「变量结构」页自动生成并同步更新。';
                 c.thScripts.push(s);
                 did.push('脚本「Zod」');
             }
@@ -92,7 +91,7 @@
                 const cur = String(c.firstMes || '');
                 if (!cur.trim()) {
                     c.firstMes = ST_MVU_PLACEHOLDER;
-                    did.push('开场白（原来是空的，已补占位符）');
+                    did.push('开场白（原内容为空，已补充占位符）');
                 } else {
                     c.firstMes = cur.replace(/\s+$/, '') + '\n\n' + ST_MVU_PLACEHOLDER;
                     did.push('开场白末尾的状态栏占位符');
@@ -115,19 +114,19 @@
                         // 再点一次「一键添加」会冒一句「反推出 0 个变量」，
                         // 看着像出了错，其实什么都没发生
                         const n = stMvuCount(c.mvu.nodes);
-                        if (n) did.push('从卡里已有的 Zod 反推出 ' + n + ' 个变量');
+                        if (n) did.push('已从现有 Zod 脚本解析出 ' + n + ' 个变量');
                     }
                 } else {
                     const mine = stMvuCount(c.mvu.nodes);
                     const go = mine && window.confirm(
-                        '卡里已有的 Zod 结构认不出来，本编辑器读不回变量树。\n\n' +
-                        '继续会用你在编辑器里搭的 ' + mine + ' 个变量覆盖它。确定吗？');
+                        '角色卡中现有的 Zod 结构无法识别，本编辑器未能还原为变量树。\n\n' +
+                        '继续操作将以编辑器当前的 ' + mine + ' 个变量覆盖原有结构，确定继续吗？');
                     if (go) {
-                        did.push('⚠ 用编辑器里的结构覆盖了卡里原有的 Zod');
+                        did.push('⚠ 已使用编辑器结构覆盖原有的 Zod 脚本');
                     } else {
                         own = false;
-                        did.push('⚠ 卡里的 Zod 写法认不出来，没有接管 —— ' +
-                            '变量结构可以编辑，但改动不会写回这张卡');
+                        did.push('⚠ 现有 Zod 结构无法识别，未自动接管——' +
+                            '可继续编辑变量结构，但修改暂不会写回角色卡');
                     }
                 }
             }
@@ -144,8 +143,8 @@
             } else {
                 stEditor.sbOwn = false;
                 if (stSbDetect().state === 'foreign') {
-                    did.push('⚠ 卡里已有状态栏，不是本编辑器画的 —— 没接管，' +
-                        '「状态栏」页里可以接管');
+                    did.push('⚠ 角色卡已包含外部状态栏，未自动接管，' +
+                        '可前往「状态栏」页手动接管或解析');
                 }
             }
 
@@ -188,7 +187,7 @@
                 c.firstMes = String(c.firstMes)
                     .split(ST_MVU_PLACEHOLDER).join('')
                     .replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '');
-                did.push('开场白里的状态栏占位符');
+                did.push('开场白中的状态栏占位符');
             }
             stEditor.mvuOwn = false;
             // 状态栏那条正则也被上面删掉了 —— 块列表没有落脚点，接管标记一并清掉，

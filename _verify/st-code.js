@@ -1149,7 +1149,7 @@ const MOCK_SRC = `
     check('「关」档最多 4 步改卡', await ev(`(function(){
       return stCodeSession().msgs.filter(m => m.role === 'tool').length; })()`), 4);
     check('用满步数会留一条提示', await ev(`(function(){
-      return stCodeSession().msgs.some(m => m.role === 'note' && /用满/.test(m.content)); })()`), true);
+      return stCodeSession().msgs.some(m => m.role === 'note' && /步修改上限/.test(m.content)); })()`), true);
 
     // 只读工具**不吃步数**：同是「关」档（4 步），连读 6 次之后照样能改卡。
     // ⚠ 这条是「读卡 + 读状态栏 + 读 Zod 就把预算用光、真正要改的那一下没预算了」的回归
@@ -1227,7 +1227,7 @@ const MOCK_SRC = `
     await ev(`stCodeSend()`, true);
     await sleep(300);
     check('对照组：能改卡的 skill 照样吃步数，4 步就停', await ev(`(function(){
-      return stCodeSession().msgs.some(m => m.role === 'note' && /用满/.test(m.content)); })()`), true);
+      return stCodeSession().msgs.some(m => m.role === 'note' && /步修改上限/.test(m.content)); })()`), true);
 
     await ev(`(async function(){ stCode.skills = []; await stCodeSaveSkills(); return true; })()`, true);
 
@@ -1241,7 +1241,7 @@ const MOCK_SRC = `
     check('一直读会在只读上限上停住（不是无限转圈）', await ev(`(function(){
       return stCodeSession().msgs.filter(m => m.role === 'tool').length; })()`), 40);
     check('叫停时给的是「连着读」那条提示', await ev(`(function(){
-      return stCodeSession().msgs.some(m => m.role === 'note' && /连着读/.test(m.content)); })()`), true);
+      return stCodeSession().msgs.some(m => m.role === 'note' && /连续读取/.test(m.content)); })()`), true);
 
     await ev(`(function(){ stCode.think = 'mid'; return true; })()`);
 
@@ -1480,7 +1480,7 @@ const MOCK_SRC = `
     check('删掉一个会话', await ev(`stCode.sessions.length`), 1);
     check('删的是当前会话时会自动切走',
       await ev(`stCode.sessionId !== ${JSON.stringify(sid1)}`), true);
-    check('对话框被问过一句', await ev(`window.__dlg.some(m => /删掉会话/.test(m))`), true);
+    check('对话框被问过一句', await ev(`window.__dlg.some(m => /删除会话/.test(m))`), true);
 
     // 上限
     await ev(`(function(){ for (let i = 0; i < 50; i++) stCodeNewSession(false); return true; })()`);
@@ -1536,7 +1536,7 @@ const MOCK_SRC = `
     check('非 md 的文件不会被收进来', await ev(`stCode.skills.length`), 0);
     // ⚠ 导入的反馈现在挂在 stCode.skillErr / skillMsg 上，**不再借 stCode.err** ——
     //   那个只在会话为空时才渲染得出来，有消息的时候用户什么都看不到
-    check('一个都没找到时会给出提示', /没接到 skill 文件/.test(await ev(`stCode.skillErr`)), true);
+    check('一个都没找到时会给出提示', /未检测到有效的 Skill 文件/.test(await ev(`stCode.skillErr`)), true);
     check('导入的反馈不再借 stCode.err', await ev(`stCode.err`), '');
 
     await ev(`(function(){
@@ -1641,7 +1641,7 @@ const MOCK_SRC = `
     await ev(`(function(){ stCode.skills = []; stCodeSaveSkills();
       stCode.skillUrl = 'https://github.com/o/empty'; stCode.skillErr = ''; return true; })()`);
     await ev(`stCodeImportUrl()`, true);
-    check('仓库里没有 SKILL.md 时说清楚', await ev(`/没有 SKILL.md/.test(stCode.skillErr)`), true);
+    check('仓库里没有 SKILL.md 时说清楚', await ev(`/未找到 SKILL.md/.test(stCode.skillErr)`), true);
     check('失败时不会留下半个 skill', await ev(`stCode.skills.length`), 0);
 
     // 限流要给人话，不是甩一个 HTTP 403
@@ -1650,7 +1650,7 @@ const MOCK_SRC = `
     } });
     await ev(`(function(){ stCode.skillUrl = 'https://github.com/o/busy'; stCode.skillErr = ''; return true; })()`);
     await ev(`stCodeImportUrl()`, true);
-    check('限流给的是人话', await ev(`/限流/.test(stCode.skillErr)`), true);
+    check('限流给的是人话', await ev(`/请求受限/.test(stCode.skillErr)`), true);
 
     // 内网地址在「从链接导入」这条路上也要挡
     await ev(`(function(){ stCode.skillUrl = 'http://127.0.0.1/skills/SKILL.md'; stCode.skillErr = ''; return true; })()`);
@@ -2180,7 +2180,7 @@ const MOCK_SRC = `
     check('兜底截断：存储侧截到上限', await ev(`stCode.memo.length`), 4000);
     check('截断之后计数器说的是人话',
       await ev(`document.getElementById('st-code-memo-count').textContent`),
-      '⚠ 已到上限 4000 字，再写不会保存 —— 请先删掉几条');
+      '⚠ 已达字数上限（4000 字），新增内容将无法保存，请先删除部分条目');
     check('并且变红（class 里带 st-bad）',
       await ev(`document.getElementById('st-code-memo-count').className`),
       v => /st-bad/.test(v), '含 st-bad');
@@ -2715,11 +2715,11 @@ registerMvuSchema(结构);`;
       v => /英文字母/.test(v));
     check('和内置工具重名被拒（否则模型永远调不到它）',
       await ev(`stCodeManifestOf('/*!MANIFEST {"name":"read_card","description":"d"}!*/').why`),
-      v => /重名/.test(v));
+      v => /冲突/.test(v));
     check('要了宿主没有的能力被拒（不假装给了）',
       await ev(`stCodeManifestOf(
         '/*!MANIFEST {"name":"a_b","description":"d","perm":["fetch_url"]}!*/').why`),
-      v => /能力/.test(v));
+      v => /暂不支持的权限/.test(v));
     check('没写 description 被拒',
       await ev(`stCodeManifestOf('/*!MANIFEST {"name":"a_b"}!*/').why`),
       v => /description/.test(v));
@@ -3138,12 +3138,12 @@ registerMvuSchema(结构);`;
 
     // —— 面板与 system 上要看得见 ——
     check('面板上出现了「能改卡」的警示', await ev(
-      `/能改卡/.test(stCodeSkillPopHtml())`), true);
+      `/可修改角色卡/.test(stCodeSkillPopHtml())`), true);
     check('面板上列出了沙盒里能调的工具名', await ev(
       `(function(){ const h = stCodeSkillPopHtml();
-        return /沙盒里能调/.test(h) && /read_card/.test(h); })()`), true);
+        return /沙盒授权接口/.test(h) && /read_card/.test(h); })()`), true);
     check('没申请能力的那个会说明「读不到卡」', await ev(
-      `/读不到卡/.test(stCodeSkillPopHtml())`), true);
+      `/无角色卡读取权限/.test(stCodeSkillPopHtml())`), true);
     check('system 里标明它自己也能读改卡', await ev(
       `/它自己也能读改卡/.test(stCodeSystem())`), true);
     check('system 里说清走的是同一套工具', await ev(
@@ -3311,14 +3311,14 @@ registerMvuSchema(结构);`;
     //   面板于是把申请了进度的 skill 说成「读不到卡」，用户会以为它什么都做不了
     check('面板不会把「只申请了进度」的 skill 说成读不到卡', await ev(`(function(){
       const h = stCodeSkillPopHtml();
-      return /能报进度/.test(h) && /只能往界面上报进度/.test(h); })()`), true);
+      return /支持进度上报/.test(h) && /支持向界面上报进度/.test(h); })()`), true);
 
     // —— 面板文档里要写清「不用 await」—— 写错的话 skill 会等一个不存在的回信 ——
     check('面板文档里说清了 host.progress 不用 await', await ev(`(function(){
       const h = stCodeSkillPopHtml();
-      return /host\\.progress/.test(h) && /不用 await/.test(h); })()`), true);
+      return /host\\.progress/.test(h) && /无需 await/.test(h); })()`), true);
     check('面板文档里说清了太快会被丢', await ev(
-      `/太快会被丢/.test(stCodeSkillPopHtml())`), true);
+      `/上报间隔不得低于/.test(stCodeSkillPopHtml())`), true);
 
     // —— 拒绝理由不能把 progress 说成工具（说了的话 skill 会去 host.call 它）——
     r = await ev(`stCodeTool('prog_yes', {})`, true);

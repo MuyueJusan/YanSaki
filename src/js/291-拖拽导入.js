@@ -50,13 +50,13 @@
             }
             if (!files.length) files = flat;
             if (!files.length) {
-                stCode.skillErr = '没接到文件。拖文件夹的话浏览器要先把目录读完，稍等一下再试。';
+                stCode.skillErr = '未接收到有效文件。若拖入文件夹，请等待浏览器完成目录读取后重试。';
                 stCode.skillMsg = '';
                 stCodeRepaint();
                 return;
             }
             const r = await stCodeImportFiles(files);
-            await stCodeSkillsApply(r.found, r.mds + r.js, '拖进来 ', r.errs);
+            await stCodeSkillsApply(r.found, r.mds + r.js, '拖入导入：', r.errs);
         }
 
         // 递归展开一个拖进来的目录项。

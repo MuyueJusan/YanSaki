@@ -164,7 +164,7 @@
             const body =
                 stAiStatusHtml(stAiCfg()) +
                 '<div class="st-checks">' +
-                    '<label class="st-check" title="把其他条目的备注 / 关键词 / 正文摘要一并交给模型，免得改出来的东西跟别处打架">' +
+                    '<label class="st-check" title="将其他条目的备注、关键词与正文摘要一并提交模型参考，避免内容冲突或重复">' +
                         '<input type="checkbox"' + (ui.enRef ? ' checked' : '') +
                         ' onchange="stAiUiSetR(\'enRef\',this.checked)">' +
                         '<span>参考其他世界书条目（' + (ui.enRef ? refRows.length + ' 条' : '已关闭') + '）</span>' +
@@ -174,19 +174,18 @@
                     ? '<div class="st-ai-chips">' + stAiChips(scopes, scope, 'stAiRefPick') + '</div>' +
                       (refRows.length
                           ? '<div class="st-ai-refs">' + escapeHtml(refRows.slice(0, 40).map(r =>
-                                '· ' + (r.e.comment || '（无备注）') +
+                                '· ' + (r.e.comment || '（未填备注）') +
                                 '｜' + (WI_POS_LABEL[r.e.position] || '?') +
                                 (r.e.enabled ? '' : '（已停用）')).join('\n')) +
-                            (refRows.length > 40 ? '\n…还有 ' + (refRows.length - 40) + ' 条没列出来' : '') +
+                            (refRows.length > 40 ? '\n…其余 ' + (refRows.length - 40) + ' 条未展开' : '') +
                             '</div>'
-                          : '<div class="st-note">按这个范围挑不出别的条目（可能别的都是空壳，' +
-                            '或者本条就是唯一一条）。</div>')
+                          : '<div class="st-note">当前范围内无可参考条目（其余条目可能均为空或仅存在本条）。</div>')
                     : '') +
-                '<div class="st-sub">改写要求 <span class="st-hint-inline">可多选，会按顺序拼成指令</span></div>' +
+                '<div class="st-sub">改写要求 <span class="st-hint-inline">支持多选，将按顺序合并为指令</span></div>' +
                 '<div class="st-ai-chips">' + stAiChipsMulti(ST_AI_REQ_PRESETS, ui.enReq, 'stAiEnReqToggle') + '</div>' +
                 '<div class="st-grid"><div class="st-field st-wide">' +
                     '<label for="st-ai-enreq-' + i + '">额外要求 <span class="st-hint-inline">' +
-                        '自由写，比如「保留原来的关键词，只把正文写细」</span></label>' +
+                        '自由填写，例如「保留原有关键词，仅扩充正文细节」</span></label>' +
                     '<input id="st-ai-enreq-' + i + '" type="text" value="' + escapeHtml(ui.enReqFree) + '"' +
                         ' oninput="stAiUiSet(\'enReqFree\',this.value)">' +
                 '</div></div>' +
@@ -196,17 +195,17 @@
                     ? '<div class="st-grid"><div class="st-field st-wide">' +
                         '<label for="st-ai-enmood-' + i + '">氛围描述</label>' +
                         '<input id="st-ai-enmood-' + i + '" type="text" value="' + escapeHtml(ui.enMoodFree) + '"' +
-                            ' placeholder="比如：冷硬、克制，不写多余的心理活动"' +
+                            ' placeholder="例如：冷峻克制，减少多余心理描写"' +
                             ' oninput="stAiUiSet(\'enMoodFree\',this.value)">' +
                       '</div></div>'
                     : '') +
                 '<div class="st-sub">正文格式</div>' +
                 '<div class="st-ai-chips">' + stAiChips(ST_AI_FORMAT_PRESETS, ui.enFormat, 'stAiEnFormatPick') + '</div>' +
                 '<div class="st-checks">' +
-                    '<label class="st-check" title="勾上 = 只把新正文写回去，关键词 / 位置 / 深度 / 顺序全部保持原样">' +
+                    '<label class="st-check" title="启用后仅替换正文内容，原有关键词、位置、深度与顺序保持不变">' +
                         '<input type="checkbox"' + (ui.enKeepMeta ? ' checked' : '') +
                         ' onchange="stAiUiSetR(\'enKeepMeta\',this.checked)">' +
-                        '<span>只改正文，保留原关键词 / 位置 / 深度 / 顺序</span></label>' +
+                        '<span>仅修改正文，保留原关键词 / 位置 / 深度 / 顺序</span></label>' +
                 '</div>' +
                 stAiPlanPreview(stAiEntryPlan(e)) +
                 '<div class="st-actions">' +
@@ -230,10 +229,10 @@
                 (ui.enMsg && ui.enMsgId === e.id
                     ? '<div class="st-ai-status st-ok">✅ ' + escapeHtml(ui.enMsg) + '</div>' : '') +
                 (pv
-                    ? '<div class="st-sub">生成结果（还没套用）</div>' +
+                    ? '<div class="st-sub">生成结果（尚未套用）</div>' +
                       '<div class="st-ai-kv">正文 ' + String(e.content || '').length + ' 字 → ' +
                           String(pv.content || '').length + ' 字 · ' +
-                          (ui.enKeepMeta ? '套用时只换正文' : '套用时关键词 / 位置等也一并按模型的来') + '</div>' +
+                          (ui.enKeepMeta ? '套用时仅替换正文' : '套用时同步更新关键词与位置参数') + '</div>' +
                       stAiEntryPreviewHtml([pv])
                     : '');
 
@@ -279,12 +278,12 @@
                 // 生成期间用户可能把这一条删了 / 挪走了 —— 回来时按 id 重新找一遍，
                 // 别拿着一个已经失效的下标往数组里写
                 const cur = (stEditor.card.bookEntries || []).find(x => x.id === id);
-                if (!cur) throw new Error('这一条已经不在世界书里了（生成期间被删掉了？）。');
+                if (!cur) throw new Error('目标条目已不存在于世界书中（可能已在生成期间被删除）。');
                 stAiUi.enRaw = text;
                 const j = stAiJsonOf(text);
                 if (!j.ok) {
-                    throw new Error('模型没返回合法 JSON（' + j.error +
-                        '）。可以点「复制原始回复」看看它到底说了什么。');
+                    throw new Error('模型未返回有效 JSON（' + j.error +
+                        '），可点击「复制原始回复」查看详细响应。');
                 }
                 // 有些模型会习惯性包一层：裸数组、{entry:{}}、{entries:[{}]} 都认
                 let obj = j.value;
@@ -295,7 +294,7 @@
                     else if (Array.isArray(obj.items)) obj = obj.items[0];
                 }
                 const one = stAiEntryFromAi(obj);
-                if (!one) throw new Error('解析出来的条目是空的（没正文也没关键词）。');
+                if (!one) throw new Error('解析得到的条目为空（既无正文也无关键词）。');
                 stAiUi.enPreview = { id: id, entry: one };
                 // 这一条改写的用量，认领到这一条上（enMsgId 不对的话它会串到别的条目面板里）
                 stAiUi.enMsg = stAiUsageWith('');
@@ -388,7 +387,7 @@
                     { cfg: cfg, temperature: cfg.temperature, maxTokens: Math.max(1024, cfg.maxTokens) });
                 stAiUi.grRaw = text;
                 const j = stAiJsonOf(text);
-                if (!j.ok) throw new Error('模型没返回合法 JSON（' + j.error + '）。可以点「复制原始回复」看看它到底说了什么。');
+                if (!j.ok) throw new Error('模型未返回有效 JSON（' + j.error + '），可点击「复制原始回复」查看详细响应。');
                 let arr = stAiPickArray(j.value, ['greetings', 'messages', 'items', 'list']);
                 // 有些模型会偷懒回一个裸字符串
                 if (!arr && typeof j.value === 'string') arr = [j.value];
@@ -400,11 +399,11 @@
                     }
                     return String(g == null ? '' : g);
                 }).map(s => s.trim()).filter(Boolean);
-                if (!list.length) throw new Error('解析出来的开场白都是空的。');
+                if (!list.length) throw new Error('解析得到的开场白均为空。');
                 stAiUi.grPreview = list;
                 // 用量挂在状态行上（段数对不上时跟那句话拼成一句）
                 stAiUi.grMsg = stAiUsageWith(list.length !== plan.count
-                    ? '要了 ' + plan.count + ' 段，模型给了 ' + list.length + ' 段。'
+                    ? '请求生成 ' + plan.count + ' 段，模型实际返回 ' + list.length + ' 段。'
                     : '');
             } catch (e) {
                 stAiUi.grErr = stAiErrText(e);
@@ -425,7 +424,7 @@
             } else {
                 c.firstMes = list[0];
                 stAiUi.grMsg = '已覆盖主开场白（' + String(list[0]).length + ' 字）。' +
-                    (list.length > 1 ? '另外 ' + (list.length - 1) + ' 段没有用到 —— 想留就切到「追加为备选」再点一次。' : '');
+                    (list.length > 1 ? '其余 ' + (list.length - 1) + ' 段未写入；如需保留，请切换至「追加为备选」后重新套用。' : '');
             }
             stAiUi.grPreview = null;
             stAiUi.grRaw = '';

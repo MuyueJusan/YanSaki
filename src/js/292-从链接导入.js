@@ -9,14 +9,14 @@
             if (stCode.skillBusy) return;
             const raw = String(stCode.skillUrl || '').trim();
             if (!raw) {
-                stCode.skillErr = '先贴一个地址。';
+                stCode.skillErr = '请先输入或粘贴链接地址。';
                 stCode.skillMsg = '';
                 stCodeRepaint();
                 return;
             }
             stCode.skillBusy = true;
             stCode.skillErr = '';
-            stCode.skillMsg = '正在取…';
+            stCode.skillMsg = '正在获取…';
             stCodeRepaint();
             let r;
             try {
@@ -31,14 +31,14 @@
             stCode.skillBusy = false;
             if (!r.found.length) {
                 stCode.skillErr = (r.errs && r.errs.length)
-                    ? ('取回来了，但装不了：\n· ' + r.errs.join('\n· '))
-                    : '取回来了，但里面没有能用的 skill（名字解析不出来）。';
+                    ? ('已获取内容，但无法安装：\n· ' + r.errs.join('\n· '))
+                    : '已获取内容，但未包含可用的 Skill（无法提取名称）。';
                 stCode.skillMsg = '';
                 stCodeRepaint();
                 return;
             }
             stCode.skillMsg = r.note || '';
-            await stCodeSkillsApply(r.found, 0, '从链接 ', r.errs);
+            await stCodeSkillsApply(r.found, 0, '从链接导入：', r.errs);
         }
 
         function stCodeSkillDrop(name) {
@@ -51,8 +51,8 @@
 
         function stCodeSkillClear() {
             if (!stCode.skills.length) return;
-            if (!window.confirm('清空全部 ' + stCode.skills.length +
-                ' 个 skill？（只是从本机浏览器里删掉，磁盘上的文件不动）')) return;
+            if (!window.confirm('确定清空全部 ' + stCode.skills.length +
+                ' 个 Skill 吗？（仅从当前浏览器本地移除，不影响磁盘上的原文件）')) return;
             stCode.skills = [];
             stCodeSaveSkills();
             stCodeRepaint();

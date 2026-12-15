@@ -126,11 +126,11 @@
 
         function stMvuRemoveClick() {
             const d = stMvuDetect();
-            if (!d.hasAny) { stExportMsg('这张卡里没找到 MVU 组件。', 'warn'); return; }
-            if (!confirm('确定要移除这张卡的 MVU 吗？\n\n' +
-                '会删掉：MVU / Zod 两个脚本、四条 MVU 世界书条目、五条 MVU 正则，' +
-                '以及开场白里的状态栏占位符。\n\n' +
-                '变量结构本身会留着（还在草稿里），随时可以再加回来。')) return;
+            if (!d.hasAny) { stExportMsg('当前角色卡未检测到 MVU 组件。', 'warn'); return; }
+            if (!confirm('确认移除当前角色卡的 MVU 框架？\n\n' +
+                '将移除：MVU / Zod 两个脚本、四条 MVU 世界书条目、五条 MVU 正则，' +
+                '以及开场白中的状态栏占位符。\n\n' +
+                '变量结构仍保留于草稿中，后续可随时重新添加。')) return;
             const did = stMvuRemove();
             stExportMsg(did.length ? '已移除：' + did.join('、') : '没有可移除的组件。',
                 did.length ? 'ok' : 'warn');
@@ -143,20 +143,20 @@
             const total = stMvuCount(c.mvu.nodes);
             const roots = c.mvu.nodes.length;
             return stPaneHead('🧮 MVU 变量框架',
-                '酒馆助手的 <b>MVU（Magical Variable Update）</b>：让 AI 在回复末尾输出结构化命令，' +
-                '由框架校验后改写楼层的 <code>stat_data</code>。' +
-                '在左边搭变量结构，<b>Zod / initvar / 更新规则会跟着自动生成</b>，不用手写代码。' +
-                '本应用只负责写进卡里，不会执行脚本。') +
+                '酒馆助手 <b>MVU（Magical Variable Update）</b>变量框架：由 AI 在回复末尾输出结构化更新指令，' +
+                '经框架校验后写入当前楼层的 <code>stat_data</code>。' +
+                '在左侧配置变量结构后，<b>Zod 校验脚本、initvar 及更新规则将自动生成</b>，无需手写代码。' +
+                '本应用仅负责写入角色卡，不执行运行时脚本。') +
                 stMvuStatusHtml(d) +
                 (total
-                    ? '<div class="st-note">共 ' + total + ' 个变量 · ' + roots + ' 个顶层' +
+                    ? '<div class="st-note">共 ' + total + ' 个变量 · ' + roots + ' 个顶层节点' +
                       (stEditor.mvuOwn
-                          ? '　·　<b>结构改动会自动同步</b>到 Zod 与 initvar'
-                          : '　·　结构改动<b>不会</b>回写（这张卡的 MVU 不是本编辑器建的' +
+                          ? '　·　<b>结构变更将自动同步</b>至 Zod 与 initvar'
+                          : '　·　结构变更<b>暂不</b>写回角色卡（该 MVU 配置并非由本编辑器创建' +
                             (d.zodScript && stMvuZodParsed().state !== 'ok'
-                                ? '，而且卡里的 Zod 写法认不出来、读不回变量树'
+                                ? '，且现有 Zod 结构无法还原为变量树'
                                 : '') +
-                            '。改完点上面的按钮接管）') +
+                            '；如需接管，请点击上方按钮确认）') +
                       '</div>'
                     : '') +
                 '<div class="st-mvu-presets">' +
@@ -171,7 +171,7 @@
                         '<div class="st-mvu-col-head">变量大纲</div>' +
                         (c.mvu.nodes.length
                             ? stMvuOutlineRows(c.mvu.nodes, 0)
-                            : '<div class="st-empty">还没有变量。<br>用上面的「常用变量」快速起个头。</div>') +
+                            : '<div class="st-empty">暂无变量。<br>可使用上方「常用变量」快速初始化。</div>') +
                         '<div class="st-actions">' +
                             '<button class="st-mini" type="button" id="st-mvu-add-root" ' +
                                 'onclick="stMvuAddNode(\'\')">✚ 添加变量</button>' +
@@ -213,18 +213,18 @@
 
             let state, btns;
             if (complete) {
-                state = '这张卡已经装好 MVU 了，7 类组件齐全。' +
+                state = '当前角色卡已完整配置 MVU（7 类组件齐全）。' +
                     (stEditor.mvuOwn
-                        ? '下面的结构改动会自动同步进 Zod 与 initvar。'
-                        : '卡里的 Zod 写法认不出来，<b>没有接管</b> —— ' +
-                          '结构改动不会写回这张卡。点「接管」并确认后才会覆盖它。');
+                        ? '下方变量结构的修改将自动同步至 Zod 与 initvar。'
+                        : '角色卡中现有的 Zod 写法无法识别，<b>尚未接管</b>——' +
+                          '当前修改不会写回角色卡，请点击「接管」并确认后覆盖。');
                 btns = (canTakeOver ? installBtn : '') + removeBtn;
             } else if (d.hasAny) {
-                state = '这张卡有 MVU 的一部分组件，还缺 ' + missing + ' 类。' +
-                    '点「补齐」会把缺的加上，已有的不动。';
+                state = '当前角色卡包含部分 MVU 组件，尚缺 ' + missing + ' 类。' +
+                    '点击「补齐」将补充缺失项并保留现有配置。';
                 btns = installBtn + removeBtn;
             } else {
-                state = '这张卡还没有 MVU。点下面这个按钮，会一次加好：' +
+                state = '当前角色卡尚未配置 MVU 框架。点击下方按钮将一次性添加：' +
                     '<b>2 个脚本</b>（MVU 本体 + Zod 结构）、<b>4 条世界书</b>' +
                     '（[InitVar] / 变量列表 / 更新规则 / 输出格式）、<b>5 条正则</b>' +
                     '（隐藏 + 美化变量更新、状态栏占位符），以及<b>开场白末尾的状态栏占位符</b>。';
@@ -324,7 +324,7 @@
                             '<button class="st-mini st-danger" type="button"' +
                                 ' onclick="stDelListItem(\'' + p + '.options\',' + i + ')">✕</button>' +
                             '</div>').join('')
-                        : '<div class="st-empty">还没有可选值。</div>') +
+                        : '<div class="st-empty">暂无可选值。</div>') +
                     '<div class="st-actions"><button class="st-mini" type="button"' +
                         ' onclick="stAddListItem(\'' + p + '.options\')">✚ 添加可选值</button></div>' +
                     '</div>';
@@ -365,7 +365,7 @@
         }
 
         function stMvuChildRows(n) {
-            if (!n.children.length) return '<div class="st-empty">还没有子字段。</div>';
+            if (!n.children.length) return '<div class="st-empty">暂无子字段。</div>';
             return n.children.map((ch, i) => {
                 const lit = "'" + ch.id + "'";
                 return '<div class="st-mvu-crow' +
@@ -389,12 +389,12 @@
         function stMvuPreviewHtml() {
             const esc = s => escapeHtml(String(s));
             return '<details class="st-mvu-preview">' +
-                '<summary>生成的内容（' +
-                    (stEditor.mvuOwn ? '改结构会自动重写' : '装好 MVU 后会自动写进卡里') + '）</summary>' +
+                '<summary>生成内容预览（' +
+                    (stEditor.mvuOwn ? '结构变更时自动同步' : '安装 MVU 后自动写入角色卡') + '）</summary>' +
                 '<div class="st-sub">Zod 脚本（变量结构校验）</div>' +
                 '<pre class="st-json st-mvu-code">' + esc(stMvuZodCode()) + '</pre>' +
                 '<div class="st-sub">[InitVar] 条目内容（初始值 YAML）</div>' +
-                '<pre class="st-json st-mvu-code">' + esc(stMvuInitVarYaml() || '（还没有变量）') + '</pre>' +
+                '<pre class="st-json st-mvu-code">' + esc(stMvuInitVarYaml() || '（暂无变量）') + '</pre>' +
                 '<div class="st-sub">[mvu_update]变量更新规则</div>' +
                 '<pre class="st-json st-mvu-code">' + esc(stMvuRulesYaml()) + '</pre>' +
                 '</details>';

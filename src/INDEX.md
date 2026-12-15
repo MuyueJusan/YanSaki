@@ -3,7 +3,7 @@
 > **自动生成，别手改。** 每次 `node build.js` 都会重写这一份。
 > 想改标题 → 改 `src/manifest.json` 里对应那条的 `title`；想加模块 → 在 manifest 里按顺序插一条。
 
-共 **161** 个模块 / **35498** 行，拼成 `saki.html`（1807.1 KB）。
+共 **161** 个模块 / **35483** 行，拼成 `saki.html`（1808.6 KB）。
 
 ## 怎么改
 
@@ -39,7 +39,7 @@
 | 19 | `style/027-手机比例下的入口菜单.css` | 127 | 手机比例下的入口菜单 | `.mobile-nav` `.mobile-nav-btn` `.mobile-nav-btn:hover` `.mobile-nav-panel` `.mobile-nav-inner` `.mobile-nav.open .mobile-nav-panel` `.mobile-nav.open .mobile-nav-inner` …+5 |
 | 20 | `style/028-复古模式-按钮-+-下拉菜单照-Win98-Win2000-的菜单来.css` | 131 | 复古模式：按钮 + 下拉菜单照 Win98 / Win2000 的菜单来 | `body.retro-mode .mobile-nav-btn` `body.retro-mode .mobile-nav-btn:hover` `body.retro-mode .mobile-nav-btn:active` `body.retro-mode .mobile-nav-name` `body.retro-mode .mobile-nav-box` `body.retro-mode .mobile-nav-item` `body.retro-mode .mobile-nav-item:hover` …+7 |
 | 21 | `style/029-历史会话面板-+-导出按钮.css` | 219 | 历史会话面板 + 导出按钮 | `.ai-hist-panel` `.ai-hist-panel.ai-hist-on` `.ai-hist-head` `.ai-hist-title` `.ai-hist-count` `.ai-hist-x` `.ai-hist-x:hover` …+29 |
-| 22 | `100-BODY-页面骨架与静态标记-含-script-开标签.html` | 681 | BODY · 页面骨架与静态标记（含 </style> 闭标签 + script 开标签） |  |
+| 22 | `100-BODY-页面骨架与静态标记-含-script-开标签.html` | 677 | BODY · 页面骨架与静态标记（含 </style> 闭标签 + script 开标签） |  |
 | 23 | `js/200-时钟-时区-日历-复古模式.js` | 407 | 时钟 / 时区 / 日历 / 复古模式 | `toggleRetroMode` `clockTimezone` `getClockTimeParts` `getClockDateParts` `getClockDayOffset` `updateClockDayOffset` `updateClock` …+19 |
 | 24 | `js/201-街机小游戏-框架-支持选择列表-&-游戏切换.js` | 86 | 街机小游戏 框架 (支持选择列表 & 游戏切换) | `activeGameType` `keysPressed` `touchMoveState` `openCatGame` `resetGameInputs` `closeCatGame` `showGameMenu` …+1 |
 | 25 | `js/202-复古线框战机-整页游戏-用-iframe-装-挂载-卸载都要管.js` | 183 | 复古线框战机（整页游戏）—— 用 iframe 装，挂载 / 卸载都要管 | `shooterFrame` `stShooterMount` `stShooterFocus` `stShooterUnmount` `stShooterReset` `bindTouchButtonEvents` `drawPixelCat` …+3 |
@@ -81,7 +81,7 @@
 | 61 | `js/238-正则五件套-用-String.raw-是因为正则里有-1-s.js` | 121 | —— 正则五件套。用 String.raw 是因为正则里有 \1 \/ \s， | `ST_MVU_RX_HIDE` `ST_MVU_RX_WAIT` `ST_MVU_RX_DONE` `ST_MVU_RX_HTML_WAIT` `ST_MVU_RX_HTML_DONE` `ST_MVU_RX_HTML_SB` `ST_MVU_RX_NAME` …+4 |
 | 62 | `js/239-同步-结构是唯一事实来源.js` | 65 | —— 同步：结构是唯一事实来源 —— | `stMvuSync` `stMvuZodParsed` `stMvuAdopt` `stMvuAfterLoad` |
 | 63 | `js/240-反推-从卡里已有的-Zod-脚本解析回变量树.js` | 242 | —— 反推：从卡里已有的 Zod 脚本解析回变量树 —— | `ST_MVU_IDENT` `stMvuParseZod` `stMvuPWs` `stMvuPExpect` `stMvuPReadParen` `stMvuPReadString` `stMvuPKey` …+5 |
-| 64 | `js/241-一键添加-移除.js` | 338 | 一键添加 / 移除 | `stMvuRemoveScriptDeep` `stMvuInstall` `stMvuRemove` `stBlankCard` `stStr` `stStrList` `stNormalizeDraft` …+1 |
+| 64 | `js/241-一键添加-移除.js` | 337 | 一键添加 / 移除 | `stMvuRemoveScriptDeep` `stMvuInstall` `stMvuRemove` `stBlankCard` `stStr` `stStrList` `stNormalizeDraft` …+1 |
 | 65 | `js/242-草稿-→-ST-JSON.js` | 265 | 草稿 → ST JSON | `stEntryContentRaw` `stEntryToBookJson` `stBookToJson` `stRegexToRaw` `stRegexFromRaw` `stExtraExtensions` `stThExtras` …+1 |
 | 66 | `js/243-ST-JSON-→-草稿.js` | 102 | ST JSON → 草稿 | `ST_CARD_KEYS` `stLooksLikeCard` `stDraftFromStJson` |
 | 67 | `js/244-角色卡编写器-PNG-写入.js` | 209 | 角色卡编写器：PNG 写入 | `ST_CRC_TABLE` `stCrc32` `stPngChunk` `stB64Utf8` `stPngTextChunk` `stInjectCardChunk` `stDataUrlToBytes` …+8 |
@@ -115,7 +115,7 @@
 | 95 | `js/272-世界书页-AI-扩写面板.js` | 102 | 世界书页：AI 扩写面板 | `stAiExpandPanel` |
 | 96 | `js/273-开场白页-AI-生成面板.js` | 105 | 开场白页：AI 生成面板 | `stAiGreetPanel` |
 | 97 | `js/274-动作.js` | 177 | 动作 | `stAiSetProvider` `stAiSetProto` `stAiSetBase` `stAiSetKey` `stAiSetModel` `stAiSetFirstSeg` `stAiSetNum` …+10 |
-| 98 | `js/275-单条改写-只动世界书里指定的那一条.js` | 444 | 单条改写：只动世界书里指定的那一条 | `ST_AI_REF_SCOPES` `stAiEntryRefScope` `stAiEntryRefRows` `stAiEntryRefText` `stAiEntryBrief` `stAiEntryPlan` `stAiEnReqToggle` …+8 |
+| 98 | `js/275-单条改写-只动世界书里指定的那一条.js` | 443 | 单条改写：只动世界书里指定的那一条 | `ST_AI_REF_SCOPES` `stAiEntryRefScope` `stAiEntryRefRows` `stAiEntryRefText` `stAiEntryBrief` `stAiEntryPlan` `stAiEnReqToggle` …+8 |
 | 99 | `js/276-Code-Agent-页.js` | 55 | Code（Agent）页 | `ST_CODE_SESS_KEY` `ST_CODE_UI_KEY` `ST_CODE_SKILL_KEY` `ST_CODE_MAX_MSGS` `ST_CODE_MAX_SESS` `ST_CODE_TOOL_CHARS` `ST_CODE_READ_CHARS` …+7 |
 | 100 | `js/277-工具型-skill-kind-tool.js` | 60 | —— 工具型 skill（kind:'tool'）—— | `ST_CODE_SKILL_KINDS` `ST_CODE_MANIFEST_RX` `ST_CODE_TOOLNAME_RX` `ST_CODE_SANDBOX_MS` `ST_CODE_SANDBOX_OUT` `ST_CODE_SANDBOX_PERM` `ST_CODE_PERM_TOOLS` …+2 |
 | 101 | `js/278-进度上报-host.progress.js` | 188 | —— 进度上报（host.progress）—— | `ST_CODE_PROG_MS` `ST_CODE_PROG_MAX` `ST_CODE_PROG_CHARS` `ST_CODE_IDB_NAME` `ST_CODE_IDB_STORE` `ST_CODE_IDB_MS` `ST_CODE_SKILL_LS_DIRTY` …+19 |
@@ -129,25 +129,25 @@
 | 109 | `js/286-Code-页-system-提示词-网络-停止.js` | 210 | Code 页 · system 提示词 / 网络 / 停止 | `stCodeSystem` `stCodeSysMsgs` `stCodeFetch` `stCodeStop` |
 | 110 | `js/287-Agent-循环.js` | 133 | —— Agent 循环 —— | `stCodeSend` |
 | 111 | `js/288-网络-fetch_url-工具-+-从链接导入-共用.js` | 197 | —— 网络（fetch_url 工具 + 「从链接导入」共用）—— | `stCodeUrlGuard` `stCodeReadCapped` `stCodeFetchRaw` `stCodeFetchText` `stCodeFetchJson` `stCodeGhParts` `stCodeGhRawUrl` …+2 |
-| 112 | `js/289-skill-清单与触发器列举.js` | 60 | skill 清单与触发器列举 | `stCodeTrigList` `stCodeManifestOf` |
+| 112 | `js/289-skill-清单与触发器列举.js` | 58 | skill 清单与触发器列举 | `stCodeTrigList` `stCodeManifestOf` |
 | 113 | `js/290-工具型-skill-的沙盒.js` | 463 | 工具型 skill 的沙盒 | `ST_CODE_SANDBOX_BOOT` `stCodeSandboxDoc` `stCodeSandboxN` `stCodePermOfTool` `stCodeSkillPermsOf` `stCodePermToolNames` `stCodeSkillRun` …+10 |
 | 114 | `js/291-拖拽导入.js` | 97 | —— 拖拽导入 —— | `stCodeIsFileDrag` `stCodeDragOver` `stCodeDragLeave` `stCodeDragDrop` `stCodeImportDropped` `stCodeEntryFiles` `stFileDropGuardOn` …+1 |
 | 115 | `js/292-从链接导入.js` | 60 | —— 从链接导入 —— | `stCodeSkillUrlSet` `stCodeImportUrl` `stCodeSkillDrop` `stCodeSkillClear` |
 | 116 | `js/293-会话.js` | 136 | —— 会话 —— | `stCodeOpenSession` `stCodeDropSession` `stCodeViewSet` `stCodeThinkSet` `stCodeAutoApply` `stCodeUseFirstSeg` `stCodeMenuToggle` …+6 |
 | 117 | `js/294-面板渲染.js` | 103 | 面板渲染 | `stCodeHighlight` `stCodeJsonHtml` `stCodeMsgHtml` `stCodeEmptyHtml` `stCodeLogHtml` `stCodeWhen` |
 | 118 | `js/295-任务清单-set_tasks-工具画的.js` | 26 | —— 任务清单（set_tasks 工具画的）—— | `stCodeTasksRefresh` `stCodeTasksHtml` |
-| 119 | `js/296-项目记忆.js` | 390 | —— 项目记忆 —— | `stCodeMemoCount` `stCodeMemoChars` `stCodeMemoLabel` `stCodeMemoCounter` `stCodeMemoSum` `stCodeMemoRefresh` `stCodeMemoSet` …+8 |
+| 119 | `js/296-项目记忆.js` | 388 | —— 项目记忆 —— | `stCodeMemoCount` `stCodeMemoChars` `stCodeMemoLabel` `stCodeMemoCounter` `stCodeMemoSum` `stCodeMemoRefresh` `stCodeMemoSet` …+8 |
 | 120 | `js/297-局部刷新.js` | 75 | —— 局部刷新 —— | `stCodePaint` `stCodePaintJson` `stCodeProgressShow` `stCodeProgressClear` `stCodeProgressHtml` `stCodeProgressRefresh` `stCodeRepaint` |
 | 121 | `js/298-编写器-首页-home-选项卡.js` | 80 | 编写器 · 首页（home）选项卡 | `stHomeTime` `ST_HOME_BODY_FIELDS` `ST_HOME_MODULES` `stHomeModule` `stHomeFold` `stPaneHome` |
 | 122 | `js/299-模块-①-头像-没头像就整块不渲染.js` | 39 | —— 模块 ①：头像。没头像就整块不渲染 —— | `stHomeBodyAvatar` `stHomeBodyOverview` |
 | 123 | `js/300-模块-③-快捷动作-跟顶栏那几个按钮是同一批动作-只是收在一处.js` | 292 | —— 模块 ③：快捷动作。跟顶栏那几个按钮是同一批动作，只是收在一处 —— | `stHomeBodyActions` `stHomeBodyExtract` `stExtractAccept` `stExtractToggle` `stExtractSetAll` `stExtractImport` `stExtractClear` …+4 |
 | 124 | `js/300b-编写器-人设生成器-内置模板.js` | 298 | 编写器 · 人设生成器的内置模板（四份，逐字） | `ST_PERSONA_TPL_DEFAULT` `ST_PERSONA_TPL_SLIM` `ST_PERSONA_TPL_FATE` `ST_PERSONA_TPL_MD` `ST_PERSONA_TPL_BUILTIN` `ST_PERSONA_TPL_BUILTIN_NAME` `ST_PERSONA_TPLS_BUILTIN` |
-| 125 | `js/301-编写器-人设生成器.js` | 512 | 编写器 · 人设生成器 | `ST_PERSONA_TPL_KEY` `ST_PERSONA_TPL_DEF_KEY` `ST_PERSONA_TPL_DEF_OV_KEY` `ST_PERSONA_TPLS_KEY` `ST_PERSONA_TPL_ID_KEY` `ST_PERSONA_TPL_NAME_MAX` `ST_PERSONA_TPL_LIB_MAX` …+40 |
+| 125 | `js/301-编写器-人设生成器.js` | 511 | 编写器 · 人设生成器 | `ST_PERSONA_TPL_KEY` `ST_PERSONA_TPL_DEF_KEY` `ST_PERSONA_TPL_DEF_OV_KEY` `ST_PERSONA_TPLS_KEY` `ST_PERSONA_TPL_ID_KEY` `ST_PERSONA_TPL_NAME_MAX` `ST_PERSONA_TPL_LIB_MAX` …+40 |
 | 126 | `js/302-人设生成器-参考素材-世界书.js` | 395 | 人设生成器 · 参考素材（世界书） | `stPersonaPickKey` `stPersonaLoreSources` `stPersonaPickHas` `stPersonaLoreResolve` `stPersonaLoreBlock` `stPersonaPickToggle` `stPersonaPickHintText` …+16 |
-| 127 | `js/303-人设生成器-写入-各选项卡.js` | 447 | 人设生成器 · 写入 / 各选项卡 | `stPersonaBookWrite` `stPersonaBookAnswer` `stPersonaCopy` `stPanePersona` `stPaneSys` `stPaneMeta` |
+| 127 | `js/303-人设生成器-写入-各选项卡.js` | 446 | 人设生成器 · 写入 / 各选项卡 | `stPersonaBookWrite` `stPersonaBookAnswer` `stPersonaCopy` `stPanePersona` `stPaneSys` `stPaneMeta` |
 | 128 | `js/304-世界书.js` | 182 | 世界书 | `stPaneBook` `stEntryHtml` `entriesLen` `stCollapseEntries` |
 | 129 | `js/305-开场白.js` | 59 | 开场白 | `stPaneGreet` |
-| 130 | `js/306-正则.js` | 86 | 正则 | `stPaneRegex` `stRegexHtml` |
+| 130 | `js/306-正则.js` | 85 | 正则 | `stPaneRegex` `stRegexHtml` |
 | 131 | `js/307-酒馆助手脚本.js` | 225 | 酒馆助手脚本 | `stThCountScripts` `stThDomId` `stThContainer` `stThOwnerPath` `stPaneTh` `stThNodeHtml` `stThScriptHtml` …+3 |
 | 132 | `js/308-MVU-变量框架.js` | 402 | MVU 变量框架 | `ST_MVU_PRESETS` `stMvuPresetNode` `stMvuDomId` `stMvuAddNode` `stMvuQuickAdd` `stMvuSelect` `stMvuToggleOpen` …+11 |
 | 133 | `js/309-MVU-状态栏-外观-编辑器.js` | 86 | MVU 状态栏（外观）编辑器 | `stSbDragId` `stSbDropAt` `stSbParseBackup` `stSbBlockById` `stSbDomId` `stSbIsBox` `stSbHasBlock` …+3 |
@@ -161,7 +161,7 @@
 | 141 | `js/317-真机预览.js` | 94 | 真机预览 | `stSbFrameHtml` `stSbPreviewTimer` `stSbSchedulePreview` `stSbPaintPreview` `stSbRuntimeCache` `stSbPaintRuntimeNote` `stSbRuntimeReportHtml` …+1 |
 | 142 | `js/318-拖放.js` | 138 | 拖放 | `stSbClearDropHints` `stSbDragStart` `stSbDragEnd` `stSbDragOver` `stSbDragLeave` `stSbDragOverEnd` `stSbDrop` …+3 |
 | 143 | `js/319-状态栏编辑器-面板渲染.js` | 377 | 状态栏编辑器 · 面板渲染 | `stPaneSb` `stSbShellExtraField` `stSbShellOff` `stSbShellField` `stSbShellToggle` `stSbClearShellExtra` `stSbStatusHtml` …+7 |
-| 144 | `js/320-状态栏编辑器-检查器-预览-清颜色.js` | 351 | 状态栏编辑器 · 检查器 / 预览 / 清颜色 | `stSbClearColor` `stSbDropExtra` `stSbChildRows` `stSbInspectorHtml` `stSbPreviewHtml` |
+| 144 | `js/320-状态栏编辑器-检查器-预览-清颜色.js` | 349 | 状态栏编辑器 · 检查器 / 预览 / 清颜色 | `stSbClearColor` `stSbDropExtra` `stSbChildRows` `stSbInspectorHtml` `stSbPreviewHtml` |
 | 145 | `js/321-导出.js` | 72 | 导出 | `stPaneExport` |
 | 146 | `js/322-路径读写.js` | 75 | 路径读写 | `stResolve` `ST_TEXT_LIST` `ST_TEXT_LIST_JOIN` `stSplitList` `stListText` `stSetListText` |
 | 147 | `js/323-关键词标签的手感-控件本体在-stTags-里.js` | 455 | 关键词标签的手感（控件本体在 stTags() 里） | `stTagHtml` `stTagsPaint` `stTagsFocus` `stTagsCommit` `stTagsPaste` `stTagsDel` `stTagsKey` …+18 |

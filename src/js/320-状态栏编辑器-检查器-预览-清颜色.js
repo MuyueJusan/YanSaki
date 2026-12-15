@@ -29,8 +29,8 @@
         function stSbChildRows(b) {
             const kids = b.children || [];
             if (!kids.length) {
-                return '<div class="st-empty">这个分组还是空的 —— 把块拖进来，' +
-                    '或者点下面的「加一列」。</div>';
+                return '<div class="st-empty">该分组当前为空——可将块拖入此处，' +
+                    '或点击下方的「添加一列」。</div>';
             }
             return kids.map((ch, i) => {
                 const lit = "'" + ch.id + "'";
@@ -57,9 +57,8 @@
         function stSbInspectorHtml() {
             const hit = stSbSelected();
             if (!hit) {
-                return '<div class="st-empty">左边点一个块，或者直接在画布上点一下 —— ' +
-                    '这里就能改它的文字 / 变量 / 样式。画布上<b>双击</b>可以跳过这一步，' +
-                    '光标直接落到对应的输入框。</div>';
+                return '<div class="st-empty">请在左侧图层或中间画布中单击选择一个块，' +
+                    '以在此编辑其文本、变量或样式。在画布中<b>双击</b>目标块可直接聚焦对应输入框。</div>';
             }
             const b = hit.block;
             const p = hit.path;
@@ -74,10 +73,10 @@
             if (b.type === 'title' || b.type === 'text') {
                 textField = stArea('文字', p + '.text', {
                     id: wid + '-text', rows: 2,
-                    ph: b.type === 'title' ? '状态' : '可以直接用宏，比如 {{char}} / {{user}}'
+                    ph: b.type === 'title' ? '状态' : '支持使用宏变量，如 {{char}} / {{user}}'
                 });
             } else if (b.type === 'html') {
-                textField = stArea('HTML 源码（原样写出去，仍然要内联 style）', p + '.text', {
+                textField = stArea('HTML 源码（原样输出，建议使用内联 style）', p + '.text', {
                     id: wid + '-html', rows: 6, ph: '<div style="…">…</div>'
                 });
             }
@@ -159,22 +158,22 @@
             }
             if (withColor) {
                 styleFields += '<div class="st-grid">' +
-                    stSbColorField('颜色', p + '.color', wid + '-color', '留空 = 跟主题') +
+                    stSbColorField('颜色', p + '.color', wid + '-color', '留空 = 跟随主题') +
                     '</div>';
                 // 显示名 / 未点亮那排是各自独立的颜色。不摆出来，解析回来的
                 // 那两个颜色就没法改、也没法看出来是哪儿来的
                 if (b.type === 'var' || b.type === 'bar' || b.type === 'dots') {
                     styleFields += '<div class="st-grid">' +
                         stSbColorField('显示名颜色', p + '.labelColor', wid + '-lcolor',
-                            '留空 = 跟主题') +
+                            '留空 = 跟随主题') +
                         (b.type === 'dots'
                             ? stSbColorField('未点亮颜色', p + '.emptyColor', wid + '-ecolor',
-                                '留空 = 跟主题')
+                                '留空 = 跟随主题')
                             : '') +
                         // var 不用这一格：var 的「颜色」本来就是数值的颜色
                         (b.type === 'bar' || b.type === 'dots'
                             ? stSbColorField('数值颜色', p + '.valueColor', wid + '-vcolor',
-                                '留空 = 跟主题')
+                                '留空 = 跟随主题')
                             : '') +
                         '</div>';
                 }
@@ -188,23 +187,23 @@
             const offX = stSbOffNum(b.offX);
             const offY = stSbOffNum(b.offY);
             const offFields = '<div class="st-sub">自由摆放 px' +
-                    ' <span class="st-hint-inline">画布上直接拖；方向键 1px、Shift+方向键 10px；' +
-                    '按住 Shift 拖 = 吸附 8px 网格</span></div>' +
+                    ' <span class="st-hint-inline">可在画布直接拖拽；方向键微调 1px、Shift+方向键 10px；' +
+                    '按住 Shift 拖拽可吸附 8px 网格</span></div>' +
                 '<div class="st-grid">' +
-                    stInput('左右 X', p + '.offX', {
-                        id: wid + '-offx', type: 'number', hint: '负 = 往左', ph: '0'
+                    stInput('水平 X', p + '.offX', {
+                        id: wid + '-offx', type: 'number', hint: '负值向左偏移', ph: '0'
                     }) +
-                    stInput('上下 Y', p + '.offY', {
-                        id: wid + '-offy', type: 'number', hint: '负 = 往上', ph: '0'
+                    stInput('垂直 Y', p + '.offY', {
+                        id: wid + '-offy', type: 'number', hint: '负值向上偏移', ph: '0'
                     }) +
                 '</div>' +
                 (offX || offY
                     ? '<div class="st-actions">' +
                       '<button class="st-mini" type="button" onclick="stSbOffReset(' + lit + ')">' +
-                      '⌗ 归位（现在是 ' + (offX > 0 ? '+' : '') + offX + ' , ' +
+                      '⌗ 归位（当前为 ' + (offX > 0 ? '+' : '') + offX + ' , ' +
                       (offY > 0 ? '+' : '') + offY + '）</button></div>'
-                    : '<div class="st-hint">相对定位，只挪这一块 —— 后面的块不会跟着塌上来。' +
-                      '两条都是 0 时一个字节都不写。</div>');
+                    : '<div class="st-hint">采用相对定位，仅偏移当前块，不影响后续元素的原有排布。' +
+                      '两项均为 0 时不输出任何定位样式。</div>');
 
             // 尺寸。跟偏移一样**任何块都能调**，所以也不按 type 分。
             // 间距块少一格「高」—— 它走上面那个本来就有的「高度」字段，
@@ -213,8 +212,8 @@
             const szW = stSbSizeNum(b[szk.w]);
             const szH = szk.space ? 0 : stSbSizeNum(b.h);
             const sizeFields = '<div class="st-sub">尺寸 px' +
-                    ' <span class="st-hint-inline">选中块之后，画布上四角 / 四边都能拖；' +
-                    'Shift 拖 = 吸附 8px 网格</span></div>' +
+                    ' <span class="st-hint-inline">选中块后可拖拽画布中的四角或四边调整；' +
+                    '按住 Shift 拖拽可吸附 8px 网格</span></div>' +
                 '<div class="st-grid">' +
                     stInput('宽 W', p + '.' + szk.w, {
                         id: wid + '-w', type: 'number', hint: '0 = 自适应', ph: '0'
@@ -226,18 +225,18 @@
                 ((szW || szH)
                     ? '<div class="st-actions">' +
                       '<button class="st-mini" type="button" onclick="stSbSizeReset(' + lit + ')">' +
-                      '⤡ 恢复默认尺寸（现在是 ' + (szW ? szW : '自') + ' × ' +
+                      '⤡ 恢复默认尺寸（当前为 ' + (szW ? szW : '自') + ' × ' +
                       (szk.space ? b.height : (szH ? szH : '自')) + '）</button></div>'
-                    : '<div class="st-hint">固定像素尺寸。留空或 0 = 不写这条声明，' +
-                      '跟着内容 / 容器走 —— 没调过的块在产物里一个字节都不多。</div>');
+                    : '<div class="st-hint">固定像素尺寸。留空或填 0 时不输出尺寸声明，' +
+                      '由内容或容器自适应，不产生多余代码。</div>');
 
             // 分组
             let kidsSection = '';
             if (box) {
-                kidsSection = '<div class="st-sub">分组里的块</div>' + stSbChildRows(b) +
+                kidsSection = '<div class="st-sub">分组内的块</div>' + stSbChildRows(b) +
                     '<div class="st-actions">' +
                         '<button class="st-mini" type="button" onclick="stSbAddBlock(\'var\',' +
-                            lit + ')">✚ 加一列</button>' +
+                            lit + ')">✚ 添加一列</button>' +
                     '</div>';
             }
 
@@ -245,8 +244,8 @@
             // 编辑框里改坏了不如直接丢掉重来 —— 但必须让作者**看得见、删得掉**，
             // 否则他会以为这些是编辑器自己长出来的
             const kept = [];
-            [['extra', '这个块自己'], ['extraInner', '内部底色层'],
-                ['extraFill', '内部高亮层'], ['wrapExtra', '分组里的那一列']]
+            [['extra', '当前块本身'], ['extraInner', '内部背景层'],
+                ['extraFill', '内部高亮层'], ['wrapExtra', '分组列容器']]
                 .forEach(pair => {
                     const v = String(b[pair[0]] || '').trim();
                     if (v) kept.push({ key: pair[0], name: pair[1], css: v });
@@ -267,15 +266,14 @@
                       '<div class="st-actions">' +
                       '<button class="st-mini st-danger" type="button" ' +
                       'onclick="stSbDropExtra(\'' + p + '\',\'' + k.key + '\')">' +
-                      '✕ 丢掉这一层</button></div>').join('') +
-                  '<div class="st-note">这些是原稿里有、编辑器自己画不出来的东西' +
-                  '（自定义轨道色、阴影、额外间距、按 class 命中的样式…）。' +
-                  '样式声明追加在生成样式的<b>后面</b>，同属性后者胜 —— ' +
-                  '所以原稿长什么样，写回卡里还是什么样。' +
-                  '丢掉就回到编辑器自己的样子。' +
-                  '<br>class 尤其别丢：运行时的界面是个真 iframe，' +
-                  '原稿很可能在 <code>&lt;style&gt;</code> 里按 class 定样式，' +
-                  'class 一没，那段 CSS 就整个落空 —— 而且不报错，只是样子不对。</div>' +
+                      '✕ 移除此层</button></div>').join('') +
+                  '<div class="st-note">以下为原稿中编辑器暂不支持直接编辑的自定义样式' +
+                  '（如自定义轨道色、阴影、额外间距、class 对应规则等）。' +
+                  '样式声明将追加于生成样式<b>之后</b>，遵循同属性后者优先原则，' +
+                  '从而在写回角色卡时保持原稿视觉效果。移除后将恢复为编辑器默认样式。' +
+                  '<br>请注意谨慎移除 class：运行时界面位于独立 iframe 中，' +
+                  '原稿可能依赖 <code>&lt;style&gt;</code> 中的 class 选择器定义样式，' +
+                  '移除 class 将导致对应 CSS 规则静默失效并影响外观。</div>' +
                   '</details>'
                 : '';
 
@@ -285,7 +283,7 @@
                     ? '<button class="st-mini" type="button" onclick="stSbUnwrapRow(' + lit +
                         ')">⬓ 解散分组</button>'
                     : '<button class="st-mini" type="button" onclick="stSbWrapRow(' + lit +
-                        ')">⬓ 用分组包住</button>') +
+                        ')">⬓ 编入分组</button>') +
                 (chain.length > 1
                     ? '<button class="st-mini" type="button" onclick="stSbOutdent(' + lit +
                         ')">⇤ 移出分组</button>'
@@ -310,7 +308,7 @@
                     '<button class="st-mini" type="button" onclick="stSbDupBlock(' + lit +
                         ')">⧉ 复制</button>' +
                     '<button class="st-mini st-danger" type="button" onclick="stSbDelBlock(' +
-                        lit + ')">✕ 删除这个块</button>' +
+                        lit + ')">✕ 删除此块</button>' +
                 '</div>' +
                 '</div>';
         }
@@ -323,9 +321,9 @@
             // 但那是作者写的说明文字，得让他看得见、改得动
             let outside = '';
             if (pre || post) {
-                outside = '<div class="st-sub">围栏外的原文' +
-                        ' <span class="st-hint-inline">运行时只认围栏里那段，这些不参与渲染；' +
-                        '写回时原样带着</span></div>' +
+                outside = '<div class="st-sub">围栏外原文' +
+                        ' <span class="st-hint-inline">运行时仅渲染代码块内部内容，此处不参与渲染，' +
+                        '写回时原样保留</span></div>' +
                     '<div class="st-field"><label for="st-sb-pre">代码块之前</label>' +
                         '<textarea id="st-sb-pre" rows="2"' +
                             ' oninput="stSet(\'card.statusBar.pre\',this.value)">' +
@@ -336,16 +334,16 @@
                             escapeHtml(post) + '</textarea></div>';
             }
             return '<details class="st-mvu-preview">' +
-                '<summary>写进卡里的替换内容（' +
-                    (stEditor.sbOwn ? '画布一改就自动重写' : '接管之后才会写回') + '）</summary>' +
+                '<summary>写入角色卡的替换内容（' +
+                    (stEditor.sbOwn ? '画布变更时自动同步' : '接管后方可写回') + '）</summary>' +
                 outside +
                 '<div class="st-sub">正则「状态栏界面」的 replaceString</div>' +
                 '<pre class="st-json st-mvu-code">' + escapeHtml(stSbDocHtml()) + '</pre>' +
-                '<div class="st-note">结构注释（base64）塞在 <code>&lt;body&gt;</code> 里面 ——' +
-                    '注释不是元素，运行时不会多渲染，解析时也不会多出块。' +
-                    '导出的 PNG / JSON 带着它转一圈回来，还能接着在这里编辑，' +
-                    '而不是只剩一坨认不出结构的 HTML。base64 是必须的：' +
-                    'JSON 里可能出现 <code>--&gt;</code>，直接塞进注释会被提前截断。</div>' +
+                '<div class="st-note">结构注释（base64 编码）嵌入于 <code>&lt;body&gt;</code> 内部——' +
+                    '注释节点不参与界面渲染，解析时亦不会生成额外块。' +
+                    '导出的 PNG 或 JSON 文件重新导入后仍可还原结构并继续编辑，' +
+                    '避免退化为纯静态 HTML。采用 base64 编码旨在防止 JSON 内容中出现 ' +
+                    '<code>--&gt;</code> 导致 HTML 注释提前截断。</div>' +
                 '</details>';
         }
 

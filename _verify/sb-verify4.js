@@ -533,7 +533,7 @@ const FIXTURE = [
       return {
         own: stEditor.sbOwn,
         parse: r,
-        report: stSbParseReportHtml().indexOf('原样保住') >= 0,
+        report: stSbParseReportHtml().indexOf('原样保留') >= 0,
         keepOk: stSbParseDoc(html).keepOk,
         backup: !!stSbParseBackup,
         n: stSbCount(stEditor.card.statusBar.blocks)

@@ -54,7 +54,7 @@
             const handles = (free && sel)
                 ? ST_SB_HANDLES.map(d =>
                     '<span class="st-sb-h" data-h="' + d + '"' +
-                    ' title="拖动改大小（Shift 吸附 8px）"' +
+                    ' title="拖拽调整尺寸（按住 Shift 吸附 8px 网格）"' +
                     ' onpointerdown="stSbResizeDown(event,' + lit + ',\'' + d + '\')"' +
                     ' onpointermove="stSbResizeMove(event)"' +
                     ' onpointerup="stSbResizeUp(event)"' +
@@ -71,7 +71,7 @@
                 return '<div class="' + cls + '"' + attrs +
                     ' style="' + off + stSbSizeCss(b) + 'display:flex;gap:' + gap +
                     'px;align-items:center;margin:3px 0">' +
-                    badge + (kids || '<div class="st-sb-slot">空分组 —— 把块拖进来</div>') +
+                    badge + (kids || '<div class="st-sb-slot">空分组——请将块拖入此处</div>') +
                     handles + '</div>';
             }
             // 画布上的块自己**不写**偏移（noOff=true），偏移在命中框那一层。
@@ -103,16 +103,16 @@
             return '<div class="st-sb-stage' + (free ? ' st-sb-free' : '') + '"' +
                     ' tabindex="0" onclick="stSbSelect(\'\',true)">' +
                 '<div class="st-sb-slide">' +
-                    '<div class="st-sb-slide-tag">聊天里的样子（变量用的是示例值）</div>' +
+                    '<div class="st-sb-slide-tag">聊天界面效果预览（变量采用示例值）</div>' +
                     stSbShellOpen(sb) +
-                    (body || '<div class="st-sb-blank">画布是空的 —— ' +
-                        '从左边预制块 / 块库点一个，或者先套一个版式模板</div>') +
+                    (body || '<div class="st-sb-blank">画布当前为空——' +
+                        '请从左侧预制块或块库中添加元素，或应用上方版式模板</div>') +
                     '</div>' +
                     '<div class="st-sb-dropend" ondragover="stSbDragOverEnd(event)"' +
                         ' ondrop="stSbDropEnd(event)">' + (free
-                            ? '自由摆放：直接拖块挪位置；选中之后拖四角 / 四边改大小；' +
-                              '方向键 1px、Shift+方向键 10px、Alt+方向键改尺寸'
-                            : '拖到这里 = 放到最后') + '</div>' +
+                            ? '自由摆放模式：可直接拖拽块移动位置；选中后拖拽四角或四边调整尺寸；' +
+                              '方向键微调 1px、Shift+方向键 10px、Alt+方向键调整尺寸'
+                            : '拖拽至此处以置于末尾') + '</div>' +
                 '</div>' +
             '</div>';
         }

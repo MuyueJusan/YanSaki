@@ -383,7 +383,7 @@ const HEAD_STYLE_RAW =
     check('「我的预制块」默认是空提示（没有按钮）',
       await ev(`document.querySelectorAll('.st-sb-pf-item').length`), 0);
     check('  空提示说了怎么存',
-      await ev(`document.querySelector('.st-sb-layers').textContent.indexOf('存成自己的预制块') >= 0`),
+      await ev(`document.querySelector('.st-sb-layers').textContent.indexOf('保存为个人预制块') >= 0`),
       true);
     check('名字输入框在', await ev(`!!document.getElementById('st-sb-pf-name')`), true);
     check('  限 24 字', await ev(`document.getElementById('st-sb-pf-name').getAttribute('maxlength')`),
@@ -447,7 +447,7 @@ const HEAD_STYLE_RAW =
     check('图层行跟着涨', c1.layers, 1);
     check('画布命中框跟着涨', c1.hits, 1);
     check('写进产物了', c1.doc, true);
-    check('提示说了「已加入预制块」', c1.msg.indexOf('已加入预制块「生命值」') >= 0, true);
+    check('提示说了「已加入预制块」', c1.msg.indexOf('已添加预制块「生命值」') >= 0, true);
     check('  并且说明了路径是默认值', c1.msg.indexOf('默认值') >= 0, true);
     check('  是 warn 样式（兜底路径不能当成功报）', c1.cls.indexOf('st-warn') >= 0, true);
 
@@ -477,7 +477,7 @@ const HEAD_STYLE_RAW =
     check('  用**变量自己的**上限 150（不是预制块默认的 100）', d1.max, 150);
     check('  下限也是变量自己的 10', d1.min, 10);
     check('  显示名跟变量名一致', d1.label, '血量');
-    check('提示说变量都绑上了', d1.msg.indexOf('都绑到了卡里现成的变量上') >= 0, true);
+    check('提示说变量都绑上了', d1.msg.indexOf('均已绑定至角色卡现有变量') >= 0, true);
     check('  不再是 warn 样式', d1.cls.indexOf('st-warn') < 0, true);
 
     // ============ E. 选中分组时进分组 ============
@@ -584,7 +584,7 @@ const HEAD_STYLE_RAW =
         msg: bar.textContent, cls: bar.className,
         raw: localStorage.getItem(ST_SB_PF_KEY) }; })()`);
     check('没填名字 → 不存', g0.n1, 0);
-    check('  当面说了一句', g0.msg.indexOf('起个名字') >= 0, true);
+    check('  当面说了一句', g0.msg.indexOf('填写预制块名称') >= 0, true);
     check('  是 warn 样式', g0.cls.indexOf('st-warn') >= 0, true);
     check('  localStorage 里一个字节都没写', g0.raw, null);
 
@@ -615,7 +615,7 @@ const HEAD_STYLE_RAW =
     check('  旁边有删除键', g1.del, 1);
     check('  localStorage 里真写了', String(g1.raw).indexOf('我的整套') > 0, true);
     check('  存完把名字那格清空（不会手一抖覆盖掉）', g1.input, '');
-    check('  提示说了存成什么', g1.msg.indexOf('存成预制块「我的整套」') >= 0, true);
+    check('  提示说了存成什么', g1.msg.indexOf('保存为预制块「我的整套」') >= 0, true);
 
     const g2 = await ev(`(() => {
       const it = stSbUserPrefabs()[0];
@@ -742,7 +742,7 @@ const HEAD_STYLE_RAW =
     check('  localStorage 里也删了',
       (g9.raw.list || []).map(x => x.name).join(','), '我的整套');
     check('⚠ 画布上已经加进去的块不受影响', g9.canvas, keepBlocks);
-    check('  提示说了删了哪个', g9.msg.indexOf('已删掉预制块「自定义组」') >= 0, true);
+    check('  提示说了删了哪个', g9.msg.indexOf('已删除预制块「自定义组」') >= 0, true);
 
     // ============ H. 边界 ============
     console.log('\n== H. 边界 ==');
@@ -760,7 +760,7 @@ const HEAD_STYLE_RAW =
       stEditor.card.statusBar.blocks = keep; stSbSync(); stSaveDraft(); stRerender();
       return r; })()`);
     check('画布空 + 没选中 → 存不了', h1.same, true);
-    check('  说了「画布是空的」', h1.msg.indexOf('画布是空的') >= 0, true);
+    check('  说了「画布是空的」', h1.msg.indexOf('画布为空') >= 0, true);
     check('  是 warn 样式', h1.cls.indexOf('st-warn') >= 0, true);
 
     const h2 = await ev(`(() => {

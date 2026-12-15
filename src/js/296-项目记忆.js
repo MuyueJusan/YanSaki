@@ -22,7 +22,7 @@
             if (c >= ST_CODE_MEMO_CHARS) {
                 return {
                     cls: 'st-note st-bad',
-                    text: '⚠ 已到上限 ' + ST_CODE_MEMO_CHARS + ' 字，再写不会保存 —— 请先删掉几条'
+                    text: '⚠ 已达字数上限（' + ST_CODE_MEMO_CHARS + ' 字），新增内容将无法保存，请先删除部分条目'
                 };
             }
             return { cls: 'st-note', text: '已用 ' + c + ' / ' + ST_CODE_MEMO_CHARS + ' 字' };
@@ -113,13 +113,13 @@
                     ' oninput="stCodeSkillUrlSet(this.value)"' +
                     ' onkeydown="if(event.key===\'Enter\'){event.preventDefault();stCodeImportUrl();}">' +
                 '<button class="st-code-btn" type="button"' + (busy ? ' disabled' : '') +
-                    ' onclick="stCodeImportUrl()">' + (busy ? '取回中…' : '从链接导入') + '</button>' +
+                    ' onclick="stCodeImportUrl()">' + (busy ? '获取中…' : '从链接导入') + '</button>' +
                 '</div>' +
-                '<div class="st-note">支持：单个 <code>SKILL.md</code> / 工具型 <code>.js</code> 的地址、' +
+                '<div class="st-note">支持：单个 <code>SKILL.md</code> / 工具型 <code>.js</code> 直链，以及 ' +
                 'GitHub 仓库或目录链接' +
-                '（仓库链接会走公开接口列出所有 SKILL.md，未登录限流 60 次/小时；' +
-                '单个文件的直链不走这个限额）。<br>' +
-                '<b>也可以把 <code>.md</code> / <code>.js</code> 文件或整个文件夹拖进这个面板。</b></div>';
+                '（仓库链接通过公开接口检索全部 SKILL.md，未登录限流 60 次/小时；' +
+                '单文件直链不受此限额约束）。<br>' +
+                '<b>亦支持将 <code>.md</code> / <code>.js</code> 文件或整个文件夹直接拖入此面板。</b></div>';
 
             if (stCode.skillErr) {
                 h += '<div class="st-code-skill-msg st-bad">' + escapeHtml(stCode.skillErr) + '</div>';
@@ -129,8 +129,8 @@
             }
 
             if (!stCode.skills.length) {
-                h += '<div class="st-note" style="margin-top:8px">还没导入。' +
-                    '选目录的时候要选 <b>skills 的上一层</b>（里面每个子目录放一个 SKILL.md）。</div>';
+                h += '<div class="st-note" style="margin-top:8px">尚未导入任何 Skill。' +
+                    '选择目录时请选择 <b>skills 的上级目录</b>（每个子目录包含一份 SKILL.md）。</div>';
             } else {
                 const autoNames = (stCodeSession().autoSkills || []);
                 h += stCode.skills.map(sk => {
@@ -152,20 +152,20 @@
                                 (isAuto ? '<span class="st-code-skill-on">已加载</span>' : '') +
                                 (isTool ? '<span class="st-code-skill-on">🧰 工具</span>' : '') +
                                 (perms.indexOf('card.write') >= 0
-                                    ? '<span class="st-code-skill-on st-code-skill-warn">✏️ 能改卡</span>'
+                                    ? '<span class="st-code-skill-on st-code-skill-warn">✏️ 可修改角色卡</span>'
                                     : '') +
                                 (canProg
-                                    ? '<span class="st-code-skill-on">⏳ 能报进度</span>' : '') + '</div>' +
+                                    ? '<span class="st-code-skill-on">⏳ 支持进度上报</span>' : '') + '</div>' +
                             '<div class="st-code-skill-d">' + escapeHtml(sk.desc || '(无描述)') +
                                 (isTool ? '（工具名 ' + escapeHtml(sk.tool.name) + '）' : '') + '</div>' +
                             (toolNames.length
-                                ? '<div class="st-code-skill-d">沙盒里能调：' +
+                                ? '<div class="st-code-skill-d">沙盒授权接口：' +
                                     escapeHtml(toolNames.join('、')) + '</div>'
                                 : (isTool
                                     ? '<div class="st-code-skill-d">' +
                                         (canProg
-                                            ? '纯算自己的东西，读不到卡；只能往界面上报进度'
-                                            : '纯算自己的东西，读不到卡（MANIFEST 里没申请 ' +
+                                            ? '仅执行独立运算，无角色卡读取权限；支持向界面上报进度'
+                                            : '仅执行独立运算，无角色卡读取权限（MANIFEST 未声明 ' +
                                               '<code>card.read</code> / <code>card.write</code>）') +
                                         '</div>'
                                     : '')) +
@@ -175,7 +175,7 @@
                             //   没有「正文进上下文」这回事，给了就是个没有作用的控件
                             (isTool ? '' :
                                 '<input type="text" class="st-code-trig" value="' + escapeHtml(tg) + '"' +
-                                ' placeholder="触发词，逗号分隔；留空就用名字"' +
+                                ' placeholder="触发词，以逗号分隔；留空则默认使用名称"' +
                                 ' oninput="stCodeSkillTrigSet(\'' + stCodeAttr(sk.name) +
                                 '\', this.value)">') +
                         '</div>' +
@@ -187,65 +187,63 @@
 
             h += '<div class="st-actions" style="margin-top:8px">' +
                 '<button class="st-mini" type="button" onclick="stCodePickSkillDir()">📁 导入目录</button>' +
-                '<button class="st-mini" type="button" onclick="stCodePickSkills()">📄 选文件</button>' +
+                '<button class="st-mini" type="button" onclick="stCodePickSkills()">📄 选择文件</button>' +
                 (stCode.skills.length
                     ? '<button class="st-mini" type="button" onclick="stCodeSkillClear()">清空</button>' : '') +
                 '</div>' +
-                '<div class="st-note">skill 存在本机浏览器里（IndexedDB），<b>不进角色卡</b>。<br>' +
-                '说话命中触发词的 skill 会<b>自动把正文装进上下文</b>（面板上标「已加载」）；' +
-                '其余的 Agent 用 <code>list_skills</code> / <code>read_skill</code> 自己取。<br>' +
-                '想强制加载就写 <code>@skill 名字</code>。<br>' +
-                '<b>工具型 skill</b>（带 <code>/*!MANIFEST*/</code> 的 <code>.js</code>，' +
-                '面板上标 🧰）是另一回事：它<b>注册成一个工具</b>，模型直接调，跑在沙盒里。' +
-                '默认<b>摸不到卡、也上不了网</b>；在 MANIFEST 里申请 <code>card.read</code> / ' +
-                '<code>card.write</code> 才能在沙盒里读卡 / 改卡 —— ' +
-                '<b>权限是导入那一刻定的</b>，运行时不会临时给。' +
-                '标了 <b>✏️ 能改卡</b> 的，装它时你点的那一下就是同意它改你的卡。<br>' +
-                '申请 <code>progress</code> 的话，它能在跑的过程中用 ' +
-                '<code>host.progress("第 3 / 20 条…")</code> 往消息流下面<b>报一行进度</b>；' +
-                '没申请的话那句话直接被丢掉（不报错）。</div>' +
+                '<div class="st-note">Skill 仅存储于本机浏览器（IndexedDB），<b>不会写入角色卡</b>。<br>' +
+                '消息命中触发词的 Skill 将<b>自动将正文载入上下文</b>（列表中标注「已加载」）；' +
+                '其余 Skill 由 Agent 通过 <code>list_skills</code> / <code>read_skill</code> 按需读取。<br>' +
+                '如需强制加载，请在消息中使用 <code>@skill 名称</code>。<br>' +
+                '<b>工具型 Skill</b>（包含 <code>/*!MANIFEST*/</code> 声明的 <code>.js</code> 文件，' +
+                '标注 🧰）将<b>注册为独立工具</b>，由模型直接调用并在沙盒中运行。' +
+                '默认<b>无角色卡访问与联网权限</b>；需在 MANIFEST 中声明 <code>card.read</code> / ' +
+                '<code>card.write</code> 方可读写角色卡，<b>权限于导入时一次性确认</b>，运行时不可动态提权。' +
+                '标注 <b>✏️ 可修改角色卡</b> 的 Skill 表示导入即授权其修改当前角色卡。<br>' +
+                '声明 <code>progress</code> 权限后，可在执行期间调用 ' +
+                '<code>host.progress("第 3 / 20 条…")</code> 在消息流下方<b>实时汇报进度</b>；' +
+                '未声明该权限时相关调用将被静默忽略。</div>' +
                 // 格式给一份能直接抄的 —— 只说「要写 manifest」的话，
                 // 写 skill 的人还得去别处找长什么样
-                '<details class="st-code-menu"><summary>🧰 工具型 skill 长什么样</summary>' +
-                '<div class="st-note" style="margin-top:6px">一个 <code>.js</code>，' +
-                '<b>开头</b>写一段 MANIFEST 注释，下面定义一个 <code>run(args)</code>：' +
+                '<details class="st-code-menu"><summary>🧰 工具型 Skill 编写规范</summary>' +
+                '<div class="st-note" style="margin-top:6px">新建 <code>.js</code> 文件，' +
+                '在<b>文件开头</b>添加 MANIFEST 注释并定义 <code>run(args)</code> 函数：' +
                 '<pre style="white-space:pre-wrap;margin:6px 0 0">' +
-                escapeHtml('/*!MANIFEST {"name":"count_blocks","description":"数一下状态栏里有几个块。",\n' +
+                escapeHtml('/*!MANIFEST {"name":"count_blocks","description":"统计状态栏中的块数量。",\n' +
                     '  "parameters":{"type":"object","properties":{}},\n' +
                     '  "perm":["card.read","progress"]}\n' +
                     '}!*/\n' +
                     'async function run(args) {\n' +
-                    '  host.progress("正在读状态栏…");\n' +
+                    '  host.progress("正在读取状态栏…");\n' +
                     '  var html = await host.call("read_doc", { kind: "statusbar" });\n' +
-                    '  return "状态栏里大约有 " + (html.match(/<div/g) || []).length + " 个 div";\n' +
+                    '  return "状态栏中约有 " + (html.match(/<div/g) || []).length + " 个 div";\n' +
                     '}') +
                 '</pre>' +
-                '⚠ <code>name</code> 只能用英文字母 / 数字 / 下划线 / 连字符（两套模型协议都是这么要求的），' +
-                '而且不能和内置工具重名。<code>description</code> 是模型决定要不要用它的唯一依据。<br>' +
-                '要返回值就 <code>return</code>；异步就返回 Promise。<br>' +
-                '<b>想读卡 / 改卡</b>：MANIFEST 里写 <code>"perm":["card.read"]</code> 或 ' +
-                '<code>["card.write"]</code>，然后在 <code>run</code> 里 ' +
-                '<code>await host.call("read_card", {})</code>。<br>' +
+                '⚠ <code>name</code> 仅允许使用英文字母、数字、下划线及连字符（符合模型接口协议规范），' +
+                '且不可与内置工具重名。<code>description</code> 是模型判断是否调用该工具的核心依据。<br>' +
+                '同步逻辑直接 <code>return</code> 返回结果，异步逻辑返回 Promise 即可。<br>' +
+                '<b>读写角色卡权限</b>：在 MANIFEST 中声明 <code>"perm":["card.read"]</code> 或 ' +
+                '<code>["card.write"]</code>，随后在 <code>run</code> 中通过 ' +
+                '<code>await host.call("read_card", {})</code> 调用宿主能力。<br>' +
                 '<code>card.read</code> → read_card / read_doc / read_regex / read_th / ' +
                 'list_world_entries / read_world_entry；<br>' +
                 '<code>card.write</code> → write_text / write_list / 世界书增删改 / write_doc / ' +
                 'write_regex / write_th。<br>' +
-                '没申请的能力<b>调不动</b>（导入时就拒，不会装作给了）；一次 run 最多调 ' +
+                '未声明的能力将在导入阶段被拒绝；单次 run 最多允许调用宿主接口 ' +
                 '<code>' + ST_CODE_SANDBOX_RPC_MAX + '</code> 次。<br>' +
-                '<b>联网？做不到</b> —— 沙盒连网都断的，也<b>不给</b> <code>fetch_url</code>' +
-                '（不然它能把刚读到的卡发到任意公网地址）。<br>' +
-                '<b>跑很久想让人看见</b>：申请 <code>"perm":["progress"]</code>，' +
-                '然后 <code>host.progress("第 3 / 20 条")</code> —— ' +
-                '<b>不用 await</b>（它没有返回值，就是喊一声），界面消息流下面会实时换那一行。' +
-                '不申请的话这句话直接丢掉、不报错。' +
-                '太快会被丢（至少隔 ' + ST_CODE_PROG_MS + 'ms 一次，一次 run 最多 ' +
-                ST_CODE_PROG_MAX + ' 次）—— 别放在循环最里面。' +
+                '<b>网络访问限制</b>：沙盒完全断网，且不开放 <code>fetch_url</code>，' +
+                '以防角色卡数据被外泄。<br>' +
+                '<b>进度上报</b>：声明 <code>"perm":["progress"]</code> 后可调用 ' +
+                '<code>host.progress("第 3 / 20 条")</code>（无需 await，无返回值），' +
+                '界面将在消息流下方实时刷新状态行。未声明权限时该调用会被静默忽略。' +
+                '为避免刷屏，上报间隔不得低于 ' + ST_CODE_PROG_MS + 'ms，单次 run 最多上报 ' +
+                ST_CODE_PROG_MAX + ' 次，请避免置于内层循环中。' +
                 '</div></details>';
             return h;
         }
 
         function stCodeHistPopHtml() {
-            if (!stCode.sessions.length) return '<div class="st-note">还没有历史会话。</div>';
+            if (!stCode.sessions.length) return '<div class="st-note">暂无历史会话。</div>';
             const now = Date.now();
             return '<div class="st-sub">本机保存的会话</div>' +
                 stCode.sessions.map(s =>
@@ -262,9 +260,9 @@
                         stCodeAttr(s.id) + '\')">删</button>' +
                     '</div>'
                 ).join('') +
-                '<div class="st-note">会话存在本机浏览器里（localStorage），最多留 ' +
+                '<div class="st-note">会话保存在浏览器本地（localStorage），最多保留 ' +
                 ST_CODE_MAX_SESS + ' 个。' + (stCode.sessions.length >= ST_CODE_MAX_SESS
-                    ? '已经到上限了，新建会挤掉最老的那个。' : '') + '</div>';
+                    ? '已达数量上限，新建会话将自动移除最早记录。' : '') + '</div>';
         }
 
         function stCodeThinkPopHtml() {
@@ -278,27 +276,27 @@
                     '</div>' +
                     (t.id === stCode.think ? '' :
                         '<button class="st-code-btn st-tiny" type="button" onclick="stCodeThinkSet(\'' +
-                        stCodeAttr(t.id) + '\')">用这个</button>') +
+                        stCodeAttr(t.id) + '\')">选用</button>') +
                     '</div>'
                 ).join('') +
-                '<div class="st-note">强度只改 system 里「怎么做」那段的措辞和步数上限，' +
-                '**不动 temperature** —— 换个强度就换个写法那不叫强度。</div>' +
+                '<div class="st-note">思维强度仅调整系统提示词中的执行策略与步数上限，' +
+                '不修改 temperature 参数。</div>' +
                 '<div class="st-sub" style="margin-top:10px">其它</div>' +
                 '<label class="st-check"><input type="checkbox"' + (stCode.autoApply ? ' checked' : '') +
-                    ' onchange="stCodeAutoApply(this.checked)"> 工具真的改卡（关掉 = 只演示不写）</label>' +
+                    ' onchange="stCodeAutoApply(this.checked)"> 允许工具直接写入角色卡（关闭则为仅演示模式）</label>' +
                 // 「第一段」开关。文本**不在这里编辑** —— 那是【AI 助手】页那一格，
                 // 一页存两处迟早分叉（谁都不知道该信哪边）
                 '<label class="st-check"><input type="checkbox"' + (stCode.useFirstSeg ? ' checked' : '') +
-                    ' onchange="stCodeUseFirstSeg(this.checked)"> 带上「第一段」</label>' +
+                    ' onchange="stCodeUseFirstSeg(this.checked)"> 附带「第一段」</label>' +
                 (stCode.useFirstSeg
                     ? '<div class="st-note">' + (String(stAiCfg().firstSeg || '').trim()
-                        ? '第一段会作为<b>最前面</b>的 system 发出去（' +
-                          String(stAiCfg().firstSeg || '').trim().length + ' 字）。' +
-                          '内容在【AI 助手】页的「第一段」里改 —— 两边共用同一段。'
-                        : '⚠ 已经打开，但【AI 助手】页那段是<b>空的</b> —— 空的不会发出去。' +
-                          '去那边填一段，或者把这个开关关掉。') + '</div>'
-                    : '<div class="st-note">关着的时候发出去的就是<b>一条 system + 会话</b>，' +
-                      '没有第一段（Code 页本来就是这样）。</div>');
+                        ? '第一段将作为<b>最前端</b>的 system 消息发送（' +
+                          String(stAiCfg().firstSeg || '').trim().length + ' 字），' +
+                          '内容可在【AI 助手】页的「第一段」中修改，两处共用同一配置。'
+                        : '⚠ 已启用，但【AI 助手】页中的第一段为<b>空</b>，空内容不会发送；' +
+                          '请前往填写内容或关闭此开关。') + '</div>'
+                    : '<div class="st-note">关闭时仅发送<b>单条 system 消息及会话记录</b>，' +
+                      '不包含第一段。</div>');
         }
 
         function stCodeBarHtml() {
@@ -372,7 +370,7 @@
                         '<div id="st-code-tasks">' + stCodeTasksHtml() + '</div>' +
                         '<div class="st-code-foot">' +
                             '<textarea id="st-code-input" rows="2"' +
-                                ' placeholder="让 Agent 改这张卡…（Ctrl+Enter 发送）"' +
+                                ' placeholder="向 Agent 输入编辑当前角色卡的指令…（Ctrl+Enter 发送）"' +
                                 ' oninput="stCodeDraftSet(this.value)"' +
                                 ' onkeydown="stCodeKey(event)"></textarea>' +
                             '<button class="st-code-btn st-main-btn" type="button" id="st-code-send"' +

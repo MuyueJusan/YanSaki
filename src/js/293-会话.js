@@ -12,7 +12,7 @@
         function stCodeDropSession(id) {
             const s = stCode.sessions.filter(x => x.id === id)[0];
             if (!s) return;
-            if (!window.confirm('删掉会话「' + (s.title || '未命名') + '」？删了就找不回来了。')) return;
+            if (!window.confirm('确定删除会话「' + (s.title || '未命名') + '」吗？此操作不可撤销。')) return;
             stCode.sessions = stCode.sessions.filter(x => x.id !== id);
             if (stCode.sessionId === id) {
                 stCode.sessionId = stCode.sessions.length ? stCode.sessions[0].id : '';
@@ -55,9 +55,9 @@
             stCodeSaveUi();
             const seg = String((stAiCfg().firstSeg) || '').trim();
             if (stCode.useFirstSeg && !seg) {
-                stCodeFlash('已开启第一段，但【AI 助手】页那段还是空的 —— 空的不会发');
+                stCodeFlash('已启用「第一段」，但【AI 助手】页中的第一段当前为空（空内容不会发送）');
             } else {
-                stCodeFlash(stCode.useFirstSeg ? 'Code 页会带上第一段' : 'Code 页不再带第一段');
+                stCodeFlash(stCode.useFirstSeg ? 'Code 页发送请求时将附带第一段' : 'Code 页已取消附带第一段');
             }
         }
 
@@ -90,7 +90,7 @@
             }
             stCodePaintJson();
             stCodeRepaint();
-            stCodeFlash('已把「' + (e.comment || e.scriptName || e.name || e.id) + '」放回' + where + '。');
+            stCodeFlash('已将「' + (e.comment || e.scriptName || e.name || e.id) + '」恢复至' + where + '。');
         }
 
         async function stCodeCopyJson() {
@@ -99,9 +99,9 @@
             try {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     await navigator.clipboard.writeText(t);
-                    stCodeFlash('已复制整张卡的 JSON（' + t.length + ' 字符）。');
+                    stCodeFlash('已复制当前角色卡的完整 JSON（' + t.length + ' 字符）。');
                 } else {
-                    stCodeFlash('这个浏览器不让直接写剪贴板，请手动选中复制。');
+                    stCodeFlash('当前浏览器不支持直接写入剪贴板，请手动选中并复制。');
                 }
             } catch (e) {
                 stCodeFlash('复制失败：' + ((e && e.message) || e));

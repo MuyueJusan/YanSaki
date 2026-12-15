@@ -21,8 +21,8 @@
 
         function stDraftFromStJson(raw, srcName) {
             if (!stLooksLikeCard(raw)) {
-                throw new Error('这个 JSON 里没有任何角色卡字段（name / description / first_mes …），' +
-                    '不像是角色卡 —— 草稿没有被改动');
+                throw new Error('该 JSON 文件未包含有效的角色卡字段（name / description / first_mes 等），' +
+                    '当前草稿未作变更');
             }
             // lenient：编辑器允许名字之外全空，不像酒馆模式那样要求「看起来像张卡」
             const parsed = parseCharacterCard(raw, true);

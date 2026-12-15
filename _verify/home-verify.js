@@ -356,7 +356,7 @@ const BAD_JSON = { name: '空壳', nothing: true };
     // ① 没头像时**头像模块整个不渲染**（注册表里有它，但 body 给了空串）
     check('没头像时模块只有三个（头像那块整个不渲染）',
       await modIds(), ['overview', 'actions', 'extract']);
-    check('模块标题按注册表顺序', await modTitles(), ['概览', '快捷动作', '从别处搬条目']);
+    check('模块标题按注册表顺序', await modTitles(), ['概览', '快捷操作', '提取世界书条目']);
 
     // ② 每个模块都得有头 / 箭头 / 内边距层 —— 少了任何一个就是个「裸块」，不叫模块
     const shape = [];
@@ -435,7 +435,7 @@ const BAD_JSON = { name: '空壳', nothing: true };
     const kv0 = await kvText();
     check('空卡：正文字段 0 / 8', /正文字段\s*0\s*\/\s*8/.test(kv0), true, kv0);
     check('空卡：世界书 0 条', /世界书\s*0\s*条/.test(kv0), true, kv0);
-    check('空卡：名字显示「还没起名字」', kv0.indexOf('还没起名字') >= 0, true, kv0);
+    check('空卡：名字显示「还没起名字」', kv0.indexOf('尚未命名') >= 0, true, kv0);
 
     // 改卡名（走真实输入路径：改 DOM value + input 事件）
     await ev(`stSwitchTab('name')`);
@@ -550,7 +550,7 @@ const BAD_JSON = { name: '空壳', nothing: true };
     await ev(`stExtractImport()`);
     check('一条没勾时点导入：世界书仍是 0 条', await bookN(), 0);
     check('一条没勾时点导入：提示是「没东西可导入」', await ev(`stEditor.extractMsg.text`),
-      v => /没东西可导入|一条都没勾/.test(String(v)), '含「没东西可导入」');
+      v => /无可导入内容|尚未勾选/.test(String(v)), '含「无可导入内容」');
 
     await ev(`stExtractToggle(1, true)`);
     check('只勾第 2 条：勾选数 1', await selN(), 1);

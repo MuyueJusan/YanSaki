@@ -159,7 +159,7 @@
                 blocks = stSbAiTrim(blocks, ST_SB_AI_MAX_BLOCKS, ST_SB_AI_MAX_DEEP);
             }
             if (!blocks.length || !stSbAiHasContent(blocks)) {
-                out.why = '生成出来的块是空的';
+                out.why = '生成的块内容为空';
                 return out;
             }
             out.ok = true;
@@ -186,7 +186,7 @@
             if (!stEditor.card) return;
             const desc = String(stEditor.sbPfAiDesc || '').trim();
             if (!desc) {
-                stExportMsg('⚠ 先写一句你想要的预制块（例如「生命值和魔力，两条进度条」）。', 'warn');
+                stExportMsg('⚠ 请先输入所需预制块的描述（例如「生命值和魔力，两条进度条」）。', 'warn');
                 const el = document.getElementById('st-sb-pf-ai');
                 if (el) { try { el.focus(); } catch (e) {} }
                 return;
@@ -226,15 +226,15 @@
             const list = stSbUserPrefabs();
             if (list.length >= ST_SB_PF_MAX) {
                 stRerender();
-                stExportMsg('⚠ 预制块已经存满 ' + ST_SB_PF_MAX + ' 个，先删掉几个再生成。' + usageTip, 'warn');
+                stExportMsg('⚠ 预制块数量已达上限（' + ST_SB_PF_MAX + ' 个），请先删除部分预制块后再生成。' + usageTip, 'warn');
                 return;
             }
             let bytes = 0;
             try { bytes = JSON.stringify(got.blocks).length; } catch (e) { bytes = 0; }
             if (bytes > ST_SB_PF_ITEM_BYTES) {
                 stRerender();
-                stExportMsg('⚠ 生成的东西太大了（' + Math.round(bytes / 1024) + ' KB），' +
-                    '超过单个预制块的上限。换个说法再试一次。' + usageTip, 'warn');
+                stExportMsg('⚠ 生成内容体积过大（' + Math.round(bytes / 1024) + ' KB），' +
+                    '超出单个预制块上限，请调整描述后重试。' + usageTip, 'warn');
                 return;
             }
             const name = stSbAiUniqueName(list, got.name);
@@ -259,17 +259,17 @@
             const r = stSbPfStore(list.concat([item]));
             if (!r.ok) {
                 stRerender();
-                stExportMsg('⚠ 没存下来：' + r.why + '。', 'warn');
+                stExportMsg('⚠ 保存失败：' + r.why + '。', 'warn');
                 return;
             }
             stRerender();
             const bind = (hit + miss)
-                ? '，' + hit + '/' + (hit + miss) + ' 条路径对得上卡里的变量' +
-                  (miss ? '（剩下的建了同名变量就通）' : '')
+                ? '，其中 ' + hit + '/' + (hit + miss) + ' 条路径已匹配当前角色卡变量' +
+                  (miss ? '（其余路径在创建同名变量后即可生效）' : '')
                 : '';
-            stExportMsg('✅ AI 生成了预制块「' + name + '」（' + total + ' 块' + bind + '）。' +
-                '点左边那一条就能加进画布。' +
-                (name !== got.name ? '名字跟已有的重了，加了编号。' : '') + usageTip, 'ok');
+            stExportMsg('✅ AI 已生成预制块「' + name + '」（共 ' + total + ' 块' + bind + '）。' +
+                '点击左侧对应条目即可添加至画布。' +
+                (name !== got.name ? '因名称与现有条目重复，已自动追加编号。' : '') + usageTip, 'ok');
         }
 
         // 状态栏页里那一行：描述 + 生成按钮。
